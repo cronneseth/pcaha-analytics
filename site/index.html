@@ -302,6 +302,10 @@ details.calmenu .menu { position: absolute; z-index: 6; right: 0; margin-top: 6p
 details.calmenu .menu a, details.calmenu .menu button { display: block; text-align: left; padding: 9px 10px; border-radius: 6px; font: 600 14px/1.2 var(--body); color: var(--ink); background: none; border: 0; cursor: pointer; }
 details.calmenu .menu a:hover, details.calmenu .menu button:hover { background: var(--blue-soft); text-decoration: none; }
 details.calmenu .menu small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.stale { position: relative; margin: 14px auto 0; background: color-mix(in srgb, var(--tie) 14%, var(--board)); border: 1px solid color-mix(in srgb, var(--tie) 45%, var(--board)); border-left: 5px solid var(--tie); border-radius: 12px; padding: 12px 44px 12px 16px; font-size: 15px; }
+.stale p { margin: 0 0 6px; } .stale p:last-of-type { margin: 0; }
+.stale-x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 4px; }
+#notice:empty { display: none; }
 .awaitbox { background: color-mix(in srgb, var(--tie) 12%, var(--board)); border: 1px solid color-mix(in srgb, var(--tie) 40%, var(--board)); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
 .awaitbox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .awaitbox .note { margin: 8px 0 0; font-size: 13px; }
@@ -382,6 +386,7 @@ body.simple .note, body.simple .team small { font-size: 15px; }
   </div>
   <div class="redline"></div>
 </header>
+<div class="wrap" id="notice"></div>
 <main class="wrap" id="app"><p class="loading">Loading ratings…</p></main>
 <footer class="wrap" id="foot"></footer>
 <div id="tip" role="tooltip" hidden></div>
@@ -573,8 +578,32 @@ function chrome() {
     <br><b>RinkRank is for fun and information only. Please don't bet on minor hockey. These are kids' games.</b>`;
 }
 
+// Scores paused: when the data source hasn't updated in five days, say so plainly at the top
+// of every page. It disappears on its own as soon as fresh data arrives.
+function dataStale() {
+  const u = S.index && S.index.dataUpdated && new Date(S.index.dataUpdated);
+  return !!u && (Date.now() - u) / 864e5 > 5;
+}
+function staleNotice() {
+  if (!dataStale()) return '';
+  const d = new Date(S.index.dataUpdated).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Vancouver' });
+  let hide = false; try { hide = sessionStorage.getItem('rr-notice-hide') === S.index.dataUpdated; } catch (e) {}
+  if (hide) return '';
+  return `<div class="stale" role="status">
+    <p><b>Scores are paused.</b> RinkRank's results stopped updating on ${esc(d)} because our data source is no longer available. Rankings, standings and scouting reports below are as of that date, and the Monday email is on hold until fresh scores are back.</p>
+    <p><b>Want independent sites like this one to keep going?</b> Let PCAHA know that free, independent stats sites matter to your family, and ask them to offer an official way to share game results. <a href="https://pcaha.ca/games-spordle/" target="_blank" rel="noopener">Contact PCAHA about Spordle →</a></p>
+    <button type="button" class="stale-x" data-hidenotice="1" aria-label="Hide this notice">×</button>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-hidenotice]')) return;
+  try { sessionStorage.setItem('rr-notice-hide', S.index.dataUpdated); } catch (err) {}
+  $('#notice').innerHTML = '';
+});
+
 async function render() {
   if (!S.index) return;   // still loading; start() renders once the data is in
+  $('#notice').innerHTML = staleNotice();
   const r = parseHash();
   S.view = r.view; if (r.div) S.div = r.div; S.team = r.team ?? null;
   if (!S.index.divisions.some(d => d.id === S.div)) S.div = S.index.divisions[0].id;
@@ -1348,7 +1377,7 @@ function viewGames(D) {
   <h1>Upcoming games</h1>
   <p class="lede">How the two teams compare going into every scheduled ${esc(D.div)} ${levelName()} game. The longer side of the bar has the edge. Close games between two top-quarter teams are flagged as games to watch.</p>
   <div class="controls"><div class="chips" role="group" aria-label="Category">${cats.map(c => `<button type="button" class="chip" data-gcat="${esc(c)}" aria-pressed="${c === S.gamesCat}">${c === 'all' ? 'All' : esc(c)}</button>`).join('')}</div></div>
-  ${aw.length ? `<h2 style="font-size:20px">Waiting on scores</h2>${awaitBox(D, aw)}` : ''}
+  ${aw.length && !dataStale() ? `<h2 style="font-size:20px">Waiting on scores</h2>${awaitBox(D, aw)}` : ''}
   ${games.length ? `<div class="days">${Object.entries(byDay).map(([d, gs]) => `<section class="day"><h3>${esc(dateLabel(d))}</h3><div class="games">${gs.map(g => gameCard(D, g)).join('')}</div></section>`).join('')}</div>`
     : '<p class="note">No games scheduled in the next two weeks for this selection.</p>'}
   <h2>Upsets, last 30 days</h2>
@@ -1541,7 +1570,7 @@ function awaitRow(D, g, tid, div = S.div) {
   return `<li><span class="await-tag">Score coming</span> ${who} <span class="note">${esc(dateLabel(g.d))} ${esc(timeLabel(g.st))}${g.ar ? ' · ' + esc(g.ar) : ''}</span></li>`;
 }
 function awaitBox(D, games, tid, div = S.div) {
-  if (!games.length) return '';
+  if (!games.length || dataStale()) return '';
   return `<div class="awaitbox"><ul>${games.map(g => awaitRow(D, g, tid, div)).join('')}</ul>
     <p class="note">Played, waiting on the score. Results appear once the game sheet is posted to PCAHA, usually within a day.</p></div>`;
 }

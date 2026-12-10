@@ -228,6 +228,13 @@ def main():
             print('sent test to', dest, '-', subject)
         return
 
+    upd = index.get('dataUpdated')
+    if upd:
+        age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(upd.replace('Z', '+00:00'))).days
+        if age > 5:
+            print(f'monday email: paused, scores last updated {upd[:10]} ({age} days ago)')
+            return
+
     subs = subscribers()
     sent = skipped = 0
     for key, emails in sorted(subs.items()):
