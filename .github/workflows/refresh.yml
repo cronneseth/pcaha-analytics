@@ -21,8 +21,17 @@ jobs:
       - name: Check for new data
         id: check
         run: |
-          new=$(git ls-remote https://github.com/ecoTokenJames/pcaha-stats.git HEAD | cut -f1)
+          new=$(git ls-remote https://github.com/ecoTokenJames/pcaha-stats.git HEAD 2>/dev/null | cut -f1 || true)
           old=$(cat site/data/source_sha.txt 2>/dev/null || true)
+          if [ -z "$new" ]; then
+            # pcaha-stats can't be read (moved, made private or down). The site keeps its last data.
+            # Hourly checks skip quietly; the 6 a.m. run and manual runs fail, so there's one alert a day.
+            echo "::warning::Can't read pcaha-stats right now, so RinkRank is keeping its last data."
+            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "0 13 * * *" ]; then
+              echo "go=no" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "::error::pcaha-stats (github.com/ecoTokenJames/pcaha-stats) can't be read: it may have moved or gone private."; exit 1
+          fi
           echo "sha=$new" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "0 13 * * *" ] && [ "$new" = "$old" ]; then
             echo "Nothing new from pcaha-stats since the last build"; echo "go=no" >> "$GITHUB_OUTPUT"
