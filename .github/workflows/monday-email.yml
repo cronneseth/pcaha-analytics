@@ -1,37 +1,60 @@
 name: Monday email
-
 on:
   schedule:
-    - cron: '7 14 * * 1'   # Mondays 7:07 a.m. Vancouver
+    - cron: '7 14 * * 1'
   workflow_dispatch:
     inputs:
       test_team:
-        description: 'Send one sample only: team key, e.g. u13:178148 (leave blank to send to everyone)'
+        description: 'Sample team key, e.g. u13:178148'
         default: ''
       test_to:
-        description: 'Sample goes to this address'
+        description: 'Sample recipient'
         default: ''
-
+      issue:
+        description: 'For the missed Monday digest only, enter 2026-12-14'
+        default: ''
 permissions:
   contents: read
-
+concurrency: monday-email
 jobs:
   send:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - run: pip install pillow
+      - name: Read published RinkRank data
+        run: |
+          mkdir live
+          for part in index u11 u13 u15 u17 u18; do
+            curl --fail --silent --show-error --retry 2 --max-time 30 "https://rinkrank.net/data/$part.json" -o "live/$part.json"
+          done
+          python - <<'PY'
+          import json, pathlib
+          for div in ('u11','u13','u15','u17','u18'):
+              d=json.loads(pathlib.Path('live/'+div+'.json').read_text())
+              assert d['div'].lower()==div and d['teams'] and d['review']['games']
+          PY
       - name: Send
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           RR_SECRET: ${{ secrets.RR_SECRET }}
+          TEAM: ${{ inputs.test_team }}
+          DEST: ${{ inputs.test_to }}
+          ISSUE: ${{ inputs.issue }}
         run: |
           cd scripts
-          if [ -n "${{ inputs.test_team }}" ] && [ -n "${{ inputs.test_to }}" ]; then
-            python weekly_email.py ../site/data --test "${{ inputs.test_team }}" "${{ inputs.test_to }}"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python weekly_email.py ../live
+          elif [[ -n "$TEAM" && -n "$DEST" && -z "$ISSUE" ]]; then
+            python weekly_email.py ../live --test "$TEAM" "$DEST"
+          elif [[ -z "$TEAM$DEST" && "$ISSUE" == 2026-12-14 ]]; then
+            RR_CATCHUP=yes python weekly_email.py ../live
           else
-            python weekly_email.py ../site/data
+            echo 'Specify both sample fields or the missed issue date.'; exit 1
           fi
