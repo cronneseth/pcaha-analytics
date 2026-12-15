@@ -11,6 +11,9 @@ def fetch():
             raise RuntimeError('Use only on a deploy preview or with a local test fixture')
         return json.loads(Path(sys.argv[1]).read_text())
     with tempfile.TemporaryDirectory() as temp:
+        known=Path(temp).with_suffix('.hosts')
+        known.write_text('github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n')
+        os.environ['GIT_SSH_COMMAND']=f'ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile={known} -o BatchMode=yes'
         subprocess.run(['git','clone','--quiet','--depth','1','--branch','main',
                         'git@github.com:cronneseth/pcaha-scores.git',temp],check=True,timeout=90)
         print('Score revision',subprocess.check_output(['git','-C',temp,'rev-parse','--short','HEAD'],text=True).strip())
