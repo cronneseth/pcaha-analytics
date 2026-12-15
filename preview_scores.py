@@ -6,9 +6,9 @@ sys.path.insert(0,'scripts')
 from model import fit
 
 def fetch():
-    if os.getenv('CONTEXT') != 'deploy-preview':
+    if os.getenv('CONTEXT') not in ('deploy-preview','production'):
         if os.getenv('NETLIFY') or len(sys.argv)!=2:
-            raise RuntimeError('Use only on a deploy preview or with a local test fixture')
+            raise RuntimeError('Use only in an approved Netlify build or with a local test fixture')
         return json.loads(Path(sys.argv[1]).read_text())
     return json.loads(Path('scores/PCAHA-all.json').read_text())
 
@@ -161,7 +161,7 @@ def patch(old,new):
     global html
     if html.count(old)!=1: raise ValueError('Template changed: '+old[:35])
     html=html.replace(old,new)
-patch('</head>','<meta name="robots" content="noindex,nofollow"></head>')
+if os.getenv('CONTEXT') != 'production': patch('</head>','<meta name="robots" content="noindex,nofollow"></head>')
 patch("const VIEWS = [","const VIEWS = [['results','Latest scores'],")
 patch('(home|rankings|week','(results|home|rankings|week')
 patch("  render();\n})();","  if (!location.hash) history.replaceState(null,'','#'+S.div+'-results');\n  render();\n})();")
@@ -184,7 +184,7 @@ function review(D) {
     '<div class="controls"><input type="search" aria-label="Filter by team or flight" placeholder="Filter by team or flight" style="padding:12px;width:min(100%,390px);font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--board);color:var(--ink)" oninput="filterReview(this.value)"></div><p class="note" id="matches" aria-live="polite"></p>'+
     '<div class="tframe"><table><thead><tr><th class="l">Date</th><th class="l">Away</th><th>Final</th><th class="l">Home</th><th class="l">Flight</th></tr></thead><tbody>'+
     list.map(([d,h,a,x,y,f,s])=>'<tr data-review><td class="l num">'+esc(d.slice(5))+'</td><td class="l team">'+name(a)+'</td><td class="num"><b>'+y+' – '+x+'</b> '+esc(s.slice(1))+'</td><td class="l team">'+name(h)+'</td><td class="l">'+esc(f||'—')+'</td></tr>').join('')+
-    '</tbody></table></div><h2 id="reviewTable" style="scroll-margin-top:180px">Team records</h2><p class="note">W–L–T covers the league games above. Strength is expected goal differential against an average opponent. This preview fits RinkRank’s model to archived team logs before November 30 and league finals since then, without last season’s roster estimates. These are provisional ratings.</p>'+
+    '</tbody></table></div><h2 id="reviewTable" style="scroll-margin-top:180px">Team records</h2><p class="note">W–L–T covers the league games above. Strength is expected goal differential against an average opponent. RinkRank fits its model to archived team logs before November 30 and league finals since then, without last season’s roster estimates. These are provisional ratings.</p>'+
     groups.map(c=>'<h3>'+esc(c)+'</h3><div class="tframe"><table><thead><tr><th class="l">Team</th><th>W</th><th>L</th><th>T</th><th>Strength</th></tr></thead><tbody>'+rows.filter(r=>D.teams[r[0]].c===c).map(([i,w,l,t,v])=>'<tr data-review><td class="l team">'+name(i)+'</td><td>'+w+'</td><td>'+l+'</td><td>'+t+'</td><td class="num">'+v.toFixed(2)+'</td></tr>').join('')+'</tbody></table></div>').join(''));
 }
 function filterReview(q){
@@ -213,4 +213,6 @@ html=html.replace('<th class="l">Team</th><th>${tipSpan(\'pts\', \'Pts\')}</th>$
 html=html.replace('return `<tr><td class="l team">${t ? `<a href="#${S.div}-team-${t.id}">${esc(t.n)}</a>` : r.id}</td><td class="num">${r.pts}', 'return `<tr><td class="num">${r.rk || "–"}</td><td class="l team">${t ? `<a href="#${S.div}-team-${t.id}">${esc(t.n)}</a>` : r.id}</td><td class="num">${r.pts}')
 assert html.count('Current PCAHA rank')==html.count('r.rk || "–"')==1
 
+if os.getenv('CONTEXT')=='production':
+    html=html.replace('<b>REVIEW ONLY</b> · ','')
 page.write_text(html.replace('THROUGH',through))
