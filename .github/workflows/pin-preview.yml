@@ -1,0 +1,34 @@
+name: Pin review snapshot
+on:
+  push:
+    branches: ['preview/private-scores']
+    paths: ['.github/workflows/pin-preview.yml']
+permissions:
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Add a Git reference only, outside the published folder
+        run: |
+          git config -f .gitmodules submodule.scores.path scores
+          git config -f .gitmodules submodule.scores.url git@github.com:cronneseth/pcaha-scores.git
+          git add .gitmodules
+          git update-index --add --cacheinfo 160000,d6a735d449ba23dd0df741327c83dcc86539ab47,scores
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('preview_scores.py')
+          s=p.read_text()
+          if 'with tempfile.TemporaryDirectory()' in s:
+              s=s[:s.index('    with tempfile.TemporaryDirectory()')]+'''    return json.loads(Path('scores/PCAHA-all.json').read_text())
+
+          '''+s[s.index('def norm('):]
+              p.write_text(s.replace('pathlib, re, subprocess, sys, tempfile','re, sys'))
+          PY
+          python3 -m py_compile preview_scores.py
+          git add preview_scores.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet || git commit -m 'Read the private score snapshot during Netlify checkout'
+          git push origin HEAD:refs/heads/preview/private-scores
