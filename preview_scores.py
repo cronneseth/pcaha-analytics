@@ -215,4 +215,6 @@ assert html.count('Current PCAHA rank')==html.count('r.rk || "–"')==1
 
 if os.getenv('CONTEXT')=='production':
     html=html.replace('<b>REVIEW ONLY</b> · ','')
+    if today < '2026-12-23':
+        html=html.replace('<div class="wrap" id="notice">', """<aside style="background:#e2f5ee;color:#104d40;padding:8px 16px;text-align:center;font:500 14px/1.4 system-ui"><strong>We’re back!</strong> Scores, standings and projections are updating nightly again.</aside><div class="wrap" id="notice">""")
 page.write_text(html.replace('THROUGH',through))
