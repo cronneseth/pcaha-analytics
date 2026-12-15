@@ -221,4 +221,6 @@ notice='<div class="wrap" id="notice"></div>'
 footer='<footer class="wrap" id="foot"></footer>'
 assert html.count(notice)==html.count(footer)==1
 html=html.replace(notice,'').replace(footer,footer+'\n'+notice)
+route="  if (!S.index.divisions.some(d => d.id === S.div)) S.div = S.index.divisions[0].id;"
+patch(route,route+"\n  $('#notice a').href = '#' + S.div + '-results';")
 page.write_text(html.replace('THROUGH',through))
