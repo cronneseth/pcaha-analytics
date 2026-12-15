@@ -10,9 +10,6 @@ on:
       test_to:
         description: 'Sample recipient'
         default: ''
-      issue:
-        description: 'For the missed Monday digest only, enter 2026-12-14'
-        default: ''
 permissions:
   contents: read
 concurrency: monday-email
@@ -46,15 +43,12 @@ jobs:
           RR_SECRET: ${{ secrets.RR_SECRET }}
           TEAM: ${{ inputs.test_team }}
           DEST: ${{ inputs.test_to }}
-          ISSUE: ${{ inputs.issue }}
         run: |
           cd scripts
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
             python weekly_email.py ../live
-          elif [[ -n "$TEAM" && -n "$DEST" && -z "$ISSUE" ]]; then
+          elif [[ -n "$TEAM" && -n "$DEST" ]]; then
             python weekly_email.py ../live --test "$TEAM" "$DEST"
-          elif [[ -z "$TEAM$DEST" && "$ISSUE" == 2026-12-14 ]]; then
-            RR_CATCHUP=yes python weekly_email.py ../live
           else
-            echo 'Specify both sample fields or the missed issue date.'; exit 1
+            echo 'Specify both sample fields.'; exit 1
           fi
