@@ -1,5 +1,5 @@
 """Build the review-only RinkRank results view. No raw feed in public/."""
-import json, os, pathlib, re, subprocess, sys, tempfile
+import json, os, re, sys
 from collections import defaultdict, Counter
 from pathlib import Path
 sys.path.insert(0,'scripts')
@@ -10,14 +10,7 @@ def fetch():
         if os.getenv('NETLIFY') or len(sys.argv)!=2:
             raise RuntimeError('Use only on a deploy preview or with a local test fixture')
         return json.loads(Path(sys.argv[1]).read_text())
-    with tempfile.TemporaryDirectory() as temp:
-        known=Path(temp).with_suffix('.hosts')
-        known.write_text('github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n')
-        os.environ['GIT_SSH_COMMAND']=f'ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile={known} -o BatchMode=yes'
-        subprocess.run(['git','clone','--quiet','--depth','1','--branch','main',
-                        'git@github.com:cronneseth/pcaha-scores.git',temp],check=True,timeout=90)
-        print('Score revision',subprocess.check_output(['git','-C',temp,'rev-parse','--short','HEAD'],text=True).strip())
-        return json.loads((Path(temp)/'PCAHA-all.json').read_text())
+    return json.loads(Path('scores/PCAHA-all.json').read_text())
 
 def norm(s):
     return re.sub('[^A-Z0-9]','',re.sub(r' \(\d+\) (?=U\d)',' ',s.upper()))

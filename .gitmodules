@@ -1,0 +1,3 @@
+[submodule "scores"]
+	path = scores
+	url = git@github.com:cronneseth/pcaha-scores.git
