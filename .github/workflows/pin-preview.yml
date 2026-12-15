@@ -1,0 +1,18 @@
+name: Pin review snapshot
+on:
+  push:
+    branches: ['preview/private-scores']
+    paths: ['.github/workflows/pin-preview.yml']
+permissions:
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git update-index --add --cacheinfo 160000,4bd55e3befd32f604b31ac5eb65f16dc8a5e4070,scores
+          git diff --cached --quiet || git commit -m 'Refresh private league data for review'
+          git push origin HEAD:refs/heads/preview/private-scores
