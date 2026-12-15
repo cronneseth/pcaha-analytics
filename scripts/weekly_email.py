@@ -59,6 +59,10 @@ def subscribers():
         page = brevo(f'/contacts?limit=500&offset={off}')
         cs = page.get('contacts') or []
         for c in cs:
+            if os.getenv('RR_CATCHUP') == 'yes':
+                created = c.get('createdAt')
+                if not created or dt.datetime.fromisoformat(created.replace('Z','+00:00')) > dt.datetime(2026,12,14,14,7,tzinfo=dt.timezone.utc):
+                    continue
             if c.get('emailBlacklisted'):
                 continue
             for t in str((c.get('attributes') or {}).get('TEAMS') or '').split(','):
@@ -81,7 +85,7 @@ def flight(D, t):
             continue
         g = next((g for g in p['groups'] if any(r['id'] == t['id'] for r in g['rows'])), None)
         if g:
-            rows = sorted(g['rows'], key=lambda r: (-r['pts'], -r['xPts']))
+            rows = sorted(g['rows'], key=lambda r: (r.get('rk') or 999, -r['pts'], -r['xPts']))
             return p, g, rows
     return None, None, None
 
@@ -93,9 +97,9 @@ def build(D, div, t, today):
     tlink = lambda i, txt=None: (f'<a href="{SITE}/#{div}-team-{i}" style="color:{BLUE};text-decoration:none">{e(txt or short(tm(i)))}</a>'
                                  if tm(i) else 'TBD')
     week_ago, week_on = (today - dt.timedelta(days=7)).isoformat(), (today + dt.timedelta(days=7)).isoformat()
-    played = [g for g in t['log'] if g['d'] >= week_ago]
+    played = [g for g in t['log'] if week_ago <= g['d'] < today.isoformat()]
     waiting = [g for g in D.get('awaiting', []) if tid in (g['h'], g['a'])]
-    coming = [f for f in (t.get('fut') or []) if today.isoformat() <= f[0] <= week_on]
+    coming = [f for f in (t.get('fut') or []) if today.isoformat() <= f[0] < week_on]
     if not (played or waiting or coming):
         return None
     parts = []
@@ -198,7 +202,11 @@ def wrap(body, email, team):
 def main():
     data = sys.argv[1]
     index = json.load(open(os.path.join(data, 'index.json')))
-    today = dt.date.fromisoformat(index.get('today') or dt.date.today().isoformat())
+    from zoneinfo import ZoneInfo
+    now = dt.datetime.now(ZoneInfo('America/Vancouver')).date()
+    today = now - dt.timedelta(days=now.weekday())
+    if os.getenv('RR_CATCHUP') == 'yes' and today.isoformat() != '2026-12-14':
+        sys.exit('Expired catch-up issue')
     cache = {}
 
     def team(key):
@@ -229,10 +237,12 @@ def main():
         return
 
     upd = index.get('dataUpdated')
+    if not upd or not os.environ.get('RR_SECRET'):
+        sys.exit('Missing update timestamp or unsubscribe key')
     if upd:
         age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(upd.replace('Z', '+00:00'))).days
-        if age > 5:
-            print(f'monday email: paused, scores last updated {upd[:10]} ({age} days ago)')
+        if age < -1 or age > 5:
+            sys.exit(f'monday email: paused, scores last updated {upd[:10]} ({age} days ago)')
             return
 
     subs = subscribers()
