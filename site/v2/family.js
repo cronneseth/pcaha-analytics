@@ -54,15 +54,15 @@ function scout(t,g,full=false){
  const o=opp(t,g)
  if(!o)return ''
  const us=name(t),them=name(o)
- const finals=x=>(x.log||[]).filter(y=>y.d<g.d&&Number.isFinite(y.gf)&&Number.isFinite(y.ga))
- const season=finals(t),a=season.slice(-5),b=finals(o).slice(-5)
+ const finals=x=>(x.log||[]).filter(y=>y.k==='League'&&y.d<g.d&&Number.isFinite(y.gf)&&Number.isFinite(y.ga))
+ const season=finals(t),a=season.slice(-5),recent=finals(o),b=recent.slice(-5)
  const sum=(xs,k)=>xs.reduce((s,x)=>s+x[k],0)
  const times=(xs,f)=>xs.filter(f).length
  const record=xs=>['W','L','T'].map(r=>times(xs,x=>x.r===r)).join('–')
  const line=s=>'<p class="mt">'+s+'</p>'
  const games=n=>n===1?'game':'games'
  const lastMeeting=season.filter(x=>x.o===o.id).at(-1)
- const history=lastMeeting?us+' '+({W:'won',L:'lost',T:'tied'})[lastMeeting.r]+' '+lastMeeting.gf+'–'+lastMeeting.ga+' in the last meeting on '+date(lastMeeting.d)+'.':'No earlier meeting is recorded this season.'
+ const history=lastMeeting?us+' '+({W:'won',L:'lost',T:'tied'})[lastMeeting.r]+' '+lastMeeting.gf+'–'+lastMeeting.ga+' in the last meeting on '+date(lastMeeting.d)+'.':'No earlier league meeting is recorded this season.'
  let lead='',watch=''
  if(b.length>=3){
   const wins=times(b,x=>x.r==='W'),gf=sum(b,'gf'),ga=sum(b,'ga')
@@ -89,8 +89,23 @@ function scout(t,g,full=false){
  }
  const home=g.h===t.id,win=home?g.ph:g.pa,loss=home?g.pa:g.ph
  const odds=[win,loss,g.pt].every(Number.isFinite)?line('<b>Forecast for '+us+'</b><br>'+win+'% win · '+g.pt+'% tie · '+loss+'% loss'):''
+ const signals=[]
+ if(b.length>=3){
+  const rate=k=>(sum(b,k)/b.length).toFixed(1)
+  signals.push(row(note('Opponent · last '+b.length+' league games'),tag(record(b)))+
+   '<div class="stats"><div>'+note('Scored / game')+'<strong>'+rate('gf')+'</strong></div><div>'+note('Allowed / game')+'<strong>'+rate('ga')+'</strong></div><div>'+note('Wins')+'<strong>'+times(b,x=>x.r==='W')+'</strong></div></div>')
+  const leaks=times(b,x=>x.ga>=4),quiet=times(b,x=>x.gf<=2)
+  if(leaks>=2)signals.push(line('<b>Opening</b> '+them+' gave up four or more in '+leaks+' of their last '+b.length+' league games.'))
+  else if(quiet>=2)signals.push(line('<b>Opening</b> '+them+' scored two or fewer in '+quiet+' of their last '+b.length+' league games.'))
+  if(recent.length>=10){
+   const before=recent.slice(-10,-5)
+   const change=k=>((sum(b,k)-sum(before,k))/5)
+   const k=Math.abs(change('ga'))>Math.abs(change('gf'))?'ga':'gf',v=change(k)
+   if(Math.abs(v)>=0.4)signals.push(line('<b>Trend</b> Compared with the previous five league games, '+them+(k==='ga'?' allowed ':' scored ')+Math.abs(v).toFixed(1)+(v>0?' more':' fewer')+' goals per game.'))
+  }
+ }
  const detail=line(history)+odds+(odds&&win+loss+g.pt!==100?note('Percentages may not total 100% due to rounding.'):'')+'<div class="mt">'+link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')+'</div>'
- return panel('<div class="kicker">Scouting report · '+date(g.d)+'</div><h2 class="mt">'+us+(home?' vs ':' at ')+them+'</h2>'+line(lead)+(watch?line('<b>What to watch</b> '+watch):'')+(full?detail:'<details><summary>Previous meeting & forecast</summary>'+detail+'</details>'))
+ return panel('<div class="kicker">League scouting · '+date(g.d)+'</div><h2 class="mt">'+us+(home?' vs ':' at ')+them+'</h2>'+signals.join('')+line(lead)+(watch?line('<b>What to watch</b> '+watch):'')+(full?detail:'<details><summary>Previous meeting & forecast</summary>'+detail+'</details>'))
 }
 
 function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No upcoming game listed yet.</p>')
@@ -151,7 +166,7 @@ function whatsapp(t){
  return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
 function monday(t){
- return panel('<div class="kicker">Monday email</div><h2>Get '+name(t)+'’s week</h2><p class="mt">Last week’s results, flight standings and upcoming games in one email every Monday.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'))
+ return panel('<div class="kicker">Monday email</div><h2>Get '+name(t)+'’s week</h2><p class="mt">Every Monday, get weekend scores, standings, opponent scouting, schedule difficulty and our prediction record.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'))
 }
 document.addEventListener('submit',async ev=>{
  const f=ev.target.closest('form.monday')
@@ -173,12 +188,21 @@ function invitation(){
  return '<aside class="invite"><div><strong>Spread the word</strong><br>'+note('Know a hockey family? Send them RinkRank.')+'</div>'+whatsapp()+'<button aria-label="Dismiss invitation" data-act="hideinvite">×</button></aside>'
 }
 
+function parentBrief(t){
+ const b=t.brief
+ if(!b)return ''
+ const path=t.div+'-weekly-'+t.id
+ return panel('<div class="kicker">League outlook</div>'+
+  (b.schedule?'<h2 class="mt">Schedule difficulty</h2><p class="mt">'+esc(b.schedule)+'</p>':'')+
+  '<h2 class="mt">Prediction track record</h2><p class="mt">'+esc(b.record)+'</p>'+
+  '<div class="tools">'+link(path,'Schedule & game-by-game picks →','link')+'</div>')
+}
 function dashboard(t){
  const list=starList()
  return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),crest(teams[k])+name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
  ${heading(esc(label(t)),crest(t,50)+name(t),fav(t))}
  <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-profile-'+t.id,'Ranking history','pill')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}${whatsapp(t)}</div>
- <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${monday(t)}${outlook(t)}</div><div>${table(t,true)}${around(t)}</div></div>
+ <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${monday(t)}${outlook(t)}</div><div>${parentBrief(t)}${table(t,true)}${around(t)}</div></div>
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
 }
 
@@ -434,14 +458,15 @@ function roadData(t){
  return {p,mine,order,week:mine.matches.filter(m=>inWeek(m.g))}
 }
 function road(t,data){
- if(!data)return panel('<h2>Schedule difficulty</h2>'+note('A complete flight schedule is needed to compare teams.'))
+ const overview=t.brief?.schedule?'<p class="mt">'+esc(t.brief.schedule)+'</p>':''
+ if(!data)return panel('<h2>Schedule difficulty</h2>'+overview+note(overview?'Flight ranking is unavailable until schedules are comparable.':'No comparable league schedule available.'))
  const {mine,order,p}=data
  const n=p.waiting.length
  const notice=n?'<p class="mt">'+(n===1?'One game in this flight is awaiting a final score.':n+' games in this flight are awaiting final scores.')+' Only upcoming games count below. Projections will update when results are posted.</p>':''
  if(!mine.matches.length)return panel('<h2>Schedule difficulty</h2>'+notice+note('No upcoming league games listed.'))
  const pos=order.findIndex(x=>x.avg===mine.avg)+1
  const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>[teamLink(m.o)+'<br>'+note(date(m.g.d)),Math.round(m.home?m.g.ph:m.g.pa)+'%',m.xp.toFixed(1)])
- return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2>'+notice+'<p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
+ return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2>'+overview+notice+'<p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
  '<details><summary>Compare remaining schedules</summary>'+compactTable(['Team','Games','Avg. rating'],order.map(r=>[teamLink(r.team),r.matches.length,r.avg.toFixed(2)]))+note('Average opponent rating, lowest first. Only teams with rated opponents remaining are included.')+'</details>')
 }
 function weekly(t){
@@ -458,13 +483,13 @@ function weekly(t){
  '<div class="grid"><div>'+panel('<h2>Next seven days</h2>'+(fixtures||'<p>No upcoming games listed.</p>')+'<div class="tools">'+(soon.length?btn('shareoutlook','Share outlook','action'):'')+link('cards','All share cards →','link')+'</div>')+teamAccuracy(t)+'</div><div>'+road(t,data)+'</div></div>'+link(url(t),'← '+name(t))
 }
 function teamAccuracy(t){
- const all=db[t.div].track.filter(g=>[g.h,g.a].includes(t.id)).sort((a,b)=>b.d.localeCompare(a.d))
+ const all=db[t.div].track.filter(g=>db[t.div].schedules[g.s]?.t==='League'&&[g.h,g.a].includes(t.id)).sort((a,b)=>b.d.localeCompare(a.d))
  const block=(src,label)=>{
   const gs=all.filter(g=>g.src===src),calls=gs.filter(g=>g.hs!==g.as&&g.ph!==g.pa)
   const hit=g=>(g.ph>g.pa)===(g.hs>g.as),right=calls.filter(hit).length
   return '<div class="line">'+row('<b>'+label+'</b>',calls.length?tag(Math.round(right*100/calls.length)+'%'):'—')+note(right+' of '+calls.length+' correct · '+(gs.length-calls.length)+' ties or even odds excluded')+(calls.length?'<details><summary>Game by game</summary>'+calls.map(g=>'<div class="line">'+row(link(idgame(t,g),date(g.d)+' · '+name(opp(t,g))),tag(hit(g)?'Correct':'Miss'))+note('Picked '+name(get(t,g.ph>g.pa?g.h:g.a))+' · '+Math.max(g.ph,g.pa)+'% win chance')+'</div>').join('')+'</details>':'')+'</div>'
  }
- return panel('<h2>Team track record</h2>'+note(name(t)+' · both sources shown separately')+block('p','Published before the game')+block('r','Reconstructed estimates')+note('Reconstructed picks use earlier results and were not necessarily published.'))
+ return panel('<h2>Team track record</h2>'+note(name(t)+' · league games · sources shown separately')+block('p','Published before the game')+block('r','Reconstructed estimates')+note('Reconstructed picks use earlier results and were not necessarily published.'))
 }
 function cards(t){
  const games=(gs,heading)=>panel('<h2>'+heading+'</h2>'+(gs.map(g=>'<div class="line">'+row('<div>'+note(date(g.d,true))+'<br>'+name(opp(t,g))+'</div>',btn('sharegame|'+g.g,'Preview card','link'))+'</div>').join('')||note('No games listed.')))
@@ -538,15 +563,25 @@ function auditCharts(games,dec){
  return panel('<h2>Week by week</h2>'+note('Week starting Monday · correct picks / decisions')+(weekly||'<p>No decisions yet.</p>'))+
  panel('<h2>Do the odds hold up?</h2>'+note('Compare the favourite’s average win chance with how often they won.')+(rows.length?compactTable(['Odds','Predicted','Won','Games'],rows):'<p>No favourites yet.</p>')+note('Ties count as games the favourite did not win here. Small samples can swing widely.'))
 }
+function publishedSummary(){
+ const picks=Object.values(db).flatMap(d=>d.track.filter(g=>g.src==='p'&&d.schedules[g.s]?.t==='League'))
+ const calls=picks.filter(g=>g.hs!==g.as&&g.ph!==g.pa)
+ if(!calls.length)return ''
+ const hits=calls.filter(correctCall).length
+ const recent=calls.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.g-a.g).slice(0,100)
+ return panel('<div class="kicker">All RinkRank divisions · League only</div><h2 class="mt">'+percent(hits,calls.length)+' of winners picked correctly</h2><p class="mt">'+hits.toLocaleString()+' of '+calls.length.toLocaleString()+' published picks. '+(picks.length-calls.length)+' tied games or even picks excluded.</p>'+
+  (calls.length>100?'<p class="mt"><b>Last 100 decisions</b> · '+recent.filter(correctCall).length+' correct</p>':'')+
+  note('The favourite is the team with the higher win probability. Reconstructed forecasts are excluded from this total.'))
+}
 function accuracy(t){
- const ds=db[t.div],all=ds.track.filter(g=>[g.h,g.a].some(id=>ds.teams[id]?.c===t.c))
+ const ds=db[t.div],all=ds.track.filter(g=>ds.schedules[g.s]?.t==='League'&&[g.h,g.a].some(id=>ds.teams[id]?.c===t.c))
  const games=all.filter(g=>trackSource==='all'||g.src===trackSource).sort((a,b)=>b.d.localeCompare(a.d))
  const dec=games.filter(g=>g.hs!==g.as&&g.ph!==g.pa),n=dec.filter(correctCall).length,base=dec.filter(g=>g.b),strong=dec.filter(g=>Math.max(g.ph,g.pa)>=70)
  const summary=(title,rs,fn=correctCall)=>{const hits=rs.filter(fn).length;return metric(title,percent(hits,rs.length)+' · '+hits+'/'+rs.length,rs.length?100*hits/rs.length:0)}
  const result=g=>'<div class="line">'+row(note(date(g.d)+' · '+(g.src==='p'?'Published':'Reconstructed')),tag(g.hs===g.as?'Tie':g.ph===g.pa?'Even':correctCall(g)?'Correct':'Miss'))+'<div class="mt">'+link(idgame(get(t,g.h),g),name(get(t,g.a))+' <b>'+g.as+'–'+g.hs+'</b> '+name(get(t,g.h)))+'</div>'+note(g.ph===g.pa?'No favourite':'Pick · '+name(get(t,g.ph>g.pa?g.h:g.a))+' · '+Math.max(g.ph,g.pa)+'% win chance')+'</div>'
  const misses=dec.filter(g=>!correctCall(g)).sort((a,b)=>Math.max(b.ph,b.pa)-Math.max(a.ph,a.pa))
- return filters(t)+'<div class="tabs sources">'+[['p','Published'],['r','Reconstructed'],['all','All']].map(([v,l])=>btn('source|'+v,l,trackSource===v?'on':'')).join('')+'</div>'+
- panel('<div class="kicker">'+esc(t.c)+' · '+esc(index.season)+'</div><h2>'+(dec.length?percent(n,dec.length)+' correct':'No decisions yet')+'</h2><p>'+n+' of '+dec.length+' winners picked · '+games.filter(g=>g.hs===g.as).length+' ties and '+games.filter(g=>g.hs!==g.as&&g.ph===g.pa).length+' even calls excluded</p><p>'+(trackSource==='p'?'Only forecasts saved before play.':trackSource==='r'?'Recreated from earlier results. These picks were not saved before play.':'Includes published and reconstructed forecasts.')+'</p>','hero')+
+ return publishedSummary()+filters(t)+'<div class="tabs sources">'+[['p','Published'],['r','Reconstructed'],['all','All']].map(([v,l])=>btn('source|'+v,l,trackSource===v?'on':'')).join('')+'</div>'+
+ panel('<div class="kicker">'+esc(t.c)+' · League games · '+esc(index.season)+'</div><h2>'+(dec.length?percent(n,dec.length)+' correct':'No decisions yet')+'</h2><p>'+n+' of '+dec.length+' winners picked · '+games.filter(g=>g.hs===g.as).length+' ties and '+games.filter(g=>g.hs!==g.as&&g.ph===g.pa).length+' even calls excluded</p><p>'+(trackSource==='p'?'Only forecasts saved before play.':trackSource==='r'?'Recreated from earlier results. These picks were not saved before play.':'Includes published and reconstructed forecasts.')+'</p>','hero')+
  '<div class="grid"><div>'+panel('<h2>How did the model do?</h2>'+summary('All decisions',dec)+summary('70%+ favourite',strong)+summary('Model on comparable games',base)+summary('Better record alone',base,g=>(g.b==='h')===(g.hs>g.as))+note('Last two rows use the same games with a clear record leader.'))+auditCharts(games,dec)+'</div><div>'+teamAccuracy(t)+panel('<h2>Biggest misses</h2>'+(misses.slice(0,5).map(result).join('')||note('No missed calls in this view.')))+panel('<h2>Recent predictions</h2>'+(games.slice(0,8).map(result).join('')||note('No forecasts available.'))+(games.length>8?'<details><summary>More results</summary>'+games.slice(8,40).map(result).join('')+'</details>':''))+'</div></div>'
 }
 function clubCards(){
