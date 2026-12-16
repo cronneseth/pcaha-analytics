@@ -125,34 +125,111 @@ function rankings(t){
  const list=rankList(t),prev=list.filter(x=>x.prevNet!=null).sort((a,b)=>b.prevNet-a.prevNet)
  return heading('RinkRank model','Power rankings')+filters(t)+panel(row('<h2>'+esc(t.c)+'</h2>',btn('sharerank','Share top 10','link'))+'<p class="sub mt">Strength adjusted for opponents across the category. Movement compares with the previous rating snapshot. '+link('standings','League standings →')+'</p><table><tr><th>#</th><th class="name">Team</th><th>Change</th><th>Rating</th></tr>'+list.map((x,i)=>{let d=prev.indexOf(x)-i;return `<tr class="${x===t?'me':''}"><td>${i+1}</td><td class="name">${teamLink(x)}</td><td class="${d>0?'W':''}">${x.prevNet==null?'New':d>0?'↑ '+d:d<0?'↓ '+(-d):'–'}</td><td>${x.net.toFixed(2)}</td></tr>`}).join('')+'</table>')
 }
+// Include later fixtures from the per-team schedule. Never count a game twice.
+function seasonPlan(t){
+ const a=t.group,rows=a.rows,ps=a.p.ps,D=db[t.div],pos=new Map(rows.map((r,i)=>[r.id,i]))
+ const map=new Map(),scheduled=new Map(D.upcoming.map(g=>[g.g,g]))
+ for(const g of D.upcoming)if(g.s===a.p.s&&(pos.has(g.h)||pos.has(g.a)))map.set(g.g,g)
+ const hist=D.track.filter(g=>g.s===a.p.s)
+ const tieRate=hist.length?hist.filter(g=>g.hs===g.as).length/hist.length:0.12
+ for(const r of rows)for(const [d,o,home,ar,p,st,id] of get(t,r.id)?.fut||[]){
+  if(!pos.has(o)||scheduled.has(id)||map.has(id)||!Number.isFinite(p))continue
+  // The longer schedule gives a share including half the tie probability.
+  const share=home?p:100-p,pt=Math.min(100*tieRate,2*share,2*(100-share))
+  map.set(id,{g:id,d,ar,st,h:home?r.id:o,a:home?o:r.id,ph:share-pt/2,pt,pa:100-share-pt/2,estimated:true})
+ }
+ const fixtures=[...map.values()].sort((x,y)=>x.d.localeCompare(y.d)||x.g-y.g)
+ const valid=rows.every(r=>r.left===fixtures.filter(g=>g.h===r.id||g.a===r.id).length)&&fixtures.every(g=>[g.ph,g.pt,g.pa].every(Number.isFinite)&&g.ph+g.pt+g.pa>0)
+ const leagueRows=a.p.groups.flatMap(x=>x.rows)
+ const gp=leagueRows.reduce((s,r)=>s+r.gp,0),rate=gp?leagueRows.reduce((s,r)=>s+(r.sp||0),0)/gp:0.8
+ const sp=id=>{const r=leagueRows.find(x=>x.id===id);return r?Math.min(1,((r.sp||0)+4*rate)/(r.gp+4)):rate}
+ const events=fixtures.map(g=>{
+ const total=g.ph+g.pt+g.pa
+ return {g,h:pos.get(g.h),a:pos.get(g.a),win:g.ph/total,tie:(g.ph+g.pt)/total,homeSP:sp(g.h),awaySP:sp(g.a)}
+ })
+ return {fixtures,events,rows,ps,valid,me:pos.get(t.id),seed:a.p.s}
+}
+const trials=4000
+function runSeason(plan,picks){
+ const {events,rows,ps,me}=plan,n=rows.length,half=Math.max(1,Math.floor(n/2))
+ // Common random draws across scenarios keep unrelated results fixed during comparisons.
+ let seed=(plan.seed^0x8581123)>>>0
+ const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+ const stats=rows.map(r=>({r,points:0,ranks:0,top:0,places:new Float64Array(n)}))
+ const pts=new Float64Array(n),order=rows.map((_,i)=>i),base=rows.map(r=>r.pts)
+ const schedule=events.map(e=>({...e,forced:picks[e.g.g],hs:picks[e.g.g+'h'],as:picks[e.g.g+'a']}))
+ const bonus=(override,p,u)=>ps.sp?(override==='yes'||(!override&&u<p)?Number(ps.sp):0):0
+ for(let k=0;k<trials;k++){
+  pts.set(base)
+  for(const e of schedule){
+   const u=rand(),result=e.forced||(u<e.win?'H':u<e.tie?'T':'A')
+   const h=bonus(e.hs,e.homeSP,rand()),a=bonus(e.as,e.awaySP,rand())
+   if(e.h!=null)pts[e.h]+=(result==='H'?ps.w:result==='T'?ps.t:ps.l)+h
+   if(e.a!=null)pts[e.a]+=(result==='A'?ps.w:result==='T'?ps.t:ps.l)+a
+  }
+  order.sort((i,j)=>pts[j]-pts[i])
+  // Split tied positions evenly instead of predicting an official tiebreak.
+  for(let i=0,j;i<n;i=j){
+   for(j=i+1;j<n&&pts[order[j]]===pts[order[i]];j++){}
+   const weight=1/(j-i)
+   for(let z=i;z<j;z++){
+    const id=order[z],s=stats[id]
+    s.points+=pts[id];s.ranks+=(i+j+1)/2;s.top+=Math.max(0,Math.min(j,half)-i)*weight
+    for(let pos=i;pos<j;pos++)s.places[pos]+=weight
+   }
+  }
+ }
+ for(const s of stats){
+  s.points/=trials;s.ranks/=trials;s.top/=trials
+  s.mode=s.places.indexOf(Math.max(...s.places))+1
+ }
+ return stats
+}
+let currentPlan
+function pickRow(t,g){
+ const home=get(t,g.h),away=get(t,g.a),ours=[g.h,g.a].includes(t.id),homeUs=g.h===t.id
+ const order=ours?[[homeUs?'H':'A','Win'],['T','Tie'],[homeUs?'A':'H','Loss']]:[['H',short(home)+' win'],['T','Tie'],['A',short(away)+' win']]
+ const lab=ours?(homeUs?'vs ':'at ')+name(opp(t,g)):name(away)+' at '+name(home)
+ const choice=(side,x)=>'<label>'+name(x)+' SP<select data-bonus="'+g.g+side+'">'+options([['','Auto'],['yes','Yes'],['no','No']],scenario[g.g+side]||'')+'</select></label>'
+ const chance=homeUs||!ours?g.ph:g.pa,loss=homeUs||!ours?g.pa:g.ph
+ return `<div class="line pick"><div class="kicker">${date(g.d,true)}</div><b>${lab}</b>
+ <select class="mt" aria-label="Result ${date(g.d)} · ${lab}" data-pick="${g.g}">${options([['','Use forecast'],...order],scenario[g.g]||'')}</select>
+ ${note((ours?'Our chances':'Home team')+' · '+Math.round(chance)+'% win · '+Math.round(g.pt)+'% tie · '+Math.round(loss)+'% loss')}
+ ${t.group.p.ps.sp?'<details><summary>Sportsmanship points</summary><div class="spgrid">'+choice('h',home)+choice('a',away)+'</div></details>':''}</div>`
+}
 function simulator(t){
  if(!t.group||partial(t.group))return table(t)
- const fixtures=games(t).next.filter(g=>[g.h,g.a].includes(t.id)&&t.group.rows.some(r=>r.id===opp(t,g)?.id))
- const ps=t.group.p.ps
- return heading(esc(label(t)),'What if we win?')+panel(`<h2>${name(t)}</h2><p class="sub mt">Pick results to update today’s table for both teams. Other games stay unchanged. Ties in points share a place. This does not decide playoff spots.</p>
- <div class="pad">${esc(ps.w)} points per win · ${esc(ps.t)} per tie · ${esc(ps.l)} per loss. SP is optional for each side.</div>
- ${fixtures.map(g=>`<div class="line"><b>${date(g.d)} · ${g.h===t.id?'vs':'at'} ${name(opp(t,g))}</b><div class="tools"><select aria-label="Result ${date(g.d)}" data-pick="${g.g}">${options([['','Unplayed'],['W','Win'],['T','Tie'],['L','Loss']],scenario[g.g]||'')}</select>${ps.sp?['Our','Their'].map(k=>`<label><input type="checkbox" data-bonus="${g.g+k}" ${scenario[g.g+k]?'checked':''}> ${k} SP</label>`).join(''):''}</div></div>`).join('')||'<p>No remaining matchups in this flight.</p>'}
- ${fixtures.length!==t.row.left?note('Some fixtures are unavailable. Only listed flight matchups can be simulated.'):''}
- <div id="model" aria-live="polite">${simulate(t)}</div>${btn('reset','Reset picks','link mt')}`)+link('standings','← Back to standings')
+ const plan=seasonPlan(t)
+ if(!plan.valid||!plan.fixtures.length)return heading(esc(label(t)),'What if we win?')+panel('<h2>'+name(t)+'</h2><p class="gap">'+(!plan.valid?'The schedule and remaining game totals disagree. Projections are paused for this flight.':'There are no more listed games to simulate.')+'</p>'+link('standings','See standings →')) 
+ plan.baseline=runSeason(plan,{})
+ currentPlan=plan
+ const mine=plan.fixtures.filter(g=>[g.h,g.a].includes(t.id)),others=plan.fixtures.filter(g=>![g.h,g.a].includes(t.id)),ps=plan.ps
+ return heading(esc(label(t)),'What if we win?')+
+ panel('<div class="kicker">'+plan.fixtures.length+' games · '+plan.rows.length+' teams</div><h2>'+name(t)+'</h2><p>Pick a result or leave it to the forecast. We simulate every remaining game in the flight 4,000 times.</p><div class="tools">'+(mine.length?btn('sweep','Win all '+mine.length,'action'):'')+btn('reset','Reset picks')+'</div>','hero')+
+ `<div class="grid scenario"><div class="picks">${panel('<h2>Our remaining games</h2>'+mine.map(g=>pickRow(t,g)).join('')+'<details id="rivals"><summary>Other matchups ('+others.length+')</summary>'+note('Leave on forecast or choose a winner for any other game.')+others.map(g=>pickRow(t,g)).join('')+'</details>')}</div>
+ <div id="model" aria-live="polite">${simulate(t)}</div></div>
+ ${panel('<details><summary>How this works</summary><p>'+ps.w+' points for a win, '+ps.t+' for a tie and '+ps.l+' for a loss. Each game has one result shared by both teams. '+(ps.sp?'Auto estimates SP separately for each team from its record, weighted with four games at the league average. Override either side under each game.':'This league does not include SP.')+'</p><p class="gap">We draw win, tie and loss results from game forecasts. '+(plan.fixtures.some(g=>g.estimated)?'For later games with only a two-way forecast, we estimate ties from the league tie rate. ':'')+'Teams tied on points split the available positions equally. The top half is the first '+Math.floor(plan.rows.length/2)+' places. These are estimates, not playoff qualifications.</p><p>Both columns use the same random draws. The season outlook also models changing team strength and goal differences, so its numbers may differ.</p></details>')}
+ ${link('standings','← Back to standings')}`
 }
 function simulate(t){
- let rows=t.group.rows.map(x=>({...x})),ps=t.group.p.ps
- for(const g of games(t).next){
- const pick=scenario[g.g];if(!pick||![g.h,g.a].includes(t.id))continue
- for(const r of rows.filter(r=>[g.h,g.a].includes(r.id))){
- let ours=t.id===r.id,won=ours?pick==='W':pick==='L'
- r.pts+=Number(pick==='T'?ps.t:won?ps.w:ps.l)+(scenario[g.g+(ours?'Our':'Their')]?Number(ps.sp||0):0);r.gp++
- }}
- rows.sort((a,b)=>b.pts-a.pts)
- const me=rows.find(r=>r.id===t.id),place=r=>rows.findIndex(x=>x.pts===r.pts)+1
- return `<div class="pad"><b>Scenario · ${me.pts} pts · ${rows.filter(r=>r.pts===me.pts).length>1?'Tied for ':''}${ordinal(place(me))}</b>${note('Currently '+t.row.pts+' pts · '+ordinal(t.row.rk))}</div>
- <table><tr><th>#</th><th class="name">Team</th><th>GP</th><th>Pts</th></tr>${rows.map(r=>`<tr class="${r.id===t.id?'me':''}"><td>${place(r)}</td><td class="name">${name(get(t,r.id))}</td><td>${r.gp}</td><td>${r.pts}</td></tr>`).join('')}</table>`
+ const p=currentPlan,b=p.baseline,locked=p.events.filter(e=>scenario[e.g.g]).length
+ const result=Object.values(scenario).some(Boolean)?runSeason(p,scenario):b
+ const me=result[p.me],before=b[p.me],fmt=n=>n.toFixed(1),pct=v=>v>0&&v<.005?'&lt;1%':v<1&&v>.995?'&gt;99%':Math.round(v*100)+'%'
+ const compare=(title,x,y)=>[title,x,y]
+ const summary=compactTable(['Finish','Forecast','Your picks'],[compare('Average points',fmt(before.points),fmt(me.points)),compare('Average place',fmt(before.ranks),fmt(me.ranks)),compare('Most likely',ordinal(before.mode),ordinal(me.mode)),compare('Top half',pct(before.top),pct(me.top))])
+ const places=Array.from(me.places,(v,i)=>v?metric(ordinal(i+1),pct(v/trials),100*v/trials):'').join('')
+ const sorted=result.slice().sort((x,y)=>x.ranks-y.ranks||y.points-x.points)
+ return panel('<h2>Projected finish</h2><p class="sub mt">'+locked+' results picked · '+(p.events.length-locked)+' games forecast</p>'+summary+'<details><summary>Chances by position</summary>'+places+'</details>')+
+ panel('<h2>Projected table</h2>'+note('Sorted by average place. Points are season averages.')+'<table><thead><tr><th class="name">Team</th><th>Now</th><th>Est. pts</th><th>Avg. place</th></tr></thead><tbody>'+sorted.map(x=>'<tr class="'+(x===me?'me':'')+'"><td class="name">'+teamLink(get(t,x.r.id))+'</td><td>'+x.r.pts+'</td><td><b>'+fmt(x.points)+'</b></td><td>'+fmt(x.ranks)+'</td></tr>').join('')+'</tbody></table>')
+}
+function comparisonRows(t,o){
+ const rate=(x,k)=>x.log.length?(x.log.reduce((a,l)=>a+l[k],0)/x.log.length).toFixed(1):'—'
+ return [['League W–L–T',rec(t),rec(o)],['Last five',form(t),form(o)],['Goals / game',rate(t,'gf'),rate(o,'gf')],['Allowed / game',rate(t,'ga'),rate(o,'ga')]]
 }
 function matchup(t,g){
  const o=opp(t,g),done=g.hs!=null,p=pct(g,t),head=t.log.filter(x=>x.o===o?.id&&x.d<g.d).at(-1)
  if(!o)return panel('Opponent details unavailable.')
- const rate=(x,k)=>x.log.length?(x.log.reduce((a,l)=>a+l[k],0)/x.log.length).toFixed(1):'—'
- const fields=[['League W–L–T',rec(t),rec(o)],['Last five',form(t),form(o)],['Goals / game',rate(t,'gf'),rate(o,'gf')],['Allowed / game',rate(t,'ga'),rate(o,'ga')]]
+ const fields=comparisonRows(t,o)
  const trend=x=>x.log.slice(-5).filter(y=>y.r==='W').length
  return heading(done?'Final · '+date(g.d):esc(when(g)),done?'Game result':'Game preview')+panel(`<div class="kicker">${esc(t.c)} · Away / Home</div><div class="match gap"><span>${name(get(t,g.a))}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${name(get(t,g.h))}</span></div>${done?'':rink(g)}<div class="tools">${btn('sharegame|'+g.g,icon('share')+' Share '+(done?'final':'preview'),'action')}${directions(g)}</div>`,'hero')+
  '<div class="grid"><div>'+panel(`<h2>Head to head</h2><table><tr><th class="name">Season</th><td>${teamLink(t)}</td><td>${teamLink(o)}</td></tr>${fields.map(r=>'<tr><td class="name">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')}</table><p class="sub mt">Scoring averages use all recorded games. Newest result on the right.</p>`)+
@@ -177,7 +254,7 @@ function drawCard(title,subtitle,lines,caption){
  let h=Math.min(156,665/Math.max(lines.length,1))
  if(title!=='GAME DAY'&&title!=='FINAL SCORE')lines.forEach((l,i)=>{ctx.fillStyle=i%2?'#ffffff0d':'#ffffff1c';ctx.fillRect(50,314+h*i,980,h-4);paint(l,78,314+h*(i+.65),Math.min(h*.5,66))})
  paint('RinkRank.net   /   '+date(index.today)+'   /   '+esc(index.season),62,1030,32,'#e5eeff')
- $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\nhttps://rinkrank.net/#'+caption,c}
+ $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+(location.protocol==='file:'?'https://deploy-preview-2--rinkrank.netlify.app/':location.href.split('#')[0])+'#'+caption,c}
 }
 function shareCard(t,kind,id){
  if(kind==='sharegame'){
@@ -192,7 +269,7 @@ function shareCard(t,kind,id){
 const streakCount=t=>t.log.map(g=>g.r).join('').match(/W+$/)?.[0].length||0
 const week=t=>t.log.filter(g=>new Date(g.d)<=new Date(index.today)&&new Date(index.today)-new Date(g.d)<7*864e5).slice(-8)
 const extra={week:'This week',leagues:'League projections',record:'Forecast accuracy',clubs:'Associations',method:'How ratings work'}
-const moreViews={...extra,profile:'Team detail',compare:'Matchup detail'}
+const moreViews={...extra,profile:'Team detail',compare:'Detailed matchup'}
 let clubFilter='',clubType='All',clubSex='All',trackSource='all'
 function menu(){
  dialog('<h2 class="gap">Explore more</h2><p class="sub">'+esc(selected.c)+' · '+name(selected)+'</p><div class="menu reports">'+Object.entries(extra).map(([k,n])=>link(k,n+' <span>→</span>')).join('')+'</div><div class="kicker mt">Preferences</div><div class="menu">'+btn('mode',document.documentElement.hasAttribute('data-night')?'Light mode':'Dark mode')+btn('alerts','Score alerts')+btn('install','Add to Home Screen')+'</div><p class="sub mt">Favourites are saved on this device.</p>')
@@ -268,6 +345,7 @@ function compareReport(t,o){
  const head=t.log.filter(g=>g.o===o.id),shared=[...new Set(t.log.map(g=>g.o))].filter(id=>o.log.some(g=>g.o===id))
  const record=(x,id)=>['W','L','T'].map(v=>x.log.filter(g=>g.o===id&&g.r===v).length).join('–')
  return panel('<div class="kicker">'+esc(t.c)+'</div><h2>'+name(t)+' vs '+name(o)+'</h2><div class="tools">'+link(url(t),'Team page','action')+link(url(o),'Opponent page','pill')+'</div>','hero')+
+ panel('<h2>Season comparison</h2>'+compactTable(['Stat',name(t),name(o)],comparisonRows(t,o))+note('Scoring averages include all recorded games. Most recent result on the right.'))+
  panel('<h2>Previous meetings</h2>'+(head.slice().reverse().map(g=>gameLine(t,final(t,g))).join('')||note('No meetings recorded.')))+panel('<h2>Common opponents</h2>'+note('Records shown as wins, losses and ties.')+(shared.length?compactTable(['Opponent',name(t),name(o)],shared.map(id=>[teamLink(get(t,id)),record(t,id),record(o,id)])):note('No shared opponents yet.')))+
  '<div class="grid">'+[t,o].map(x=>panel('<h2>'+name(x)+'</h2>'+note('Last five results')+x.log.slice(-5).reverse().map(g=>gameLine(x,final(x,g))).join(''))).join('')+'</div>'
 }
@@ -345,7 +423,7 @@ document.addEventListener('input',e=>{if(e.target.id==='query'){searchText=e.tar
 document.addEventListener('change',e=>{
  const el=e.target, v=el.value
  if(el.dataset.pick||el.dataset.bonus){
- scenario[el.dataset.pick||el.dataset.bonus]=el.dataset.pick?v:el.checked
+ scenario[el.dataset.pick||el.dataset.bonus]=v
  $('#model').innerHTML=simulate(selected);return}
  if(el.id==='clubtype'||el.id==='clubsex'){if(el.id==='clubtype')clubType=v;else clubSex=v;$('#clubs').innerHTML=clubCards();return}
  if(!['age','flight','cat'].includes(el.id))return
@@ -371,7 +449,12 @@ document.addEventListener('click',async e=>{
  else if(a==='allgames'){filter='team';scoreTab='final';location.hash='scores'}
  else if(a==='scope'){filter=v;render()}
  else if(a==='scoretab'){scoreTab=v;render()}
- else if(a==='reset'){scenario={};render()}
+ else if(a==='reset'||a==='sweep'){
+ if(a==='reset')scenario={}
+ else for(const g of currentPlan.fixtures)if([g.h,g.a].includes(t.id))scenario[g.g]=g.h===t.id?'H':'A'
+ for(const select of document.querySelectorAll('[data-pick],[data-bonus]'))select.value=scenario[select.dataset.pick||select.dataset.bonus]||''
+ $('#model').innerHTML=simulate(t)
+ }
  else if(a==='mode'){const on=!document.documentElement.hasAttribute('data-night');mode(on);save('rr-night',on?'1':'0');modal.close()}
  else if(a==='alerts')alertPanel()
  else if(a==='check'){modal.close();checkUpdates(true)}

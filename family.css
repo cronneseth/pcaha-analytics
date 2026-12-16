@@ -91,3 +91,8 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
 .compact td{white-space:nowrap}
 .compact td:first-child{white-space:normal}
 @media(max-width:500px){.compact td,.compact th{padding:11px 3px;font-size:12px}.compact th{font-size:10px}.compact td:first-child{min-width:53px}.compact td:nth-child(n+2){font-variant-numeric:tabular-nums}.menu a,.menu button{padding:10px 0}}
+.pick select{width:100%;font-size:14px}.pick small{margin-top:5px}.pick summary{font-size:13px}
+.spgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.spgrid label{font-size:13px}
+.scenario{grid-template-columns:1fr 1.12fr}
+#model .compact td:last-child{font-weight:800;color:var(--blue)}
+@media(max-width:800px){.scenario{display:flex;flex-direction:column;gap:0}.scenario>*{width:100%}.scenario #model,.scenario .picks{display:contents}.scenario .card{width:100%}.scenario #model .card:first-child{order:-1}.scenario .pick{padding:9px 0}.scenario .pick summary{padding:6px 0}}
