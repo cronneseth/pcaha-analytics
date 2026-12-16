@@ -19,6 +19,7 @@ import re
 import sys
 from urllib.parse import urlencode
 
+from insights import briefing, sections
 from crests import badge
 from share import BRAND, chance_word, flight_place, local_time, next_game, ordinal, ranks, short
 
@@ -147,7 +148,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
                f"and sign up for the free Monday team email. {URL}{path}")
     whatsapp = 'https://api.whatsapp.com/send/?' + urlencode(dict(text=message, type='custom_url', app_absent=0))
     mail=f"""<section class="card rrmail" id="monday"><div><div class="kicker">Free every Monday morning</div>
-    <h2>Follow {nm} by email</h2><p>Catch up on the weekend scores, see where the team stands and find out who’s up next.</p>{sample}
+    <h2>Follow {nm} by email</h2><p>Get weekend scores, opponent scouting, schedule difficulty and our prediction record in one team email.</p>{sample}
     <a class="wa rrshare" target="_blank" rel="noopener noreferrer" href="{e(whatsapp)}">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>
     Share with your team on WhatsApp</a></div>
@@ -180,6 +181,8 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
         cards.append(f"""<div class="card"><div class="kicker">Recent form · Newest on right</div>
         <h2>{w}–{l}–{ties} over {len(last)} {'game' if len(last)==1 else 'games'}</h2><div class="form">{trail}</div>
         <p>{gf} goals scored · {ga} allowed</p><a href="{base}-profile-{ident}">Explore team history →</a></div>""")
+    for title, text in sections(t['brief']):
+        cards.append(f'<section class="card"><div class="kicker">{title}</div><p>{text}</p></section>')
     return hero+mail+('<div class="rrpair">'+''.join(cards)+'</div>' if cards else '')
 
 
@@ -193,6 +196,11 @@ def main():
     n_team = n_cat = 0
     for div in index['divisions']:
         D = json.load(open(os.path.join(pub, 'data', f"{div['id']}.json")))
+        for team in D['teams'].values():
+            if team['rg'] != 'visitor':
+                team['brief'] = briefing(D,team,today)
+        with open(os.path.join(pub, 'data', div['id']+'.json'), 'w') as target:
+            json.dump(D,target,separators=(',',':'))
         rk = ranks(D)
         teams = {k: t for k, t in D['teams'].items() if t['rg'] != 'visitor'}
         # One clean address per team, unique within the age group.

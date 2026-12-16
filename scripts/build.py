@@ -340,14 +340,14 @@ def build_division(div, data_dir, sheets, sched_meta, today, pred_log):
     for d in sorted(by_date):
         todays = by_date[d]
         if len(done) >= 20:
-            need_fit = any(str(g['id']) not in frozen for g in todays)
+            need_fit = any(str(g['id']) not in frozen or frozen[str(g['id'])][3] > d for g in todays)
             m = fit(done, prior=prior, uncertainty=True) if need_fit else None
             for g in todays:
                 h, a = g['homeTeamId'], g['awayTeamId']
                 if gp_before[h] < 3 or gp_before[a] < 3:
                     continue
                 fz = frozen.get(str(g['id']))
-                if fz:
+                if fz and fz[3] <= d:
                     ph, pt, pa = fz[0] / 100, fz[1] / 100, fz[2] / 100
                     src = 'p'
                 else:
@@ -548,8 +548,8 @@ def build_division(div, data_dir, sheets, sched_meta, today, pred_log):
     horizon = (today + dt.timedelta(days=14)).isoformat()
     up_out = []
     for g in sorted(upcoming, key=lambda g: g['startTime'] or g['date']):
-        if g['date'] > horizon:
-            break
+        if g['date'] > horizon and sched_type(g['scheduleId']) != 'League':
+            continue
         h, a = g['homeTeamId'], g['awayTeamId']
         if h not in teams_out or a not in teams_out:
             continue
@@ -830,6 +830,25 @@ def main():
     pred_log = load(log_path) if os.path.exists(log_path) else {}
     if pred_log.get('season') != last.get('season'):
         pred_log = {'season': last.get('season')}
+    if os.environ.get('CONTEXT') == 'production':
+        # The Netlify checkout contains an older snapshot. Carry forward only
+        # actual prior public odds, never the simulated track record.
+        import urllib.request
+        try:
+            with urllib.request.urlopen('https://rinkrank.net/data/pred-log.json', timeout=12) as response:
+                published = json.load(response)
+            if published.get('season') == pred_log.get('season'):
+                for div in DIVS:
+                    saved = pred_log.setdefault(div, {})
+                    for gid, odds in published.get(div, {}).items():
+                        if (gid.isdigit() and isinstance(odds,list) and len(odds)==4
+                                and all(type(v) in (int,float) and 0<=v<=100 for v in odds[:3])
+                                and abs(sum(odds[:3])-100)<=1 and isinstance(odds[3],str)
+                                and odds[3]<=today.isoformat()
+                                and (gid not in saved or saved[gid][3]<=odds[3])):
+                            saved[gid]=odds
+        except (OSError, ValueError, AttributeError, TypeError) as exc:
+            print('Published log unavailable, using checked-in picks', type(exc).__name__)
     for div in DIVS:
         if not os.path.exists(os.path.join(data_dir, 'games', f'{div}.json')):
             continue

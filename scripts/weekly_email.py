@@ -24,6 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from insights import briefing, sections, league
 from crests import filename
 from share import chance_word, local_time, ordinal, short
 
@@ -98,9 +99,13 @@ def build(D, div, t, today):
     tlink = lambda i, txt=None: (f'<a href="{SITE}/#{div}-team-{i}" style="color:{BLUE};text-decoration:none">{e(txt or short(tm(i)))}</a>'
                                  if tm(i) else 'TBD')
     week_ago, week_on = (today - dt.timedelta(days=7)).isoformat(), (today + dt.timedelta(days=7)).isoformat()
-    played = [g for g in t['log'] if week_ago <= g['d'] < today.isoformat()]
-    waiting = [g for g in D.get('awaiting', []) if tid in (g['h'], g['a'])]
-    coming = [f for f in (t.get('fut') or []) if today.isoformat() <= f[0] < week_on]
+    played = [g for g in t['log'] if g['k']=='League' and week_ago <= g['d'] < today.isoformat()]
+    waiting = [g for g in D.get('awaiting', []) if tid in (g['h'], g['a']) and league(D,g)]
+    coming = []
+    for g in D['upcoming']:
+        if tid in (g['h'],g['a']) and league(D,g) and today.isoformat() <= g['d'] < week_on:
+            home = tid==g['h']
+            coming.append([g['d'],g['a'] if home else g['h'],home,g.get('ar'),(g['ph'] if home else g['pa'])+g['pt']/2,g.get('st'),g['g']])
     if not (played or waiting or coming):
         return None
     parts = []
@@ -154,9 +159,13 @@ def build(D, div, t, today):
             rows_.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid {LINE}"><b>{e(when(f[0], f[5]))}</b><br>'
                          f'{"vs" if f[2] else "@"} {tlink(f[1])}{" · " + e(f[3]) if f[3] else ""}<br>'
                          f'<span style="color:{MUTED};font-size:13px">Going in: {e(chance_word(f[4]).lower())}'
-                         f'{f" · <a href={chr(34)}{SITE}/#{div}-game-{f[6]}{chr(34)} style={chr(34)}color:{BLUE}{chr(34)}>Scouting report</a>" if len(f) > 6 and f[6] else ""}</span></td></tr>')
+                         f'{f" · <a href={chr(34)}{SITE}/#{div}-game-{f[6]}-{tid}{chr(34)} style={chr(34)}color:{BLUE}{chr(34)}>Scouting report</a>" if len(f) > 6 and f[6] else ""}</span></td></tr>')
         parts.append(h2('This week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows_)}</table>')
 
+    info=briefing(D,t,today.isoformat())
+    for title,text in sections(info):
+        parts.append(h2(title)+f'<p style="margin:0">{text}</p>')
+    parts.append(f'<p><a href="{SITE}/#{div}-weekly-{tid}" style="color:{BLUE}">See the full outlook and game-by-game picks →</a></p>')
     # standings
     if started:
         trs = ''.join(
