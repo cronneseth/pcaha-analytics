@@ -180,7 +180,16 @@ function seasonPlan(t){
   map.set(id,{g:id,d,ar,st,h:home?r.id:o,a:home?o:r.id,ph:share-pt/2,pt,pa:100-share-pt/2,estimated:true})
  }
  const fixtures=[...map.values()].sort((x,y)=>x.d.localeCompare(y.d)||x.g-y.g)
- const valid=rows.every(r=>r.left===fixtures.filter(g=>g.h===r.id||g.a===r.id).length)&&fixtures.every(g=>[g.ph,g.pt,g.pa].every(Number.isFinite)&&g.ph+g.pt+g.pa>0)
+ const hasOdds=fixtures.every(g=>[g.ph,g.pt,g.pa].every(Number.isFinite)&&g.ph+g.pt+g.pa>0)
+ const count=(list,id)=>list.filter(g=>g.h===id||g.a===id).length
+ const valid=hasOdds&&rows.every(r=>r.left===count(fixtures,r.id))
+ // Only relax the difficulty comparison when identified pending games explain every gap.
+ const pending=new Map()
+ if(!valid&&hasOdds)for(const g of D.awaiting||[]){
+  if(g.s===a.p.s&&g.g&&!map.has(g.g)&&(pos.has(g.h)||pos.has(g.a)))pending.set(g.g,g)
+ }
+ const waiting=[...pending.values()]
+ const comparable=valid||(hasOdds&&waiting.length>0&&rows.every(r=>r.left===count(fixtures,r.id)+count(waiting,r.id)))
  const leagueRows=a.p.groups.flatMap(x=>x.rows)
  const gp=leagueRows.reduce((s,r)=>s+r.gp,0),rate=gp?leagueRows.reduce((s,r)=>s+(r.sp||0),0)/gp:0.8
  const sp=id=>{const r=leagueRows.find(x=>x.id===id);return r?Math.min(1,((r.sp||0)+4*rate)/(r.gp+4)):rate}
@@ -188,7 +197,7 @@ function seasonPlan(t){
  const total=g.ph+g.pt+g.pa
  return {g,h:pos.get(g.h),a:pos.get(g.a),win:g.ph/total,tie:(g.ph+g.pt)/total,homeSP:sp(g.h),awaySP:sp(g.a)}
  })
- return {fixtures,events,rows,ps,valid,me:pos.get(t.id),seed:a.p.s}
+ return {fixtures,events,rows,ps,valid,comparable,waiting,me:pos.get(t.id),seed:a.p.s}
 }
 const trials=4000
 function runSeason(plan,picks){
@@ -354,7 +363,7 @@ const inWeek=g=>g.d>=index.today&&g.d<advance(7)
 function roadData(t){
  if(!t.group||partial(t.group))return null
  const p=seasonPlan(t)
- if(!p.valid)return null
+ if(!p.comparable)return null
  const rates=p.rows.map((r,i)=>{
   const team=get(t,r.id),events=p.events.filter(e=>e.h===i||e.a===i)
   const matches=events.map(e=>{
@@ -371,17 +380,19 @@ function roadData(t){
 function road(t,data){
  if(!data)return panel('<h2>Schedule difficulty</h2>'+note('A complete flight schedule is needed to compare teams.'))
  const {mine,order,p}=data
- if(!mine.matches.length)return panel('<h2>Schedule difficulty</h2>'+note('No remaining league games.'))
+ const n=p.waiting.length
+ const notice=n?'<p class="mt">'+(n===1?'One game in this flight is awaiting a final score.':n+' games in this flight are awaiting final scores.')+' Only upcoming games count below. Projections will update when results are posted.</p>':''
+ if(!mine.matches.length)return panel('<h2>Schedule difficulty</h2>'+notice+note('No upcoming league games listed.'))
  const pos=order.findIndex(x=>x.avg===mine.avg)+1
  const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>[teamLink(m.o)+'<br>'+note(date(m.g.d)),Math.round(m.home?m.g.ph:m.g.pa)+'%',m.xp.toFixed(1)])
- return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2><p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
+ return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2>'+notice+'<p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
  '<details><summary>Compare remaining schedules</summary>'+compactTable(['Team','Games','Avg. rating'],order.map(r=>[teamLink(r.team),r.matches.length,r.avg.toFixed(2)]))+note('Average opponent rating, lowest first. Only teams with rated opponents remaining are included.')+'</details>')
 }
 function weekly(t){
  const data=roadData(t),soon=future(t).filter(inWeek),up=data?.week||[]
  const points=up.reduce((s,m)=>s+m.xp,0)
- let impact=''
- if(data&&data.p.events.some(e=>inWeek(e.g))){
+ let impact=data?.p.waiting.length?'<p class="mt">Projected place pending final scores. Expected points cover upcoming games only.</p>':''
+ if(data?.p.valid&&data.p.events.some(e=>inWeek(e.g))){
   const p=data.p,sim=runSeason({...p,events:p.events.filter(e=>inWeek(e.g))},{})[p.me]
   impact='<p class="mt">'+ordinal(t.row.rk)+' now · '+sim.ranks.toFixed(1)+' average place after this week</p>'+note('All flight games simulated. Tied places are shared.'+(p.ps.sp?' Includes estimated SP.':''))
  }
