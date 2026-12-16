@@ -81,3 +81,13 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
   body.preview #toast{bottom:160px}
   body.preview dialog{max-height:calc(100dvh - 105px);margin:12px auto}
 }
+.reports a{display:flex;justify-content:space-between;color:var(--blue)}
+.reports span{font-size:18px}
+.metric{margin:16px 0;font-size:14px}
+.metric>div+div{height:7px;background:var(--pale);border-radius:6px;overflow:hidden;margin-top:6px}
+.metric i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.compact :is(td,th):first-child{text-align:left;overflow-wrap:anywhere}
+.compact th{overflow-wrap:anywhere}
+.compact td{white-space:nowrap}
+.compact td:first-child{white-space:normal}
+@media(max-width:500px){.compact td,.compact th{padding:11px 3px;font-size:12px}.compact th{font-size:10px}.compact td:first-child{min-width:53px}.compact td:nth-child(n+2){font-variant-numeric:tabular-nums}.menu a,.menu button{padding:10px 0}}
