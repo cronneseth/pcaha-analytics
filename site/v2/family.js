@@ -46,9 +46,54 @@ const pct=(g,t)=>{let a=g.h===t.id?g.ph:g.pa;return Number.isFinite(a)?Math.roun
 const tone=p=>p==null?'Forecast pending':p>=70?'Clear favourite':p>=57?'Slight favourite':p>=44?'Too close to call':p>=31?'Slight underdog':'Tough matchup'
 const rink=g=>g.g===1024234?'Confirm rink with your manager · League lists North Delta Recreation Centre, saved team schedule lists Sungod.':esc(g.ar||'Rink TBD')
 const directions=g=>g.ar&&g.g!==1024234?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.ar)}" target="_blank" rel="noopener">Directions ↗</a>`:''
+// Read only completed results available before the matchup. Never project a game as a final.
+function scout(t,g,full=false){
+ if(!g||g.hs!=null)return ''
+ const o=opp(t,g)
+ if(!o)return ''
+ const us=name(t),them=name(o)
+ const finals=x=>(x.log||[]).filter(y=>y.d<g.d&&Number.isFinite(y.gf)&&Number.isFinite(y.ga))
+ const season=finals(t),a=season.slice(-5),b=finals(o).slice(-5)
+ const sum=(xs,k)=>xs.reduce((s,x)=>s+x[k],0)
+ const times=(xs,f)=>xs.filter(f).length
+ const record=xs=>['W','L','T'].map(r=>times(xs,x=>x.r===r)).join('–')
+ const line=s=>'<p class="mt">'+s+'</p>'
+ const games=n=>n===1?'game':'games'
+ const lastMeeting=season.filter(x=>x.o===o.id).at(-1)
+ const history=lastMeeting?us+' '+({W:'won',L:'lost',T:'tied'})[lastMeeting.r]+' '+lastMeeting.gf+'–'+lastMeeting.ga+' in the last meeting on '+date(lastMeeting.d)+'.':'No earlier meeting is recorded this season.'
+ let lead='',watch=''
+ if(b.length>=3){
+  const wins=times(b,x=>x.r==='W'),gf=sum(b,'gf'),ga=sum(b,'ga')
+  lead=them+' '+(wins===b.length?'won their last '+b.length+' games':'went '+record(b)+' over their last '+b.length+' games')+', scoring '+gf+' goals and allowing '+ga+'.'
+  if(a.length>=3){
+   const high=times(b,x=>x.gf>=4),tight=times(b,x=>x.ga<=2)
+   if(high>=b.length*0.6){
+    const held=times(a,x=>x.ga<=3)
+    watch=them+' scored at least four goals in '+high+' of those '+b.length+' games. '+us+' held opponents to three or fewer in '+held+' of their last '+a.length+'.'
+   }else if(tight>=b.length*0.6){
+    watch=them+' allowed two goals or fewer in '+tight+' of those '+b.length+' games. '+us+' reached three goals in '+times(a,x=>x.gf>=3)+' of their last '+a.length+'.'
+   }else{
+    const close=times(b,x=>Math.abs(x.gf-x.ga)<=1)
+    watch=close>=3?close+' of those '+b.length+' games finished tied or one goal apart. '+us+' went '+record(a)+' in their last '+a.length+' games.':us+' averaged '+(sum(a,'gf')/a.length).toFixed(1)+' goals in their last '+a.length+' games. '+them+' allowed '+(ga/b.length).toFixed(1)+' per game over their last '+b.length+'.'
+   }
+  }
+ }
+ if(!lead)lead='Only '+b.length+' completed '+games(b.length)+' on file for '+them+'. It’s too early to judge their recent form.'
+ if(!watch&&a.length<3)watch='There are too few results for '+us+' to compare recent form.'
+ if(a.length>=3&&b.length>=3){
+  const latest=a.at(-1),before=a.slice(0,-1)
+  if(latest.gf>Math.max(...before.map(x=>x.gf))&&latest.gf>=5&&latest.r==='W')
+   lead+=' '+us+' are coming off a '+latest.gf+'–'+latest.ga+' win over '+name(get(t,latest.o))+', their highest goal total in their last '+a.length+' games.'
+ }
+ const home=g.h===t.id,win=home?g.ph:g.pa,loss=home?g.pa:g.ph
+ const odds=[win,loss,g.pt].every(Number.isFinite)?line('<b>Forecast for '+us+'</b><br>'+win+'% win · '+g.pt+'% tie · '+loss+'% loss'):''
+ const detail=line(history)+odds+(odds&&win+loss+g.pt!==100?note('Percentages may not total 100% due to rounding.'):'')+'<div class="mt">'+link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')+'</div>'
+ return panel('<div class="kicker">Scouting report · '+date(g.d)+'</div><h2 class="mt">'+us+(home?' vs ':' at ')+them+'</h2>'+line(lead)+(watch?line('<b>What to watch</b> '+watch):'')+(full?detail:'<details><summary>Previous meeting & forecast</summary>'+detail+'</details>'))
+}
+
 function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No upcoming game listed yet.</p>')
  const o=opp(t,g),p=pct(g,t)
- return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')}
+ return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')+scout(t,g)}
 function summary(t){let g=last(t),r=t.row,a=rankList(t),pos=a.indexOf(t)+1
  return panel(`${row('<h2>Last result</h2>',g?tag(date(g.d)+' · '+esc(g.k)):'')}
  ${g?row(`<div class="mt"><strong class="score ${g.r}">${g.r} ${g.gf}–${g.ga}</strong><div>${g.h?'vs':'at'} ${teamLink(get(t,g.o))}</div></div>`,btn('sharegame|'+g.g,'Share final','link')):'No final yet'}
@@ -280,11 +325,10 @@ function matchup(t,g){
  const o=opp(t,g),done=g.hs!=null,p=pct(g,t),head=t.log.filter(x=>x.o===o?.id&&x.d<g.d).at(-1)
  if(!o)return panel('Opponent details unavailable.')
  const fields=comparisonRows(t,o)
- const trend=x=>x.log.slice(-5).filter(y=>y.r==='W').length
  return heading(done?'Final · '+date(g.d):esc(when(g)),done?'Game result':'Game preview')+panel(`<div class="kicker">${esc(t.c)} · Away / Home</div><div class="match gap"><span>${name(get(t,g.a))}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${name(get(t,g.h))}</span></div>${done?'':rink(g)}<div class="tools">${btn('sharegame|'+g.g,icon('share')+' Share '+(done?'final':'preview'),'action')}${directions(g)}</div>`,'hero')+
  '<div class="grid"><div>'+panel(`<h2>Head to head</h2><table><tr><th class="name">Season</th><td>${teamLink(t)}</td><td>${teamLink(o)}</td></tr>${fields.map(r=>'<tr><td class="name">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')}</table><p class="sub mt">Scoring averages use all recorded games. Newest result on the right.</p>`)+
  '</div><div>'+(!done&&p!=null?panel(`<div class="kicker">RinkRank forecast · ${name(t)}</div><h2 class="mt">${tone(p)}</h2><div class="meter"><span style="width:${p}%"></span><span style="width:${100-p}%"></span></div>${row('<b>'+p+'% '+name(t)+'</b>','<b>'+name(o)+' '+(100-p)+'%</b>')}<p class="sub mt">Each side gets half the tie probability. Estimated tie chance ${g.pt??'—'}%.</p>${confidence(t,g)}`):'')+
- panel(`<h2>${done?'Previous meeting':'What to watch'}</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p>${done?'':'<p class="mt">'+name(t)+' have won '+trend(t)+' of their last '+Math.min(5,t.log.length)+' games. '+name(o)+' have won '+trend(o)+' of their last '+Math.min(5,o.log.length)+'.</p>'}<div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`)+'</div></div>'+link(url(t),'← '+name(t))
+ (done?panel(`<h2>Previous meeting</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p><div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`):scout(t,g,true))+'</div></div>'+link(url(t),'← '+name(t))
 }
 function drawCard(title,subtitle,lines,caption){
  dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share image','wa')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+(navigator.clipboard?.write&&window.ClipboardItem?btn('copyimage','Copy image','link'):'')+btn('copy','Copy caption')+'</div><small>Choose WhatsApp from the share menu, then select a chat. If image sharing is unavailable, save the PNG and attach it in WhatsApp.</small>')
