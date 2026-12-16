@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import urlencode
 
 from share import BRAND, chance_word, flight_place, local_time, next_game, ordinal, ranks, short
 
@@ -80,6 +81,7 @@ TEAM_STYLE = """
 .rrmail{border:1px solid #a9c6f6;border-top:4px solid #1554cf;scroll-margin-top:18px}
 .rrmail h2,.rrpair h2{margin:5px 0 8px;font-size:23px;line-height:1.17}
 .rrmail p,.rrpair p{margin:7px 0}.rrmail .kicker,.rrpair .kicker{color:#104ec8}
+.rrmail .rrshare{margin-top:9px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;background:#08634c;color:white;min-height:46px;border-radius:10px;padding:10px;text-align:center;font-size:14px;white-space:normal;line-height:1.3}
 .rrmail summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
 .rrmail details div{background:var(--pale);padding:12px;border-radius:10px;font-size:14px}
 .rrmail input,.rrmail button{width:100%;display:block;margin:6px 0}.rrmail label{font-weight:650;font-size:14px}
@@ -110,7 +112,7 @@ signup.addEventListener('submit',async event=>{
 </script>"""
 
 
-def team_intro(t, D, div, season, fp, g, up, key, today):
+def team_intro(t, D, div, season, fp, g, up, key, today, path):
     nm = e(short(t))
     ident = t['id']
     base = f"/#{div['id']}"
@@ -140,8 +142,14 @@ def team_intro(t, D, div, season, fp, g, up, key, today):
     <b>{nm} · Week of {nice_date(end)}</b><p>Last week<br>{'<br>'.join(past) or 'No finals listed.'}</p>
     <p>Standings today<br>{record} · {place}</p>
     <p>Still to play this week<br>{'<br>'.join(ahead) or 'No upcoming games listed this week.'}</p></div></details>"""
+    message = (f"Follow {t['n']} on RinkRank! Check our scores, standings and upcoming games, "
+               f"and sign up for the free Monday team email. {URL}{path}")
+    whatsapp = 'https://api.whatsapp.com/send/?' + urlencode(dict(text=message, type='custom_url', app_absent=0))
     mail=f"""<section class="card rrmail" id="monday"><div><div class="kicker">Free every Monday morning</div>
-    <h2>Follow {nm} by email</h2><p>Catch up on the weekend scores, see where the team stands and find out who’s up next.</p>{sample}</div>
+    <h2>Follow {nm} by email</h2><p>Catch up on the weekend scores, see where the team stands and find out who’s up next.</p>{sample}
+    <a class="wa rrshare" target="_blank" rel="noopener noreferrer" href="{e(whatsapp)}">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>
+    Share with your team on WhatsApp</a></div>
     <form id="rrsignup" method="post" action="/api/subscribe" data-team="{div['id']}:{ident}" data-name="{nm}">
     <div class="rrfields"><label for="rraddress">Email address</label><input id="rraddress" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
     <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
@@ -240,7 +248,7 @@ def main():
             nm, full = short(t), t['n']
             key = f"{div['id']}-team-{t['id']}"
             up = next((x for x in D['upcoming'] if t['id'] in (x['h'], x['a'])), None)
-            body = [team_intro(t,D,div,season,fp,g,up,key,today),
+            body = [team_intro(t,D,div,season,fp,g,up,key,today,link[t["id"]]),
                     '<div class="facts">'
                     f'<div class="card"><b>{t["w"]}-{t["l"]}-{t["t"]}</b><span>League record (W-L-T)</span></div>'
                     + (f'<div class="card"><b>{ordinal(fp[0])}</b><span>of {fp[1]} in {e(fp[2])}</span></div>' if fp else '')
