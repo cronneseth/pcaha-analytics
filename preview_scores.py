@@ -223,4 +223,10 @@ assert html.count(notice)==html.count(footer)==1
 html=html.replace(notice,'').replace(footer,footer+'\n'+notice)
 route="  if (!S.index.divisions.some(d => d.id === S.div)) S.div = S.index.divisions[0].id;"
 patch(route,route+"\n  $('#notice a').href = '#' + S.div + '-results';")
+# Keep each game link specific to its matchup. Retire the comeback copy with the banner.
+html=html.replace('data-title="${esc(title)}">Share</button>', '''data-title="${esc(title)}">${key.includes('-game-') ? 'Share game preview' : 'Share'}</button>''')
+if today < '2026-12-23':
+    html=html.replace('Where does your team rank? The best place to follow your PCAHA team: flight standings, scouting reports on every opponent and battle previews. Free, no sign-up.', 'RinkRank is back! PCAHA scores are updating again. Check your flight standings and preview your next matchup.')
+    html=html.replace('Hockey rankings and game previews','RinkRank is back — catch up on PCAHA scores')
+    html=html.replace('Know another hockey parent? Share RinkRank with your team chat.','Let your team chat know that PCAHA scores are updating again.')
 page.write_text(html.replace('THROUGH',through))
