@@ -326,7 +326,7 @@ function road(t,data){
  const {mine,order,p}=data
  if(!mine.matches.length)return panel('<h2>Schedule difficulty</h2>'+note('No remaining league games.'))
  const pos=order.findIndex(x=>x.avg===mine.avg)+1
- const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>[teamLink(m.o)+'<br>'+note(date(m.g.d)),Math.round(100*m.w)+'%',m.xp.toFixed(1)])
+ const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>[teamLink(m.o)+'<br>'+note(date(m.g.d)),Math.round(m.home?m.g.ph:m.g.pa)+'%',m.xp.toFixed(1)])
  return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2><p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
  '<details><summary>Compare remaining schedules</summary>'+compactTable(['Team','Games','Avg. rating'],order.map(r=>[teamLink(r.team),r.matches.length,r.avg.toFixed(2)]))+note('Average opponent rating, lowest first. Only teams with rated opponents remaining are included.')+'</details>')
 }
