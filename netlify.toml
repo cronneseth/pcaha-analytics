@@ -33,4 +33,34 @@
   node_bundler = "esbuild"
 
 [context.deploy-preview]
-  command = "python3 scripts/package_site.py site public && python3 -m pip install numpy scipy && OPENBLAS_NUM_THREADS=1 python3 preview_scores.py"
+  command = "python3 scripts/package_site.py site public && python3 -m pip install numpy scipy && OPENBLAS_NUM_THREADS=1 python3 preview_scores.py && cp family.html public/index.html && cp family.css family.js family-worker.js family.webmanifest rink.svg public/"
+
+[[redirects]]
+  from = "/family-data/index.json"
+  to = "https://rinkrank.net/data/index.json"
+  status = 200
+
+[[redirects]]
+  from = "/family-data/u11.json"
+  to = "https://rinkrank.net/data/u11.json"
+  status = 200
+
+[[redirects]]
+  from = "/family-data/u13.json"
+  to = "https://rinkrank.net/data/u13.json"
+  status = 200
+
+[[redirects]]
+  from = "/family-data/u15.json"
+  to = "https://rinkrank.net/data/u15.json"
+  status = 200
+
+[[redirects]]
+  from = "/family-data/u17.json"
+  to = "https://rinkrank.net/data/u17.json"
+  status = 200
+
+[[redirects]]
+  from = "/family-data/u18.json"
+  to = "https://rinkrank.net/data/u18.json"
+  status = 200
