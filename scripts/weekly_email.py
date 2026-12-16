@@ -183,6 +183,10 @@ def build(D, div, t, today):
             f'<p style="margin:0;color:{MUTED};font-size:14px">{e(t["c"])} · league record {t["w"]}-{t["l"]}-{t["t"]}</p>' + ''.join(parts) +
             f'<p style="margin:24px 0 0"><a href="{SITE}/#{div}-team-{tid}" style="display:inline-block;background:{RED};color:#fff;font-weight:700;'
             f'padding:12px 20px;border-radius:999px;text-decoration:none">Open {e(nm)} on RinkRank</a></p>')
+    # One service update in the normal team report only.
+    if today == dt.date(2026, 12, 21):
+        body = (f'<p style="background:#e2f5ee;color:#104d40;padding:12px;border-radius:8px"><strong>Scores are back!</strong> '
+                f'RinkRank is updating PCAHA scores again. Thanks for sticking with us. Here’s the latest for {e(nm)}.</p>' + body)
     return subject, body
 
 
