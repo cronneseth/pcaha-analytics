@@ -18,7 +18,9 @@ const starList=()=>{try{return JSON.parse(save('rr-stars')||'[]').filter(k=>team
 const teams={},db={},groups={},key=t=>t.div+':'+t.id, url=t=>t.div+'-team-'+t.id
 const club=t=>t.a.replace(/\b(Minor Hockey Association|MHA|AHA|IHA|FHA|HA|Hockey|Association)\b/g,'').replace(/\s+/g,' ').trim()||t.a
 const short=t=>{if(!t)return 'TBD';const m=t.n.match(/\b([AC]\d{1,2})\b/i);return m?club(t)+' '+m[1]:t.n}
-const name=t=>esc(short(t)),get=(t,id)=>db[t.div].teams[id],teamLink=t=>t?link(url(t),name(t)):'TBD'
+const crestURL=t=>{const file=t&&window.RRCrests?.[key(t)];return file?'/crests/'+file:''}
+const crest=(t,size=25)=>crestURL(t)?'<img alt="" style="vertical-align:middle;margin-right:6px" width="'+size+'" height="'+size+'" src="'+esc(crestURL(t))+'">':''
+const name=t=>esc(short(t)),get=(t,id)=>db[t.div].teams[id],teamLink=t=>t?link(url(t),crest(t)+name(t)):'TBD'
 const rankList=t=>Object.values(db[t.div].teams).filter(x=>x.c===t.c&&x.rg!=='visitor'&&Number.isFinite(x.net)).sort((a,b)=>b.net-a.net)
 const last=t=>t.log.at(-1), rec=t=>[t.w,t.l,t.t].join('–'),form=t=>`<span class="form" aria-label="Recent results, newest on right">${t.log.slice(-5).map(g=>`<i class="${g.r}">${g.r}</i>`).join('')}</span>`
 const partial=a=>a.rows.some(x=>x.rk>a.rows.length),league=t=>t.group, label=t=>t.group?[t.group.p.name,t.group.name].filter(Boolean).join(' · '):t.c
@@ -93,7 +95,7 @@ function scout(t,g,full=false){
 
 function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No upcoming game listed yet.</p>')
  const o=opp(t,g),p=pct(g,t)
- return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')+scout(t,g)}
+ return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${crest(o,32)}${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')+scout(t,g)}
 function summary(t){let g=last(t),r=t.row,a=rankList(t),pos=a.indexOf(t)+1
  return panel(`${row('<h2>Last result</h2>',g?tag(date(g.d)+' · '+esc(g.k)):'')}
  ${g?row(`<div class="mt"><strong class="score ${g.r}">${g.r} ${g.gf}–${g.ga}</strong><div>${g.h?'vs':'at'} ${teamLink(get(t,g.o))}</div></div>`,btn('sharegame|'+g.g,'Share final','link')):'No final yet'}
@@ -111,7 +113,7 @@ function gameLine(t,g){
  const done=g.hs!=null,h=get(t,g.h),a=get(t,g.a)
  if(!h||!a)return ''
  const team=[g.a,g.h].includes(t.id)?t:h
- return `<div class="line">${row(note(done?date(g.d,true)+' · Final':when(g)),note(esc(h.grp||h.c)))}${link(idgame(team,g),`<span>${name(a)}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${name(h)}</span>`,'match')}</div>`
+ return `<div class="line">${row(note(done?date(g.d,true)+' · Final':when(g)),note(esc(h.grp||h.c)))}${link(idgame(team,g),`<span>${crest(a)}${name(a)}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${crest(h)}${name(h)}</span>`,'match')}</div>`
 }
 function around(t){
  const {done,next}=games(t),a=t.group
@@ -173,8 +175,8 @@ function invitation(){
 
 function dashboard(t){
  const list=starList()
- return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
- ${heading(esc(label(t)),name(t),fav(t))}
+ return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),crest(teams[k])+name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
+ ${heading(esc(label(t)),crest(t,50)+name(t),fav(t))}
  <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-profile-'+t.id,'Ranking history','pill')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}${whatsapp(t)}</div>
  <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${monday(t)}${outlook(t)}</div><div>${table(t,true)}${around(t)}</div></div>
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
@@ -189,7 +191,7 @@ function norm(s){return s.toLowerCase().replace(/thunderbirds/g,'thunderbird').r
 function searchResults(){
  const terms=searchText.trim().split(/\s+/).map(norm)
  const matches=Object.values(teams).filter(t=>t.rg!=='visitor'&&(searchDiv==='All'||t.div===searchDiv)&&terms.every(s=>norm([t.n,t.c,t.grp,t.lg,short(t),/\bC\b/.test(t.c)?'house':'rep'].join(' ')).includes(s))).sort((a,b)=>a.n.localeCompare(b.n))
- return note(matches.length?matches.length+(matches.length===1?' team':' teams')+(matches.length>35?' · Showing first 35, type to narrow down':''):'No match. Try a shorter club name or another age group.')+matches.slice(0,35).map(t=>`<div class="between line">${link(url(t),esc(t.n)+note(esc(label(t))))}${fav(t)}</div>`).join('')
+ return note(matches.length?matches.length+(matches.length===1?' team':' teams')+(matches.length>35?' · Showing first 35, type to narrow down':''):'No match. Try a shorter club name or another age group.')+matches.slice(0,35).map(t=>`<div class="between line">${link(url(t),crest(t,32)+esc(t.n)+note(esc(label(t))))}${fav(t)}</div>`).join('')
 }
 const options=(arr,v)=>arr.map(([id,n])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(n)}</option>`).join('')
 function filters(t){
@@ -325,14 +327,16 @@ function matchup(t,g){
  const o=opp(t,g),done=g.hs!=null,p=pct(g,t),head=t.log.filter(x=>x.o===o?.id&&x.d<g.d).at(-1)
  if(!o)return panel('Opponent details unavailable.')
  const fields=comparisonRows(t,o)
- return heading(done?'Final · '+date(g.d):esc(when(g)),done?'Game result':'Game preview')+panel(`<div class="kicker">${esc(t.c)} · Away / Home</div><div class="match gap"><span>${name(get(t,g.a))}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${name(get(t,g.h))}</span></div>${done?'':rink(g)}<div class="tools">${btn('sharegame|'+g.g,icon('share')+' Share '+(done?'final':'preview'),'action')}${directions(g)}</div>`,'hero')+
+ return heading(done?'Final · '+date(g.d):esc(when(g)),done?'Game result':'Game preview')+panel(`<div class="kicker">${esc(t.c)} · Away / Home</div><div class="match gap"><span>${crest(get(t,g.a),40)}${name(get(t,g.a))}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${crest(get(t,g.h),40)}${name(get(t,g.h))}</span></div>${done?'':rink(g)}<div class="tools">${btn('sharegame|'+g.g,icon('share')+' Share '+(done?'final':'preview'),'action')}${directions(g)}</div>`,'hero')+
  '<div class="grid"><div>'+panel(`<h2>Head to head</h2><table><tr><th class="name">Season</th><td>${teamLink(t)}</td><td>${teamLink(o)}</td></tr>${fields.map(r=>'<tr><td class="name">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')}</table><p class="sub mt">Scoring averages use all recorded games. Newest result on the right.</p>`)+
  '</div><div>'+(!done&&p!=null?panel(`<div class="kicker">RinkRank forecast · ${name(t)}</div><h2 class="mt">${tone(p)}</h2><div class="meter"><span style="width:${p}%"></span><span style="width:${100-p}%"></span></div>${row('<b>'+p+'% '+name(t)+'</b>','<b>'+name(o)+' '+(100-p)+'%</b>')}<p class="sub mt">Each side gets half the tie probability. Estimated tie chance ${g.pt??'—'}%.</p>${confidence(t,g)}`):'')+
  (done?panel(`<h2>Previous meeting</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p><div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`):scout(t,g,true))+'</div></div>'+link(url(t),'← '+name(t))
 }
-function drawCard(title,subtitle,lines,caption){
+async function drawCard(title,subtitle,lines,caption,clubs=[]){
+ cardData=null
  dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share image','wa')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+(navigator.clipboard?.write&&window.ClipboardItem?btn('copyimage','Copy image','link'):'')+btn('copy','Copy caption')+'</div><small>Choose WhatsApp from the share menu, then select a chat. If image sharing is unavailable, save the PNG and attach it in WhatsApp.</small>')
  const c=$('canvas'),ctx=c.getContext('2d')
+ const actions=c.nextElementSibling;actions.inert=true
  const paint=(s,x,y,size,color='#fff',weight=700)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(s,x,y,x===540?950:1080-2*x)}
  const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#081e44');bg.addColorStop(1,'#144caf');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080)
  ctx.strokeStyle='#ffffff16';ctx.lineWidth=12;ctx.beginPath();ctx.arc(870,160,330,0,Math.PI*2);ctx.stroke()
@@ -362,22 +366,30 @@ function drawCard(title,subtitle,lines,caption){
  }else if(title!=='GAME DAY'&&title!=='FINAL SCORE')lines.forEach((l,i)=>{ctx.fillStyle=i%2?'#ffffff0d':'#ffffff1c';ctx.fillRect(50,314+h*i,980,h-4);paint(l,78,314+h*(i+.65),Math.min(h*.5,66))})
  if(caption.includes('-team-')&&lines.length<=3)paint('Follow this team at rinkrank.net',62,910,49,'#baddff')
  paint('RinkRank.net   /   '+date(index.today)+'   /   '+esc(index.season),62,1030,32,'#e5eeff')
+ const images=await Promise.all(clubs.map(async team=>{
+  const src=crestURL(team);if(!src)return null
+  const img=new Image();img.src=src
+  try{await img.decode();return img}catch{return null}
+ }))
+ if(!c.isConnected)return
+ images.forEach((img,i)=>{if(img)ctx.drawImage(img,984-(images.length-1-i)*90,30,78,78)})
  $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+'https://rinkrank.net/'+(caption?'#'+caption:''),c}
  const raw=atob($('#download').href.split(',')[1]);cardData.file=new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'RinkRank.png',{type:'image/png'})
+ actions.inert=false
  if(!navigator.canShare?.({files:[cardData.file]}))$('#inside [data-act=sendcard]').textContent='Save for WhatsApp'
 }
 function shareCard(t,kind,id){
  if(kind==='shareoutlook'){
  const gs=future(t).filter(inWeek)
- drawCard('WEEKLY OUTLOOK',short(t)+' · '+t.div.toUpperCase(),gs.slice(0,8).map(g=>date(g.d,true)+'  ·  '+time(g)+'  ·  '+(g.h===t.id?g.ph:g.pa)+'% win | '+(g.h===t.id?'vs ':'at ')+short(opp(t,g))),t.div+'-weekly-'+t.id)
+ drawCard('WEEKLY OUTLOOK',short(t)+' · '+t.div.toUpperCase(),gs.slice(0,8).map(g=>date(g.d,true)+'  ·  '+time(g)+'  ·  '+(g.h===t.id?g.ph:g.pa)+'% win | '+(g.h===t.id?'vs ':'at ')+short(opp(t,g))),t.div+'-weekly-'+t.id,[t])
  }else if(kind==='sharegame'){
  const g=gameById(t.div,+id),done=g.hs!=null
- drawCard(done?'FINAL SCORE':'GAME DAY',t.div.toUpperCase()+' · '+(done?date(g.d):when(g)),[short(get(t,g.a)),done?g.as+' – '+g.hs:'at',short(get(t,g.h)),...(!done?[g.g===1024234?'Confirm rink with manager':g.ar||'Rink TBD']:[])],t.div+'-game-'+g.g)
+ drawCard(done?'FINAL SCORE':'GAME DAY',t.div.toUpperCase()+' · '+(done?date(g.d):when(g)),[short(get(t,g.a)),done?g.as+' – '+g.hs:'at',short(get(t,g.h)),...(!done?[g.g===1024234?'Confirm rink with manager':g.ar||'Rink TBD']:[])],t.div+'-game-'+g.g,[get(t,g.a),get(t,g.h)])
  }else if(kind==='sharerank')drawCard('POWER RANKINGS',t.c+' · Top 10',rankList(t).slice(0,10).map((x,i)=>(i+1)+'   '+short(x)+'     '+x.net.toFixed(2)),t.div+'-rankings')
  else if(kind==='sharetable')drawCard('STANDINGS',label(t)+(t.group.rows.length>10?' · Top 10':''),t.group.rows.slice(0,10).map(r=>r.rk+'   '+short(get(t,r.id))+'     '+r.pts+' pts'),t.div+'-leagues')
- else if(kind==='streak')drawCard('WINNING STREAK',short(t)+' · '+t.c,[streakCount(t)+' consecutive wins',...t.log.slice(-4).filter(g=>g.r==='W').slice(-streakCount(t)).map(g=>date(g.d)+'  '+g.gf+'–'+g.ga+' vs '+short(get(t,g.o)))],url(t))
+ else if(kind==='streak')drawCard('WINNING STREAK',short(t)+' · '+t.c,[streakCount(t)+' consecutive wins',...t.log.slice(-4).filter(g=>g.r==='W').slice(-streakCount(t)).map(g=>date(g.d)+'  '+g.gf+'–'+g.ga+' vs '+short(get(t,g.o)))],url(t),[t])
  else if(kind==='weekcard')drawCard('WEEK IN REVIEW',short(t)+' · '+t.c,week(t).map(g=>date(g.d)+'  '+g.r+' '+g.gf+'–'+g.ga+' vs '+short(get(t,g.o))),url(t))
- else drawCard(short(t),label(t),['League record   '+rec(t),...(t.row?[ordinal(t.row.rk)+' place   ·   '+t.row.pts+' pts']:[]),'Last five   '+t.log.slice(-5).map(g=>g.r).join('  ')],url(t))
+ else drawCard(short(t),label(t),['League record   '+rec(t),...(t.row?[ordinal(t.row.rk)+' place   ·   '+t.row.pts+' pts']:[]),'Last five   '+t.log.slice(-5).map(g=>g.r).join('  ')],url(t),[t])
 }
 const streakCount=t=>t.log.map(g=>g.r).join('').match(/W+$/)?.[0].length||0
 const week=t=>t.log.filter(g=>new Date(g.d)<=new Date(index.today)&&new Date(index.today)-new Date(g.d)<7*864e5).slice(-8)
@@ -547,7 +559,7 @@ function clubCards(){
  clubs.get(t.a).push(t)
  }
  const grouped=[...clubs].map(([title,ts])=>({title,ts,score:ts.reduce((a,x)=>a+x.cpct,0)/ts.length})).sort((a,b)=>b.score-a.score)
- return note(grouped.length+' associations · All age groups')+grouped.map(({title,ts,score})=>'<details class="line"><summary>'+esc(title)+' · '+Math.round(score)+'/100'+note(ts.length+' rated '+(ts.length===1?'team':'teams'))+'</summary>'+compactTable(['Team','Group','Percentile'],ts.sort((a,b)=>b.cpct-a.cpct).map(x=>[teamLink(x),esc(x.c),x.cpct]))+'</details>').join('')
+ return note(grouped.length+' associations · All age groups')+grouped.map(({title,ts,score})=>'<details class="line"><summary>'+(title==='PCEHL'?'':crest(ts[0],32))+esc(title)+' · '+Math.round(score)+'/100'+note(ts.length+' rated '+(ts.length===1?'team':'teams'))+'</summary>'+compactTable(['Team','Group','Percentile'],ts.sort((a,b)=>b.cpct-a.cpct).map(x=>[teamLink(x),esc(x.c),x.cpct]))+'</details>').join('')
 }
 function associations(){
  return panel('<h2>Compare clubs</h2><p class="sub gap">Each score averages team percentiles within their own categories. A club with only a few teams can move quickly.</p><input aria-label="Find an association" type="search" id="clubsearch" value="'+esc(clubFilter)+'" placeholder="Find an association"><div class="tools"><select aria-label="Level" id="clubtype">'+options([['All','House & rep'],['House','House'],['Rep','Rep']],clubType)+'</select><select aria-label="Program" id="clubsex">'+options([['All','All programs'],['Female','Female'],['Mixed','Mixed']],clubSex)+'</select></div><div id="clubs">'+clubCards()+'</div>')
