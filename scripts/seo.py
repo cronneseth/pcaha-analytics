@@ -45,7 +45,7 @@ main{max-width:990px}footer{padding:16px 18px 42px}
 """
 
 
-def page(path, canonical, title, desc, body, crumbs=''):
+def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     doc = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,7 +53,7 @@ def page(path, canonical, title, desc, body, crumbs=''):
 <link rel="canonical" href="{URL}{canonical}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{URL}{canonical}"><meta property="og:image" content="{URL}/og/home.png?v=2">
+<meta property="og:url" content="{URL}{canonical}"><meta property="og:image" content="{URL}{image}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/v2/family.css">
@@ -70,6 +70,108 @@ def page(path, canonical, title, desc, body, crumbs=''):
 
 def nice_date(d):
     return dt.date.fromisoformat(d).strftime('%a %b %-d')
+
+
+TEAM_STYLE = """
+.rrhead h1{font-size:clamp(25px,4.5vw,42px);line-height:1.1;margin:8px 0 16px;overflow-wrap:anywhere}
+.rrhead .tools{flex-wrap:wrap}.rrhead .action{color:#0c3058;background:#9ef4da}
+.rrhead .rrlast{font-size:17px;margin:10px 0 16px}.rrhead .rrlast b{color:white;font-size:20px}
+.rrmail,.rrpair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.rrmail{border:1px solid #a9c6f6;border-top:4px solid #1554cf;scroll-margin-top:18px}
+.rrmail h2,.rrpair h2{margin:5px 0 8px;font-size:23px;line-height:1.17}
+.rrmail p,.rrpair p{margin:7px 0}.rrmail .kicker,.rrpair .kicker{color:#104ec8}
+.rrmail summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
+.rrmail details div{background:var(--pale);padding:12px;border-radius:10px;font-size:14px}
+.rrmail input,.rrmail button{width:100%;display:block;margin:6px 0}.rrmail label{font-weight:650;font-size:14px}
+.rrmail .note{font-size:13px}.rrmail [role=status]{color:#10458d;font-weight:650}
+.rrpair{align-items:stretch;margin:16px 0;gap:14px}.rrpair>.card{margin:0;min-width:0;overflow-wrap:anywhere}
+.rrpair>.card:only-child{grid-column:1/-1}.rrpair .form{margin:12px 0}.rrpair .form i{width:30px;height:30px}
+.rrprob{display:flex;gap:3px;margin:14px 0 6px}.rrprob span{height:8px;border-radius:4px}
+.rrlabels{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:14px}
+.rrmail button:disabled{opacity:.6}.rrpair a{display:inline-block;padding:5px 0}
+@media(max-width:720px){.rrmail,.rrpair{grid-template-columns:1fr;gap:12px}.rrmail,.rrhead,.rrpair>.card{padding:16px}.rrhead .tools{gap:7px}.rrmail h2,.rrpair h2{font-size:21px}.rrmail input{font-size:16px}.rrhead .rrlast{font-size:15px}}
+"""
+MAIL_JS = """<script>
+const signup=document.getElementById('rrsignup');
+signup.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const f=signup, btn=f.querySelector('button'), msg=f.querySelector('[role=status]');
+ if(btn.disabled)return;
+ btn.disabled=true;msg.textContent='Sending confirmation…';
+ try{
+  const res=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value.trim(),team:f.dataset.team,name:f.dataset.name,website:f.elements.website.value})});
+  const data=await res.json();
+  if(!res.ok||!data.ok){msg.textContent=data.error||'Please check the address and try again.';btn.disabled=false;return}
+  f.querySelector('.rrfields').hidden=true;
+  msg.textContent='Check your inbox for RinkRank. Tap the confirmation link to start your Monday email.';
+  try{localStorage.setItem('rr-mail-'+f.dataset.team,'1')}catch{}
+ }catch{msg.textContent='Could not reach RinkRank. Please try again.';btn.disabled=false}
+});
+</script>"""
+
+
+def team_intro(t, D, div, season, fp, g, up, key, today):
+    nm = e(short(t))
+    ident = t['id']
+    base = f"/#{div['id']}"
+    games = sorted(t['log'],key=lambda x:x['d'])
+    def opp(x):
+        other = D['teams'].get(str(x['o']))
+        return e(short(other)) if other else 'Opponent'
+    def score(x):
+        return f"{nice_date(x['d'])} · <b>{x['r']} {x['gf']}–{x['ga']}</b> {'vs' if x['h'] else 'at'} {opp(x)}"
+    latest = 'Latest final · '+score(games[-1]) if games else 'Follow the season from the opening faceoff.'
+    place = f'{ordinal(fp[0])} in {e(fp[2])} · {fp[3]} pts' if fp else 'League record'
+    record = f"{t['w']}–{t['l']}–{t['t']}"
+    hero = f"""<style>{TEAM_STYLE}</style><section class="card hero rrhead">
+    <div class="kicker">{e(t['c'])} · {e(season)} · {record} W-L-T</div>
+    <h1>{e(t['n'])}</h1><p class="rrlast">{latest}</p>
+    <div class="tools"><a class="action" href="#monday">Get the free Monday email ↓</a>
+    <a class="pill" href="/#{key}">Follow team →</a>
+    <a class="pill" href="{base}-weekly-{ident}">Weekly outlook</a></div></section>"""
+    day=dt.date.fromisoformat(today)
+    monday=day-dt.timedelta(days=day.weekday())
+    start=(monday-dt.timedelta(days=7)).isoformat()
+    end=monday.isoformat()
+    stop=(monday+dt.timedelta(days=7)).isoformat()
+    past=[score(x) for x in games if start<=x['d']<end]
+    ahead=[nice_date(x[0])+' · '+('vs ' if x[2] else 'at ')+opp({'o':x[1]}) for x in t.get('fut',[]) if end<=x[0]<stop]
+    sample=f"""<details><summary>Preview a Monday email</summary><div>
+    <b>{nm} · Week of {nice_date(end)}</b><p>Last week<br>{'<br>'.join(past) or 'No finals listed.'}</p>
+    <p>Standings today<br>{record} · {place}</p>
+    <p>Still to play this week<br>{'<br>'.join(ahead) or 'No upcoming games listed this week.'}</p></div></details>"""
+    mail=f"""<section class="card rrmail" id="monday"><div><div class="kicker">Free every Monday morning</div>
+    <h2>Follow {nm} by email</h2><p>Catch up on the weekend scores, see where the team stands and find out who’s up next.</p>{sample}</div>
+    <form id="rrsignup" method="post" action="/api/subscribe" data-team="{div['id']}:{ident}" data-name="{nm}">
+    <div class="rrfields"><label for="rraddress">Email address</label><input id="rraddress" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <button class="action" type="submit">Send me the Monday email →</button>
+    <p class="note">Confirm by email. One update a week for this team. Unsubscribe in one tap. <a href="/privacy/">Privacy</a></p></div>
+    <p role="status" aria-live="polite"></p></form></section>{MAIL_JS}"""
+    cards=[]
+    if g:
+        other=e(short(g['o'])) if g['o'] else 'Opponent to be confirmed'
+        lt=local_time(g['st'])
+        when=nice_date(g['d'])+(lt.strftime(' · %-I:%M %p') if lt else '')
+        rink='Confirm the rink with your manager. The league and team schedules disagree.' if up and up['g']==1024234 else g['ar'] or 'Rink to be confirmed'
+        forecast=''
+        if up:
+            mine,away=(up['ph'],up['pa']) if g['home'] else (up['pa'],up['ph'])
+            odds=[mine,up['pt'],away]
+            bars=''.join(f'<span style="flex:{v};background:{c}"></span>' for v,c in zip(odds,['#1554cf','#ccd7ea','#09806a']))
+            forecast=f"""<div class="rrprob" aria-hidden="true">{bars}</div><div class="rrlabels"><span>Win {mine:g}%</span><span>Tie {up['pt']:g}%</span><span>Loss {away:g}%</span></div>
+            <a href="{base}-game-{up['g']}-{ident}">Read the matchup preview →</a>"""
+        cards.append(f"""<div class="card"><div class="kicker">Next game · {when}</div><h2>{'Home vs' if g['home'] else 'Away at'} {other}</h2>
+        <p class="note">{e(rink)}</p>{forecast}</div>""")
+    if games:
+        last=games[-5:]
+        trail=''.join(f'<i class="{x["r"]}">{x["r"]}</i>' for x in last)
+        w,l,ties=[sum(x['r']==s for x in last) for s in 'WLT']
+        gf,ga=[sum(x[k] for x in last) for k in ('gf','ga')]
+        cards.append(f"""<div class="card"><div class="kicker">Recent form · Newest on right</div>
+        <h2>{w}–{l}–{ties} over {len(last)} {'game' if len(last)==1 else 'games'}</h2><div class="form">{trail}</div>
+        <p>{gf} goals scored · {ga} allowed</p><a href="{base}-profile-{ident}">Explore team history →</a></div>""")
+    return hero+mail+('<div class="rrpair">'+''.join(cards)+'</div>' if cards else '')
 
 
 def main():
@@ -136,28 +238,9 @@ def main():
                 if published and published.get('rk'):
                     fp = (published['rk'], *fp[1:])
             nm, full = short(t), t['n']
-            gp = t['w'] + t['l'] + t['t']
-            bits = []
-            if gp:
-                bits.append(f"{e(nm)} are {t['w']}-{t['l']}-{t['t']} in regular-season league play")
-                if fp:
-                    bits[-1] += f", {ordinal(fp[0])} of {fp[1]} in {e(fp[2])} with {fp[3]} league point{'s' if fp[3] != 1 else ''}"
-                if r:
-                    bits[-1] += f", and ranked {ordinal(r[0])} of {r[1]} in {e(t['c'])}"
-                bits[-1] += '.'
-            else:
-                bits.append(f"{e(nm)} haven't started regular-season league play yet.")
-            if g:
-                lt = local_time(g['st'])
-                when = f"{nice_date(g['d'])}{' at ' + lt.strftime('%-I:%M %p') if lt else ''}"
-                bits.append(f"Next up: {when}, {'at home to' if g['home'] else 'away at'} {tlink(g['o']['id']) if g['o'] else 'TBD'}"
-                            f"{' at ' + e(g['ar']) if g['ar'] else ''}. Going in: {e(g['word'].lower())}.")
             key = f"{div['id']}-team-{t['id']}"
             up = next((x for x in D['upcoming'] if t['id'] in (x['h'], x['a'])), None)
-            body = [f'<section class="card hero"><div class="kicker">{e(t["c"])} · {e(season)}</div><h1 class="mt">{e(full)}</h1>',
-                    f'<p class="lede">{" ".join(bits)}</p>',
-                    f'<div class="tools"><a class="action" href="/#{key}">Follow {e(nm)} →</a>'  + (f'<a class="pill" href="/#{div["id"]}-game-{up["g"]}">Next game preview</a>' if up else ''),
-                    f'<a class="pill" href="/#{div["id"]}-weekly-{t["id"]}">Weekly outlook</a><a class="pill" href="/#{div["id"]}-profile-{t["id"]}">History &amp; Monday email</a></div></section>',
+            body = [team_intro(t,D,div,season,fp,g,up,key,today),
                     '<div class="facts">'
                     f'<div class="card"><b>{t["w"]}-{t["l"]}-{t["t"]}</b><span>League record (W-L-T)</span></div>'
                     + (f'<div class="card"><b>{ordinal(fp[0])}</b><span>of {fp[1]} in {e(fp[2])}</span></div>' if fp else '')
@@ -184,8 +267,9 @@ def main():
                 trs = []
                 for f in fut[:12]:
                     lt = local_time(f[5])
+                    venue = 'Confirm rink with manager' if any(x['g']==1024234 and x['st']==f[5] and {x['h'],x['a']}=={t['id'],f[1]} for x in D['upcoming']) else f[3]
                     trs.append(f'<tr><td>{nice_date(f[0])}{"<br><span class=note>" + lt.strftime("%-I:%M %p") + "</span>" if lt else ""}</td>'
-                               f'<td>{"vs" if f[2] else "@"} {tlink(f[1])}<br><span class="note">{e(f[3] or "")}</span></td>'
+                               f'<td>{"vs" if f[2] else "@"} {tlink(f[1])}<br><span class="note">{e(venue or "")}</span></td>'
                                f'<td class="hide-sm">{e(chance_word(f[4]))}</td></tr>')
                 body.append(f'<h2>Upcoming games</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent and rink</th><th class="hide-sm">Going in</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
             # results
@@ -193,7 +277,7 @@ def main():
                 trs = ''.join(f'<tr><td>{nice_date(x["d"])}</td><td>{"vs" if x["h"] else "@"} {tlink(x["o"])}</td>'
                               f'<td class="n"><span class="{x["r"]}">{x["r"]}</span> {x["gf"]}-{x["ga"]}</td></tr>' for x in reversed(t['log']))
                 body.append(f'<h2>Results</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent</th><th class="n">Score</th></tr></thead><tbody>{trs}</tbody></table></div>')
-            body.append(f'<p class="note">Updated {updated}. Scores come from PCAHA\'s public game sheets. '
+            body.append(f'<p class="note">Updated {updated}. <a href="#monday">Get the free Monday email ↑</a> · '
                         f'<a href="{t["_cat_url"] if "_cat_url" in t else "/teams/"}">See every {e(t["c"])} team ranked</a>.</p>')
             desc = (f"{full}: {t['w']}-{t['l']}-{t['t']}"
                     + (f", {ordinal(fp[0])} in {fp[2]}" if fp else '') + '. '
@@ -201,7 +285,7 @@ def main():
                     + 'Standings, schedule, scores and game previews.')
             page(os.path.join(pub, link[t['id']].strip('/'), 'index.html'), link[t['id']],
                  f'{nm} ({t["c"]}) standings, schedule and scores | {BRAND}', desc, '\n'.join(body),
-                 f'<a href="/teams/">All teams</a> › <a href="{t.get("_cat_url", "/teams/")}">{e(t["c"])}</a> › {e(nm)}')
+                 f'<a href="/teams/">All teams</a> › <a href="{t.get("_cat_url", "/teams/")}">{e(t["c"])}</a> › {e(nm)}', image=f'/og/{key}.png?v=parent-{today}')
             urls.append((link[t['id']], 0.6))
             n_team += 1
         directory.append((div['name'], [(cname, cat_url, sorted(members, key=lambda t: short(t))) for cname, cat_url, members in cats_out], link))
