@@ -1,5 +1,5 @@
-"""Original RinkRank club marks. Map feed aliases to a shared file, never a remote logo."""
-import json, hashlib, re
+"""Local club artwork and RinkRank fallback shields. Source URLs are recorded in club-logos.json."""
+import json, hashlib, re, base64, io
 from pathlib import Path
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
@@ -90,11 +90,19 @@ def identity(t):
     for k,item in prefix.items():
         if a.startswith(k+' '):return item
     chars=re.findall('[A-Z0-9]+',(a or t.get('n','')).upper())
-    return ((''.join(x[0] for x in chars)[:2] or 'HK'),int(hashlib.sha256(a.encode()).hexdigest()[:4],16)%10)
+    initials = ''.join(x[0] for x in chars)[:2] or 'HK'
+    # An unmapped club must never inherit another club's logo by coincidence.
+    if initials.lower() in LOGOS:
+        initials = 'HK'
+    return initials,int(hashlib.sha256(a.encode()).hexdigest()[:4],16)%10
+
+LOGOS = json.loads(Path(__file__).with_name('club-logos.json').read_text())
 
 def filename(t):
     letters,v=identity(t)
-    return f'{letters.lower()}-{v}.png'
+    logo = LOGOS.get(letters.lower())
+    suffix = '-' + logo['version'] if logo else ''
+    return f'{letters.lower()}-{v}{suffix}.png' 
 
 def badge(t,size=25):
     if not t or t.get('rg')=='visitor':return ''
@@ -102,6 +110,10 @@ def badge(t,size=25):
 
 @lru_cache(None)
 def render(letters,v):
+    logo = LOGOS.get(letters.lower())
+    if logo:
+        with Image.open(io.BytesIO(base64.b64decode(logo['png']))) as src:
+            return src.convert('RGBA')
     base,accent=['#'+x for x in PALETTE[v]]
     im=Image.new('RGBA',(480,480))
     d=ImageDraw.Draw(im)

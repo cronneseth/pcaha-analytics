@@ -64,7 +64,7 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
 {body}</main>
-<footer>{BRAND} uses original club badges and is an independent site, not affiliated with PCAHA, BC Hockey or Spordle. Ratings and previews are estimates for fun, not for betting.
+<footer>Club logos belong to their respective owners. {BRAND} is an independent site, not affiliated with PCAHA, BC Hockey or Spordle. Ratings and previews are estimates for fun, not for betting.
 <br><a href="/teams/">All teams</a> · <a href="/">Open {BRAND}</a></footer></body></html>"""
     with open(path, 'w') as f:
         f.write(doc)
