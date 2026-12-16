@@ -99,7 +99,7 @@ function whatsapp(t){
   }
  }
  lines.push(dest+'?card=parent-'+index.today)
- const text=team?lines.join('\n'):'RinkRank is back! Check minor hockey scores, standings and game forecasts for House and Rep teams. https://rinkrank.net/v2/'
+ const text=team?lines.join('\n'):'RinkRank is back with v2 and better than ever! Check minor hockey scores, standings and game forecasts for House and Rep teams. https://rinkrank.net/'
  const href='https://api.whatsapp.com/send/?'+new URLSearchParams({text,type:'custom_url',app_absent:'0'}).toString()
  return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
