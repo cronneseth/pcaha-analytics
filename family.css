@@ -73,3 +73,11 @@ h2{font-size:19px}.wide{display:none}.between{gap:7px}.hero h2{font-size:26px}.k
 td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:anywhere}
 #model{scroll-margin-top:18px}.stats a:hover{background:var(--line)}
 @media(max-width:480px){td .form{gap:2px}td .form i{width:17px;height:19px;font-size:10px}.hero .match{font-size:16px}.match span{min-width:0}.hero .tools{margin:10px 0}.stats{margin:12px 0}.hero h2{margin:8px 0}.hero{padding:17px}.line .link,.between .link{font-size:13px}.kicker{letter-spacing:1px}.hero .gap{margin:12px 0}h1{font-size:24px}}
+/* Leave space for the review controls on protected Netlify previews. */
+@media(max-width:800px){
+  body.preview nav{bottom:64px;border-radius:14px 14px 0 0}
+  body.preview nav::after{content:'';position:absolute;inset:100% 0 auto;height:64px;background:#0b2146;pointer-events:none}
+  body.preview footer{padding-bottom:175px}
+  body.preview #toast{bottom:160px}
+  body.preview dialog{max-height:calc(100dvh - 105px);margin:12px auto}
+}
