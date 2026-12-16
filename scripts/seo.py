@@ -19,6 +19,7 @@ import re
 import sys
 from urllib.parse import urlencode
 
+from crests import badge
 from share import BRAND, chance_word, flight_place, local_time, next_game, ordinal, ranks, short
 
 e = html.escape
@@ -63,7 +64,7 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
 {body}</main>
-<footer>{BRAND} is an independent site, not affiliated with PCAHA, BC Hockey or Spordle. Ratings and previews are estimates for fun, not for betting.
+<footer>{BRAND} uses original club badges and is an independent site, not affiliated with PCAHA, BC Hockey or Spordle. Ratings and previews are estimates for fun, not for betting.
 <br><a href="/teams/">All teams</a> · <a href="/">Open {BRAND}</a></footer></body></html>"""
     with open(path, 'w') as f:
         f.write(doc)
@@ -127,7 +128,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
     record = f"{t['w']}–{t['l']}–{t['t']}"
     hero = f"""<style>{TEAM_STYLE}</style><section class="card hero rrhead">
     <div class="kicker">{e(t['c'])} · {e(season)} · {record} W-L-T</div>
-    <h1>{e(t['n'])}</h1><p class="rrlast">{latest}</p>
+    <h1>{badge(t,55)}{e(t['n'])}</h1><p class="rrlast">{latest}</p>
     <div class="tools"><a class="action" href="#monday">Get the free Monday email ↓</a>
     <a class="pill" href="/#{key}">Follow team →</a>
     <a class="pill" href="{base}-weekly-{ident}">Weekly outlook</a></div></section>"""
@@ -169,7 +170,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
             bars=''.join(f'<span style="flex:{v};background:{c}"></span>' for v,c in zip(odds,['#1554cf','#ccd7ea','#09806a']))
             forecast=f"""<div class="rrprob" aria-hidden="true">{bars}</div><div class="rrlabels"><span>Win {mine:g}%</span><span>Tie {up['pt']:g}%</span><span>Loss {away:g}%</span></div>
             <a href="{base}-game-{up['g']}-{ident}">Read the matchup preview →</a>"""
-        cards.append(f"""<div class="card"><div class="kicker">Next game · {when}</div><h2>{'Home vs' if g['home'] else 'Away at'} {other}</h2>
+        cards.append(f"""<div class="card"><div class="kicker">Next game · {when}</div><h2>{badge(g["o"],32)}{'Home vs' if g['home'] else 'Away at'} {other}</h2>
         <p class="note">{e(rink)}</p>{forecast}</div>""")
     if games:
         last=games[-5:]
@@ -215,7 +216,7 @@ def main():
             o = D['teams'].get(str(tid))
             if not o:
                 return 'TBD'
-            label = e(text or short(o))
+            label = badge(o)+e(text or short(o))
             return f'<a href="{link[o["id"]]}">{label}</a>' if o['id'] in link else label
 
         # ---- category rankings pages ----
@@ -304,7 +305,7 @@ def main():
     for dname, cats, link in directory:
         body.append(f'<h2>{e(dname)}</h2>')
         for cname, cat_url, members in cats:
-            items = ''.join(f'<li><a href="{link[t["id"]]}">{e(short(t))}</a></li>' for t in members)
+            items = ''.join(f'<li><a href="{link[t["id"]]}">{badge(t)}{e(short(t))}</a></li>' for t in members)
             body.append(f'<div class="panel card"><b><a href="{cat_url}">{e(cname)} rankings</a></b><ul class="cols">{items}</ul></div>')
     page(os.path.join(pub, 'teams', 'index.html'), '/teams/', f'All PCAHA minor hockey teams | {BRAND}',
          'Every PCAHA minor hockey team from U11 to U18, with standings, schedules, scores and game previews.', '\n'.join(body))

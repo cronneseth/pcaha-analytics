@@ -24,6 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from crests import filename
 from share import chance_word, local_time, ordinal, short
 
 e = html.escape
@@ -179,7 +180,8 @@ def build(D, div, t, today):
         f = coming[0]
         bits.append(f"next: {dt.date.fromisoformat(f[0]).strftime('%a')} {'vs' if f[2] else '@'} {short(tm(f[1])) if tm(f[1]) else 'TBD'}")
     subject = f"{nm}: {', '.join(bits)}" if bits else f"{nm}: your week"
-    body = (f'<h1 style="font:800 26px/1.1 Impact,Arial Narrow,sans-serif;text-transform:uppercase;margin:6px 0 4px">{e(nm)}</h1>'
+    body = (f'<img src="{SITE}/crests/{filename(t)}" alt="" width="58" height="58" style="display:block">'
+            f'<h1 style="font:800 26px/1.1 Impact,Arial Narrow,sans-serif;text-transform:uppercase;margin:6px 0 4px">{e(nm)}</h1>'
             f'<p style="margin:0;color:{MUTED};font-size:14px">{e(t["c"])} · league record {t["w"]}-{t["l"]}-{t["t"]}</p>' + ''.join(parts) +
             f'<p style="margin:24px 0 0"><a href="{SITE}/#{div}-team-{tid}" style="display:inline-block;background:{RED};color:#fff;font-weight:700;'
             f'padding:12px 20px;border-radius:999px;text-decoration:none">Open {e(nm)} on RinkRank</a></p>')

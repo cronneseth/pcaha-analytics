@@ -9,6 +9,7 @@ Usage: python share.py <public dir>
 Set SITE_URL (or Netlify's URL) so preview images get absolute links.
 """
 import datetime as dt
+import crests
 import html
 import json
 import os
@@ -145,7 +146,8 @@ def parent_card(category):
 
 def team_card(D, t, rk, path, brag=None):
     im,d,label=parent_card(t['c']+'   /   '+(t.get('grp') or 'Minor hockey'))
-    label(58,166,short(t),82)
+    crests.stamp(im,t,52,116,105)
+    label(174,166,short(t),82,960)
     fp=flight_place(D,t)
     row=next((r for p in D['projections'] if p['kind']=='League' for group in p['groups'] for r in group['rows'] if r['id']==t['id']),None)
     place=ordinal((row or {}).get('rk') or fp[0])+' in '+fp[2] if fp else ('#'+str(rk[0])+' in '+t['c'] if rk else t['c'])
@@ -225,9 +227,11 @@ def game_card(D, g, path):
     h, a = D['teams'][str(g['h'])], D['teams'][str(g['a'])]
     when = dt.date.fromisoformat(g['d']).strftime('%a %b %-d')
     im, d = base_card(f"{D['div']} · game preview · {when}")
-    d.text((60, 175), h['n'], font=fit_text(d, h['n'], W - 120, 54), fill=INK)
+    crests.stamp(im,h,55,160,83)
+    crests.stamp(im,a,55,275,83)
+    d.text((155, 175), h['n'], font=fit_text(d, h['n'], W - 215, 54), fill=INK)
     d.text((60, 245), 'vs', font=font(30), fill=MUTED)
-    d.text((60, 290), a['n'], font=fit_text(d, a['n'], W - 120, 54), fill=INK)
+    d.text((155, 290), a['n'], font=fit_text(d, a['n'], W - 215, 54), fill=INK)
     left = (g['ph'] + g['pt'] / 2) / 100
     x0, x1, y = 60, W - 60, 420
     split = x0 + (x1 - x0) * left
@@ -417,6 +421,7 @@ def main():
     today = index.get('today') or dt.date.today().isoformat()
     soon = (dt.date.fromisoformat(today) + dt.timedelta(days=8)).isoformat()
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    crests.export(pub,index)
     home_card(os.path.join(pub, 'og', 'home.png'))
     icons(pub)
     brags = {}
