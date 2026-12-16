@@ -113,3 +113,5 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
 .invite{display:flex;position:relative;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:15px;padding:13px 54px 13px 16px;margin-bottom:18px;flex-wrap:wrap}
 .invite strong{font-size:17px}.invite button{position:absolute;top:6px;right:5px;background:transparent;color:var(--muted);font-size:22px}
 @media(max-width:540px){.invite{padding-right:36px}.brief .wa{width:100%}}
+
+.monday .tools{align-items:stretch;margin:14px 0 8px}.monday input[type=email]{flex:1;min-width:140px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}.monday p:empty{display:none}.monday p{margin:10px 0;font-weight:bold}.wa{border:0}

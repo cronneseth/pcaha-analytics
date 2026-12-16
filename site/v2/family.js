@@ -87,12 +87,29 @@ function around(t){
 function outlook(t){const r=t.row;if(!r||partial(t.group))return ''
  return panel(`<div class="kicker">RinkRank projection</div><h2 class="mt">Where could we finish?</h2><div class="stats"><div>${note('Avg. finish')}<strong>${r.avg??'—'}</strong></div><div>${note('Top half')}<strong>${r.top!=null?r.top+'%':'—'}</strong></div><div>${note('Est. points')}<strong>${r.xPts??'—'}</strong></div></div>${note('Based on the known schedule. Playoff qualification depends on league rules.')}${r.left&&!partial(t.group)?link('simulate','Try different results →','action mt'):''}`)}
 function whatsapp(t){
- const msg=t?'Follow '+short(t)+' ('+t.c+') on RinkRank for scores, standings and upcoming games. https://rinkrank.net/v2/#'+url(t):'RinkRank is back! Check minor hockey scores, standings and game forecasts for House and Rep teams. https://rinkrank.net/v2/'
- return '<a class="wa" rel="noopener noreferrer" target="_blank" href="https://wa.me/?text='+esc(encodeURIComponent(msg))+'">'+icon('share')+(t?'Share team on WhatsApp':'Share on WhatsApp')+'</a>'
+ return btn(t?'wateam':'wasite',icon('share')+(t?'Share team on WhatsApp':'Share on WhatsApp'),'wa')
 }
+function monday(t){
+ return panel('<div class="kicker">Monday email</div><h2>Get '+name(t)+'’s week</h2><p class="mt">Last week’s results, flight standings and upcoming games in one email every Monday.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'))
+}
+document.addEventListener('submit',async ev=>{
+ const f=ev.target.closest('form.monday')
+ if(!f)return
+ ev.preventDefault()
+ const b=f.querySelector('button'),msg=f.querySelector('[role=status]')
+ if(b.disabled)return
+ b.disabled=true;msg.textContent='Requesting confirmation…'
+ try{
+  const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value.trim(),team:f.dataset.team,name:f.dataset.name,website:f.elements.website.value})})
+  const j=await r.json()
+  if(r.ok&&j.ok){f.querySelector('.tools').remove();msg.textContent='Check your inbox and tap the confirmation link to finish subscribing.';return}
+  msg.textContent=j.error||'Unable to subscribe. Please try again.'
+ }catch{msg.textContent='Could not reach RinkRank. Please try again.'}
+ b.disabled=false
+})
 function invitation(){
  if(save('invite-hidden')==='1')return ''
- return '<aside class="invite"><div><strong>Spread the word</strong><br>'+note('Know a hockey family? Send them RinkRank V2.')+'</div>'+whatsapp()+'<button aria-label="Dismiss invitation" data-act="hideinvite">×</button></aside>'
+ return '<aside class="invite"><div><strong>Spread the word</strong><br>'+note('Know a hockey family? Send them RinkRank.')+'</div>'+whatsapp()+'<button aria-label="Dismiss invitation" data-act="hideinvite">×</button></aside>'
 }
 
 function dashboard(t){
@@ -100,7 +117,7 @@ function dashboard(t){
  return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
  ${heading(esc(label(t)),name(t),fav(t))}
  <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-profile-'+t.id,'Ranking history','pill')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}${whatsapp(t)}</div>
- <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${outlook(t)}</div><div>${table(t,true)}${around(t)}</div></div>
+ <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${monday(t)}${outlook(t)}</div><div>${table(t,true)}${around(t)}</div></div>
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
 }
 
@@ -247,13 +264,17 @@ function matchup(t,g){
  panel(`<h2>${done?'Previous meeting':'What to watch'}</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p>${done?'':'<p class="mt">'+name(t)+' have won '+trend(t)+' of their last '+Math.min(5,t.log.length)+' games. '+name(o)+' have won '+trend(o)+' of their last '+Math.min(5,o.log.length)+'.</p>'}<div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`)+'</div></div>'+link(url(t),'← '+name(t))
 }
 function drawCard(title,subtitle,lines,caption){
- dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share','action')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+btn('copy','Copy text')+'</div><small>Check the preview before sharing. Save the PNG to share just the graphic.</small>')
+ dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share image','wa')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+btn('copy','Copy caption')+'</div><small>Choose WhatsApp from the share menu, then select a chat. If image sharing is unavailable, save the PNG and attach it in WhatsApp.</small>')
  const c=$('canvas'),ctx=c.getContext('2d')
  const paint=(s,x,y,size,color='#fff',weight=700)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(s,x,y,x===540?950:1080-2*x)}
  const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#081e44');bg.addColorStop(1,'#144caf');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080)
  ctx.strokeStyle='#ffffff16';ctx.lineWidth=12;ctx.beginPath();ctx.arc(870,160,330,0,Math.PI*2);ctx.stroke()
  ctx.fillStyle='#fa454d';ctx.fillRect(0,0,1080,16);paint('RinkRank',62,102,57);paint(title,62,202,74);paint(subtitle,62,268,37,'#c9e3ff')
- if(title==='GAME DAY'||title==='FINAL SCORE'){
+ if(title==='RINKRANK IS BACK'){
+  paint('Follow your team',62,440,86);paint('from the first puck drop.',62,535,76,'#aed8ff')
+  paint('Scores   /   Standings   /   Forecasts',62,708,48)
+  paint('rinkrank.net',62,907,105)
+ }else if(title==='GAME DAY'||title==='FINAL SCORE'){
  ctx.textAlign='center'
  paint(lines[0],540,432,57)
  paint(lines[1]==='at'?'AT':lines[1],540,610,lines[1]==='at'?72:140,'#a5ceff')
@@ -263,7 +284,7 @@ function drawCard(title,subtitle,lines,caption){
  ctx.textAlign='left'
  }
  let h=Math.min(156,665/Math.max(lines.length,1))
- if(title==='WEEKLY OUTLOOK'){
+ if(title==='RINKRANK IS BACK'){}else if(title==='WEEKLY OUTLOOK'){
   h=Math.min(210,665/lines.length)
   lines.forEach((l,i)=>{
    const y=314+i*h,[day,opponent]=l.split(' | ')
@@ -272,8 +293,11 @@ function drawCard(title,subtitle,lines,caption){
    paint(opponent,78,y+h*.78,Math.min(h*.38,56))
   })
  }else if(title!=='GAME DAY'&&title!=='FINAL SCORE')lines.forEach((l,i)=>{ctx.fillStyle=i%2?'#ffffff0d':'#ffffff1c';ctx.fillRect(50,314+h*i,980,h-4);paint(l,78,314+h*(i+.65),Math.min(h*.5,66))})
+ if(caption.includes('-team-')&&lines.length<=3)paint('Follow this team at rinkrank.net',62,910,49,'#baddff')
  paint('RinkRank.net   /   '+date(index.today)+'   /   '+esc(index.season),62,1030,32,'#e5eeff')
- $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+(location.protocol==='file:'?'https://rinkrank.net/v2/':location.href.split('#')[0])+'#'+caption,c}
+ $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+'https://rinkrank.net/'+(caption?'#'+caption:''),c}
+ const raw=atob($('#download').href.split(',')[1]);cardData.file=new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'RinkRank.png',{type:'image/png'})
+ if(!navigator.canShare?.({files:[cardData.file]}))$('#inside [data-act=sendcard]').textContent='Save for WhatsApp'
 }
 function shareCard(t,kind,id){
  if(kind==='shareoutlook'){
@@ -294,7 +318,7 @@ const extra={weekly:'My weekly outlook',cards:'Share cards',week:'This week',lea
 const moreViews={...extra,profile:'Team detail',compare:'Detailed matchup'}
 let clubFilter='',clubType='All',clubSex='All',trackSource='p'
 function menu(){
- dialog('<h2 class="gap">Explore more</h2><p class="sub">'+esc(selected.c)+' · '+name(selected)+'</p><div class="menu reports">'+Object.entries(extra).map(([k,n])=>link(k,n+' <span>→</span>')).join('')+'</div><div class="tools">'+whatsapp()+'</div><a class="link" href="/">Open original RinkRank ↗</a><div class="kicker mt">Preferences</div><div class="menu">'+btn('mode',document.documentElement.hasAttribute('data-night')?'Light mode':'Dark mode')+btn('alerts','Score alerts')+btn('install','Add to Home Screen')+'</div><p class="sub mt">Favourites are saved on this device.</p>')
+ dialog('<h2 class="gap">Explore more</h2><p class="sub">'+esc(selected.c)+' · '+name(selected)+'</p><div class="menu reports">'+Object.entries(extra).map(([k,n])=>link(k,n+' <span>→</span>')).join('')+'</div><div class="tools">'+whatsapp()+'</div><div class="kicker mt">Preferences</div><div class="menu">'+btn('mode',document.documentElement.hasAttribute('data-night')?'Light mode':'Dark mode')+btn('alerts','Score alerts')+btn('install','Add to Home Screen')+'</div><p class="sub mt">Favourites are saved on this device.</p>')
 }
 const statBox=items=>'<div class="stats">'+items.map(([k,v])=>'<div>'+note(k)+'<strong>'+v+'</strong></div>').join('')+'</div>'
 const percent=(n,d)=>d?Math.round(100*n/d)+'%':'—'
@@ -472,7 +496,7 @@ function profileReport(t){
  const splits=[['Home',t.log.filter(x=>x.h)],['Away',t.log.filter(x=>!x.h)],['Last five',t.log.slice(-5)],['Season',t.log]]
  return row(teamLink(t),fav(t))+'<div class="tools brief">'+whatsapp(t)+'</div><div class="grid gap"><div>'+historyChart(t)+
  panel('<h2>Season splits</h2>'+compactTable(['Games','W–L–T','GF','GA'],splits.map(([n,gs])=>[n,['W','L','T'].map(k=>gs.filter(g=>g.r===k).length).join('–'),...['gf','ga'].map(k=>gs.reduce((a,x)=>a+x[k],0))])))+
- panel('<h2>Monday email</h2><p class="gap">Get the weekly results and upcoming schedule for '+name(t)+'. Subscription settings are managed on the live site.</p><a target="_blank" rel="noopener" href="https://rinkrank.net/#'+url(t)+'">Open live team signup ↗</a>')+'</div><div>'+
+ monday(t)+'</div><div>'+
  panel('<h2>Next games</h2>'+(future(t).map(g=>gameLine(t,g)).join('')||note('No scheduled games yet.')))+panel('<h2>Game by game</h2>'+t.log.slice().reverse().map(g=>gameLine(t,final(t,g))).join(''))+'</div></div>'
 }
 function compareReport(t,o){
@@ -490,7 +514,7 @@ function explore(t,h){
 }
 const alertsOn=()=>save('rr-alerts')==='1'
 function alertPanel(){
- dialog('<h2 class="gap">Score alerts</h2><p>Get a notice when a new final or correction appears for a followed team. V2 checks every 15 minutes while the page is open. Scores update nightly.</p><p class="sub gap">No email or account required. Closing this page stops checks. Your browser may pause background tabs.</p>'+(!starList().length?'<p>Follow a team first.</p>':'')+(alertsOn()||starList().length?btn('notify',alertsOn()?'Turn alerts off':'Enable alerts','action'):'')+ (alertsOn()?btn('check','Check now','link'):''))
+ dialog('<h2 class="gap">Score alerts</h2><p>Get a notice when a new final or correction appears for a followed team. RinkRank checks every 15 minutes while the page is open. Scores update nightly.</p><p class="sub gap">No email or account required. Closing this page stops checks. Your browser may pause background tabs.</p>'+(!starList().length?'<p>Follow a team first.</p>':'')+(alertsOn()||starList().length?btn('notify',alertsOn()?'Turn alerts off':'Enable alerts','action'):'')+ (alertsOn()?btn('check','Check now','link'):''))
 }
 const fingerprint=t=>Object.fromEntries(t.log.filter(g=>g.k==='League').map(g=>[g.g,g.gf+'–'+g.ga]))
 function baseline(){save('rr-seen',JSON.stringify(Object.fromEntries(starList().map(k=>[k,fingerprint(teams[k])]))))}
@@ -519,11 +543,11 @@ function render(){
  if(!selected)return
  const h=location.hash.slice(1)||'home',m=h.match(/^(u\d+)-(team|game)-(\d+)(?:-(\d+))?$/)
  view=h;focusGame=null
- const detail=h.match(/^(u\d+)-(profile|match|weekly|cards)-(\d+)(?:-(\d+))?$/),report=h.match(/^(u\d+)-(week|leagues|record|results|rankings|home|games)$/)
+ const detail=h.match(/^(u\d+)-(profile|match|weekly|cards)-(\d+)(?:-(\d+))?$/),report=h.match(/^(u\d+)-(week|leagues|record|results|rankings|home|games|clubs|search|method|how|standings)$/)
  if(detail&&teams[detail[1]+':'+detail[3]]){
  selected=teams[detail[1]+':'+detail[3]];view=detail[2]==='match'?'compare':detail[2]
  }else if(report&&db[report[1]]){
- view=({results:'scores',games:'scores'})[report[2]]||report[2]
+ view=({results:'scores',games:'scores',how:'method'})[report[2]]||report[2]
  if(selected.div!==report[1])selected=Object.values(db[report[1]].teams).find(x=>x.group)||Object.values(db[report[1]].teams)[0]
  if(report[2]==='games')scoreTab='next'
  }else if(m&&db[m[1]]){
@@ -538,8 +562,8 @@ function render(){
  if(view==='team'||view==='home'){filter='flight';scoreTab='final'}
  const active=({team:'home',profile:'home',compare:'scores',week:'scores',leagues:'standings',record:'record',game:'scores',simulate:'standings'})[view]||view
  $('#nav').innerHTML=Object.entries(tabs).map(([k,s])=>`<a href="#${k}" ${active===k?'aria-current="page"':''}>${icon(k)}${s}</a>`).join('')
- document.title='RinkRank V2 · '+(view==='team'?short(t):tabs[active])
- if(Object.hasOwn(moreViews,view)){document.title='RinkRank V2 · '+moreViews[view];app.innerHTML=explore(t,h)}
+ document.title='RinkRank · '+(view==='team'?short(t):tabs[active])
+ if(Object.hasOwn(moreViews,view)){document.title='RinkRank · '+moreViews[view];app.innerHTML=explore(t,h)}
  else if(view==='home'&&!starList().length)app.innerHTML=findUI(true)
  else if(view==='search')app.innerHTML=findUI(false)
  else if(view==='scores')app.innerHTML=scores(t)
@@ -574,6 +598,8 @@ document.addEventListener('click',async e=>{
  const [a,v]=b.dataset.act.split('|'),t=selected
  if(a==='explore'){menu();return}
  if(a==='focus'){selected=get(t,+v);render();scrollTo(0,0);return}
+ if(a==='wasite'){drawCard('RINKRANK IS BACK','Lower Mainland minor hockey  ·  House + Rep',['Follow your team for scores, standings and forecasts.'],'');return}
+ if(a==='wateam'){shareCard(t,'shareteam');return}
  if(a==='hideinvite'){save('invite-hidden','1');b.closest('aside').remove();return}
  if(a==='point'){showHistory(v);return}
  if(a==='source'){trackSource=v;render();return}
@@ -600,10 +626,10 @@ document.addEventListener('click',async e=>{
  if(alertsOn()){save('rr-alerts','0');save('rr-seen','{}');modal.close();toast('Alerts disabled');return}
  let granted=false
  try{if('Notification' in window)granted=await Notification.requestPermission()==='granted'}catch{}
- if(granted&&navigator.serviceWorker)try{await navigator.serviceWorker.register('/v2/family-worker.js',{scope:'/v2/'})}catch{}
+ if(granted&&navigator.serviceWorker)try{await navigator.serviceWorker.register('/family-worker.js',{scope:'/'})}catch{}
  baseline();save('rr-alerts','1');modal.close();toast(granted?'Score alerts enabled while open':'Browser notifications unavailable. In-page alerts enabled.')
  }
- else if(a==='install')dialog('<h2 class="gap">Keep RinkRank handy</h2><p>On iPhone, open the site in Safari, tap Share and choose Add to Home Screen.</p><p class="gap">On Android, open the browser menu and choose Add to Home screen or Install app.</p><small>This saves RinkRank V2. No account needed.</small>')
+ else if(a==='install')dialog('<h2 class="gap">Keep RinkRank handy</h2><p>On iPhone, open the site in Safari, tap Share and choose Add to Home Screen.</p><p class="gap">On Android, open the browser menu and choose Add to Home screen or Install app.</p><small>This saves RinkRank. No account needed.</small>')
  else if(a==='schedule'){
  const events=future(t).filter(g=>g.st)
  if(!events.length){toast('No timed games listed');return}
@@ -617,8 +643,11 @@ document.addEventListener('click',async e=>{
  else if(['shareoutlook','sharegame','shareteam','sharetable','sharerank','weekcard','streak'].includes(a))shareCard(t,a,v)
  else if(a==='copy'){try{await navigator.clipboard.writeText(cardData.text);b.textContent='Copied'}catch{inside.append(document.createTextNode(cardData.text))}}
  else if(a==='sendcard'){
- cardData.c.toBlob(async blob=>{const files=[new File([blob],'RinkRank.png',{type:'image/png'})]
- try{if(navigator.canShare?.({files}))await navigator.share({files,text:cardData.text});else if(navigator.share)await navigator.share({text:cardData.text});else $('#download').click()}catch(err){if(err.name!=='AbortError')$('#download').click()}})
+ const files=[cardData.file]
+ if(!navigator.canShare?.({files})){ $('#download').click();return }
+ try{await navigator.share({files,text:cardData.text})}
+ catch(err){if(err.name!=='AbortError')$('#download').click()}
+
  }
 })
 let startX
@@ -639,6 +668,12 @@ async function init(){
  const a={p,name:group.name,rows:group.rows.slice().sort((a,b)=>a.rk-b.rk)}
  for(const r of a.rows){const t=D.teams[r.id];if(t&&(!t.group||t.lg===p.name)){t.row=r;t.group=a}}
  }}
+ if(!save('migrated-stars'))try{
+  const old=JSON.parse(localStorage.getItem('rr-stars')||'[]')
+  if(Array.isArray(old))save('rr-stars',JSON.stringify([...new Set([...starList(),...old.filter(k=>teams[k])])]))
+  if(!save('rr-current')&&teams[localStorage.getItem('rr-home')])save('rr-current',localStorage.getItem('rr-home'))
+  save('migrated-stars','1')
+ }catch{}
  selected=teams[save('rr-current')]||teams[starList()[0]]||teams['u13:178148']||Object.values(teams)[0]
  $('#stamp').textContent='Updated '+new Date(index.dataUpdated).toLocaleString('en-CA',{timeZone:tz,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific'
  render();setInterval(()=>checkUpdates(),900000)
