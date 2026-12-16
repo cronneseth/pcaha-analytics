@@ -96,3 +96,4 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
 .scenario{grid-template-columns:1fr 1.12fr}
 #model .compact td:last-child{font-weight:800;color:var(--blue)}
 @media(max-width:800px){.scenario{display:flex;flex-direction:column;gap:0}.scenario>*{width:100%}.scenario #model,.scenario .picks{display:contents}.scenario .card{width:100%}.scenario #model .card:first-child{order:-1}.scenario .pick{padding:9px 0}.scenario .pick summary{padding:6px 0}}
+.brief{margin:0 0 18px}.climb{margin-top:14px}.climb h3{font-size:15px;margin:0}.movement{white-space:nowrap;color:var(--blue)}.climb>div:last-child .movement{color:#cb4956} [data-night] .climb>div:last-child .movement{color:#ff9aa2}

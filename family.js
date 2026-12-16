@@ -90,6 +90,7 @@ function dashboard(t){
  const list=starList()
  return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
  ${heading(esc(label(t)),name(t),fav(t))}
+ <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}</div>
  <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${outlook(t)}</div><div>${table(t,true)}${around(t)}</div></div>
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
 }
@@ -123,7 +124,7 @@ function scores(t){
 }
 function rankings(t){
  const list=rankList(t),prev=list.filter(x=>x.prevNet!=null).sort((a,b)=>b.prevNet-a.prevNet)
- return heading('RinkRank model','Power rankings')+filters(t)+panel(row('<h2>'+esc(t.c)+'</h2>',btn('sharerank','Share top 10','link'))+'<p class="sub mt">Strength adjusted for opponents across the category. Movement compares with the previous rating snapshot. '+link('standings','League standings →')+'</p><table><tr><th>#</th><th class="name">Team</th><th>Change</th><th>Rating</th></tr>'+list.map((x,i)=>{let d=prev.indexOf(x)-i;return `<tr class="${x===t?'me':''}"><td>${i+1}</td><td class="name">${teamLink(x)}</td><td class="${d>0?'W':''}">${x.prevNet==null?'New':d>0?'↑ '+d:d<0?'↓ '+(-d):'–'}</td><td>${x.net.toFixed(2)}</td></tr>`}).join('')+'</table>')
+ return heading('RinkRank model','Power rankings')+filters(t)+movers(t)+panel(row('<h2>'+esc(t.c)+'</h2>',btn('sharerank','Share top 10','link'))+'<p class="sub mt">Strength adjusted for opponents across the category. The table compares ratings with two weeks ago. '+link('standings','League standings →')+'</p><table><tr><th>#</th><th class="name">Team</th><th>Change</th><th>Rating</th></tr>'+list.map((x,i)=>{let d=prev.indexOf(x)-i;return `<tr class="${x===t?'me':''}"><td>${i+1}</td><td class="name">${teamLink(x)}</td><td class="${d>0?'W':''}">${x.prevNet==null?'New':d>0?'↑ '+d:d<0?'↓ '+(-d):'–'}</td><td>${x.net.toFixed(2)}</td></tr>`}).join('')+'</table>')
 }
 // Include later fixtures from the per-team schedule. Never count a game twice.
 function seasonPlan(t){
@@ -237,7 +238,7 @@ function matchup(t,g){
  panel(`<h2>${done?'Previous meeting':'What to watch'}</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p>${done?'':'<p class="mt">'+name(t)+' have won '+trend(t)+' of their last '+Math.min(5,t.log.length)+' games. '+name(o)+' have won '+trend(o)+' of their last '+Math.min(5,o.log.length)+'.</p>'}<div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`)+'</div></div>'+link(url(t),'← '+name(t))
 }
 function drawCard(title,subtitle,lines,caption){
- dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share','action')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+btn('copy','Copy text')+'</div><small>Check the preview before sharing. Links open the public RinkRank site.</small>')
+ dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share','action')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+btn('copy','Copy text')+'</div><small>Check the preview before sharing. Preview links may require access. Save the PNG to share just the graphic.</small>')
  const c=$('canvas'),ctx=c.getContext('2d')
  const paint=(s,x,y,size,color='#fff',weight=700)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(s,x,y,x===540?950:1080-2*x)}
  const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#081e44');bg.addColorStop(1,'#144caf');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080)
@@ -248,16 +249,28 @@ function drawCard(title,subtitle,lines,caption){
  paint(lines[0],540,432,57)
  paint(lines[1]==='at'?'AT':lines[1],540,610,lines[1]==='at'?72:140,'#a5ceff')
  paint(lines[2],540,755,57)
+ paint('AWAY',540,348,26,'#a5ceff');paint('HOME',540,680,26,'#a5ceff')
  if(lines[3])paint(lines[3],540,910,36,'#dceaff')
  ctx.textAlign='left'
  }
  let h=Math.min(156,665/Math.max(lines.length,1))
- if(title!=='GAME DAY'&&title!=='FINAL SCORE')lines.forEach((l,i)=>{ctx.fillStyle=i%2?'#ffffff0d':'#ffffff1c';ctx.fillRect(50,314+h*i,980,h-4);paint(l,78,314+h*(i+.65),Math.min(h*.5,66))})
+ if(title==='WEEKLY OUTLOOK'){
+  h=Math.min(210,665/lines.length)
+  lines.forEach((l,i)=>{
+   const y=314+i*h,[day,opponent]=l.split(' | ')
+   ctx.fillStyle=i%2?'#ffffff0d':'#ffffff1c';ctx.fillRect(50,y,980,h-6)
+   paint(day,78,y+h*.34,Math.min(h*.30,36),'#b7dcff')
+   paint(opponent,78,y+h*.78,Math.min(h*.38,56))
+  })
+ }else if(title!=='GAME DAY'&&title!=='FINAL SCORE')lines.forEach((l,i)=>{ctx.fillStyle=i%2?'#ffffff0d':'#ffffff1c';ctx.fillRect(50,314+h*i,980,h-4);paint(l,78,314+h*(i+.65),Math.min(h*.5,66))})
  paint('RinkRank.net   /   '+date(index.today)+'   /   '+esc(index.season),62,1030,32,'#e5eeff')
  $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+(location.protocol==='file:'?'https://deploy-preview-2--rinkrank.netlify.app/':location.href.split('#')[0])+'#'+caption,c}
 }
 function shareCard(t,kind,id){
- if(kind==='sharegame'){
+ if(kind==='shareoutlook'){
+ const gs=future(t).filter(inWeek)
+ drawCard('WEEKLY OUTLOOK',short(t)+' · '+t.div.toUpperCase(),gs.slice(0,8).map(g=>date(g.d,true)+'  ·  '+time(g)+'  ·  '+(g.h===t.id?g.ph:g.pa)+'% win | '+(g.h===t.id?'vs ':'at ')+short(opp(t,g))),t.div+'-weekly-'+t.id)
+ }else if(kind==='sharegame'){
  const g=gameById(t.div,+id),done=g.hs!=null
  drawCard(done?'FINAL SCORE':'GAME DAY',t.div.toUpperCase()+' · '+(done?date(g.d):when(g)),[short(get(t,g.a)),done?g.as+' – '+g.hs:'at',short(get(t,g.h)),...(!done?[g.g===1024234?'Confirm rink with manager':g.ar||'Rink TBD']:[])],t.div+'-game-'+g.g)
  }else if(kind==='sharerank')drawCard('POWER RANKINGS',t.c+' · Top 10',rankList(t).slice(0,10).map((x,i)=>(i+1)+'   '+short(x)+'     '+x.net.toFixed(2)),t.div+'-rankings')
@@ -268,7 +281,7 @@ function shareCard(t,kind,id){
 }
 const streakCount=t=>t.log.map(g=>g.r).join('').match(/W+$/)?.[0].length||0
 const week=t=>t.log.filter(g=>new Date(g.d)<=new Date(index.today)&&new Date(index.today)-new Date(g.d)<7*864e5).slice(-8)
-const extra={week:'This week',leagues:'League projections',record:'Forecast accuracy',clubs:'Associations',method:'How ratings work'}
+const extra={weekly:'My weekly outlook',cards:'Share cards',week:'This week',leagues:'League projections',record:'Forecast accuracy',clubs:'Associations',method:'How ratings work'}
 const moreViews={...extra,profile:'Team detail',compare:'Detailed matchup'}
 let clubFilter='',clubType='All',clubSex='All',trackSource='all'
 function menu(){
@@ -279,20 +292,84 @@ const percent=(n,d)=>d?Math.round(100*n/d)+'%':'—'
 const metric=(label,value,bar)=>'<div class="metric">'+row('<span>'+label+'</span>','<b>'+value+'</b>')+'<div><i style="width:'+Math.min(100,Math.max(0,bar||0))+'%"></i></div></div>'
 const compactTable=(head,rows)=>'<table class="compact"><thead><tr>'+head.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const advance=n=>new Date(Date.parse(index.today)+86400000*n).toISOString().slice(0,10)
+function movers(t){
+ const list=rankList(t),dates=[...new Set(list.flatMap(x=>(x.hist||[]).map(h=>h[0])))].filter(d=>new Date(d+'T12:00Z').getUTCDay()===0).sort()
+ const [a,b]=dates.slice(-2)
+ if(!a||!b)return panel('<h2>Biggest movers</h2>'+note('Waiting for two completed weeks.'))
+ const moves=list.map(x=>{
+  const rank=d=>x.hist?.find(h=>h[0]===d)?.[2]
+  return {x,from:rank(a),to:rank(b),delta:rank(a)-rank(b)}
+ }).filter(m=>m.delta).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)||x.to-y.to)
+ const side=dir=>'<div><h3>'+(dir>0?'Climbing':'Falling')+'</h3>'+(moves.filter(m=>dir*m.delta>0).slice(0,5).map(m=>'<div class="line">'+row(teamLink(m.x),'<b class="movement">'+(dir>0?'↑':'↓')+Math.abs(m.delta)+'</b>')+note('#'+m.from+' → #'+m.to)+'</div>').join('')||note('No changes in this direction.'))+'</div>'
+ return panel('<h2>Biggest movers</h2>'+note(esc(t.c)+' · Power rankings from '+date(a)+' to '+date(b))+'<div class="grid climb">'+side(1)+side(-1)+'</div>')
+}
+const inWeek=g=>g.d>=index.today&&g.d<advance(7)
+function roadData(t){
+ if(!t.group||partial(t.group))return null
+ const p=seasonPlan(t)
+ if(!p.valid)return null
+ const rates=p.rows.map((r,i)=>{
+  const team=get(t,r.id),events=p.events.filter(e=>e.h===i||e.a===i)
+  const matches=events.map(e=>{
+   const home=e.h===i,o=opp(team,e.g),tie=e.tie-e.win,w=home?e.win:1-e.tie
+   const xp=w*p.ps.w+tie*p.ps.t+(1-w-tie)*p.ps.l+(home?e.homeSP:e.awaySP)*p.ps.sp
+   return {g:e.g,o,w,tie,xp,home}
+  })
+  const avg=matches.length&&matches.every(m=>Number.isFinite(m.o?.net))?matches.reduce((s,m)=>s+m.o.net,0)/matches.length:null
+  return {team,matches,avg,total:matches.reduce((s,m)=>s+m.xp,0)}
+ })
+ const mine=rates[p.me],order=rates.filter(r=>r.avg!=null).sort((a,b)=>a.avg-b.avg)
+ return {p,mine,order,week:mine.matches.filter(m=>inWeek(m.g))}
+}
+function road(t,data){
+ if(!data)return panel('<h2>Schedule difficulty</h2>'+note('A complete flight schedule is needed to compare teams.'))
+ const {mine,order,p}=data
+ if(!mine.matches.length)return panel('<h2>Schedule difficulty</h2>'+note('No remaining league games.'))
+ const pos=order.findIndex(x=>x.avg===mine.avg)+1
+ const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>[teamLink(m.o)+'<br>'+note(date(m.g.d)),Math.round(100*m.w)+'%',m.xp.toFixed(1)])
+ return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2><p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
+ '<details><summary>Compare remaining schedules</summary>'+compactTable(['Team','Games','Avg. rating'],order.map(r=>[teamLink(r.team),r.matches.length,r.avg.toFixed(2)]))+note('Average opponent rating, lowest first. Only teams with rated opponents remaining are included.')+'</details>')
+}
+function weekly(t){
+ const data=roadData(t),soon=future(t).filter(inWeek),up=data?.week||[]
+ const points=up.reduce((s,m)=>s+m.xp,0)
+ let impact=''
+ if(data&&data.p.events.some(e=>inWeek(e.g))){
+  const p=data.p,sim=runSeason({...p,events:p.events.filter(e=>inWeek(e.g))},{})[p.me]
+  impact='<p class="mt">'+ordinal(t.row.rk)+' now · '+sim.ranks.toFixed(1)+' average place after this week</p>'+note('All flight games simulated. Tied places are shared.'+(p.ps.sp?' Includes estimated SP.':''))
+ }
+ const fixtures=soon.map(g=>{const m=up.find(x=>x.g.g===g.g)
+ return '<div class="line">'+note(esc(when(g)))+row(link(idgame(t,g),(g.h===t.id?'vs ':'at ')+name(opp(t,g))+' →'),btn('sharegame|'+g.g,'Share','link'))+note((g.h===t.id?g.ph:g.pa)+'% win · '+g.pt+'% tie'+(m?' · '+m.xp.toFixed(1)+' expected pts':' · outside projection'))+'</div>'}).join('')
+ return panel('<div class="kicker">'+esc(date(index.today)+' – '+date(advance(6)))+'</div><h2>'+name(t)+'</h2><p class="mt">'+soon.length+' upcoming'+(data?' · '+points.toFixed(1)+' expected league points':'')+'</p>'+impact,'hero')+
+ '<div class="grid"><div>'+panel('<h2>Next seven days</h2>'+(fixtures||'<p>No upcoming games listed.</p>')+'<div class="tools">'+(soon.length?btn('shareoutlook','Share outlook','action'):'')+link('cards','All share cards →','link')+'</div>')+teamAccuracy(t)+'</div><div>'+road(t,data)+'</div></div>'+link(url(t),'← '+name(t))
+}
+function teamAccuracy(t){
+ const all=db[t.div].track.filter(g=>[g.h,g.a].includes(t.id)).sort((a,b)=>b.d.localeCompare(a.d))
+ const block=(src,label)=>{
+  const gs=all.filter(g=>g.src===src),calls=gs.filter(g=>g.hs!==g.as&&g.ph!==g.pa)
+  const hit=g=>(g.ph>g.pa)===(g.hs>g.as),right=calls.filter(hit).length
+  return '<div class="line">'+row('<b>'+label+'</b>',calls.length?tag(Math.round(right*100/calls.length)+'%'):'—')+note(right+' of '+calls.length+' correct · '+(gs.length-calls.length)+' ties or even odds excluded')+(calls.length?'<details><summary>Game by game</summary>'+calls.map(g=>'<div class="line">'+row(link(idgame(t,g),date(g.d)+' · '+name(opp(t,g))),tag(hit(g)?'Correct':'Miss'))+note('Picked '+name(get(t,g.ph>g.pa?g.h:g.a))+' · '+Math.max(g.ph,g.pa)+'% win chance')+'</div>').join('')+'</details>':'')+'</div>'
+ }
+ return panel('<h2>Prediction accuracy</h2>'+note(name(t)+' · picking the winner in games with a forecast')+block('p','Published before the game')+block('r','Reconstructed estimates')+note('Reconstructed picks use earlier results and were not necessarily published.'))
+}
+function cards(t){
+ const games=(gs,heading)=>panel('<h2>'+heading+'</h2>'+(gs.map(g=>'<div class="line">'+row('<div>'+note(date(g.d,true))+'<br>'+name(opp(t,g))+'</div>',btn('sharegame|'+g.g,'Preview card','link'))+'</div>').join('')||note('No games listed.')))
+ return panel('<h2>'+name(t)+'</h2>'+note('Preview a square graphic, save the PNG or share it with your team.')+'<div class="tools">'+btn('shareteam','Team summary','action')+(future(t).some(inWeek)?btn('shareoutlook','Weekly outlook','pill'):'')+(t.group?btn('sharetable','Standings','pill'):'')+btn('sharerank','Power rankings','pill')+'</div>')+'<div class="grid"><div>'+games(future(t).slice(0,5),'Game day')+'</div><div>'+games(t.log.slice(-5).reverse().map(g=>final(t,g)),'Final scores')+'</div></div>'
+}
+
 function weekReport(t){
  const {done,next}=games(t),prev=done.filter(g=>g.d>=advance(-6)&&g.d<=index.today),soon=next.filter(g=>g.d>=index.today&&g.d<advance(7))
- const risers=rankList(t).map(x=>{let a=(x.hist||[]).filter(r=>r[0]<=advance(-7)).at(-1),b=x.hist?.at(-1);return a&&b&&a[2]>b[2]?[x,a[2]-b[2],b[2]]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,5)
  const list=(gs,title,period)=>panel('<div class="kicker">'+period+'</div><h2 class="mt">'+title+'</h2>'+(gs.map(g=>gameLine(t,g)).join('')||'<p class="gap">No games listed for these dates.</p>'))
- return filters(t)+panel('<div class="kicker">'+esc(label(t))+'</div><h2>'+prev.length+' finals · '+soon.length+' coming up</h2><p>Seven days of results and the week ahead.</p>','hero')+
+ return filters(t)+link('weekly','My weekly outlook →','link')+panel('<div class="kicker">'+esc(label(t))+'</div><h2>'+prev.length+' finals · '+soon.length+' coming up</h2><p>Seven days of results and the week ahead.</p>','hero')+
  '<div class="grid"><div>'+list(soon,'Coming up',date(index.today)+' – '+date(advance(6)))+'</div><div>'+
- panel('<h2>Climbing the rankings</h2>'+note(esc(t.c)+' · change over the past week')+(risers.map(([x,n,r])=>'<div class="line between">'+teamLink(x)+tag('↑ '+n+' · #'+r)+'</div>').join('')||'<p class="mt">No weekly gains recorded yet.</p>'))+
+ movers(t)+
  list(prev,'Latest finals',date(advance(-6))+' – '+date(index.today))+'</div></div>'
 }
 function forecasts(t){
  const a=t.group
  if(!a||partial(a))return filters(t)+table(t)
  const rows=a.rows.slice().sort((a,b)=>b.xPts-a.xPts),chosen=t.row
- return filters(t)+panel('<div class="kicker">'+esc(label(t))+' · Model estimate</div><h2>'+name(t)+'</h2><p>'+chosen.pts+' points now · '+chosen.left+' games left</p><div class="tools">'+link('standings','Actual standings','action')+(chosen.left?link('simulate','Try a scenario →','pill'):'')+'</div>','hero')+
+ return filters(t)+link('weekly','My weekly outlook →','link')+panel('<div class="kicker">'+esc(label(t))+' · Model estimate</div><h2>'+name(t)+'</h2><p>'+chosen.pts+' points now · '+chosen.left+' games left</p><div class="tools">'+link('standings','Actual standings','action')+(chosen.left?link('simulate','Try a scenario →','pill'):'')+'</div>','hero')+
  outlook(t)+panel('<h2>Projected finish</h2><p class="sub gap">Sorted by estimated final points. Select a team to open its profile. SP already awarded is included in current points.</p>'+compactTable(['Team','Pts','Left','Est. pts','1st','Top half'],rows.map(r=>[teamLink(get(t,r.id)),r.pts,r.left,'<b>'+r.xPts+'</b>',r.p1+'%',r.top+'%']))+
  '<details class="mt"><summary>How to read the table</summary>RinkRank simulates the remaining known schedule 4,000 times. The last two columns show how often each team finished first or in the top half. Games still to be scheduled can change the outlook.</details>')+
  panel('<h2>Explore another team</h2><div class="tools">'+rows.map(r=>btn('focus|'+r.id,name(get(t,r.id)),r===chosen?'action':'link')).join('')+'</div>')
@@ -303,7 +380,7 @@ function accuracy(t){
  const dec=games.filter(g=>g.hs!==g.as),right=g=>(g.ph>=g.pa)===(g.hs>g.as),n=dec.filter(right).length,base=dec.filter(g=>g.b),strong=dec.filter(g=>Math.max(g.ph,g.pa)>=70)
  const summary=(title,rs,correct=right)=>metric(title,percent(rs.filter(correct).length,rs.length),100*rs.filter(correct).length/rs.length)
  const result=g=>'<div class="line">'+row(note(date(g.d)+' · '+(g.src==='p'?'Published':'Reconstructed')),tag(g.hs===g.as?'Tie':right(g)?'Correct':'Miss'))+'<div class="mt">'+teamLink(get(t,g.a))+' <b>'+g.as+'–'+g.hs+'</b> '+teamLink(get(t,g.h))+'</div>'+note('Pick · '+name(get(t,g.ph>=g.pa?g.h:g.a))+' · '+Math.max(g.ph,g.pa)+'% win chance')+'</div>'
- return filters(t)+'<div class="tabs">'+btn('source|all','All forecasts',trackSource==='all'?'on':'')+btn('source|published','Published only',trackSource==='published'?'on':'')+'</div>'+
+ return filters(t)+teamAccuracy(t)+'<div class="tabs">'+btn('source|all','All forecasts',trackSource==='all'?'on':'')+btn('source|published','Published only',trackSource==='published'?'on':'')+'</div>'+
  panel('<div class="kicker">'+esc(t.c)+' · '+esc(index.season)+'</div><h2>'+(dec.length?percent(n,dec.length)+' correct':'No decisions yet')+'</h2><p>'+n+' of '+dec.length+' winners picked · '+(games.length-dec.length)+' ties excluded</p>','hero')+
  '<div class="grid"><div>'+panel('<h2>How did the model do?</h2>'+summary('All decisions',dec)+summary('70% or stronger favourite',strong)+summary('Better record alone',base,g=>(g.b==='h')===(g.hs>g.as))+'<p class="sub mt">Published forecasts were saved before play. Reconstructed forecasts use earlier results. The record comparison includes only games with a clear leader.</p>')+
  panel('<h2>Biggest surprises</h2>'+(dec.filter(g=>!right(g)).sort((a,b)=>Math.max(b.ph,b.pa)-Math.max(a.ph,a.pa)).slice(0,3).map(result).join('')||note('No missed calls in this view.')))+
@@ -350,7 +427,7 @@ function compareReport(t,o){
  '<div class="grid">'+[t,o].map(x=>panel('<h2>'+name(x)+'</h2>'+note('Last five results')+x.log.slice(-5).reverse().map(g=>gameLine(x,final(x,g))).join(''))).join('')+'</div>'
 }
 function explore(t,h){
- const fn={week:weekReport,leagues:forecasts,record:accuracy,clubs:associations,method:guide,profile:profileReport,compare:compareReport}
+ const fn={weekly,cards,week:weekReport,leagues:forecasts,record:accuracy,clubs:associations,method:guide,profile:profileReport,compare:compareReport}
  return heading('Explore · '+esc(t.div.toUpperCase()),moreViews[view],btn('explore','More','link'))+fn[view](t,get(t,+h.split('-')[3]))
 }
 const alertsOn=()=>save('rr-alerts')==='1'
@@ -384,9 +461,9 @@ function render(){
  if(!selected)return
  const h=location.hash.slice(1)||'home',m=h.match(/^(u\d+)-(team|game)-(\d+)(?:-(\d+))?$/)
  view=h;focusGame=null
- const detail=h.match(/^(u\d+)-(profile|match)-(\d+)(?:-(\d+))?$/),report=h.match(/^(u\d+)-(week|leagues|record|results|rankings|home|games)$/)
+ const detail=h.match(/^(u\d+)-(profile|match|weekly|cards)-(\d+)(?:-(\d+))?$/),report=h.match(/^(u\d+)-(week|leagues|record|results|rankings|home|games)$/)
  if(detail&&teams[detail[1]+':'+detail[3]]){
- selected=teams[detail[1]+':'+detail[3]];view=detail[2]==='match'?'compare':'profile'
+ selected=teams[detail[1]+':'+detail[3]];view=detail[2]==='match'?'compare':detail[2]
  }else if(report&&db[report[1]]){
  view=({results:'scores',games:'scores'})[report[2]]||report[2]
  if(selected.div!==report[1])selected=Object.values(db[report[1]].teams).find(x=>x.group)||Object.values(db[report[1]].teams)[0]
@@ -476,7 +553,7 @@ document.addEventListener('click',async e=>{
  lines.push('END:VCALENDAR','');const file=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}))
  dialog('<h2 class="gap">Team calendar</h2><p>Save '+events.length+' game starts. This is a snapshot. Check the team schedule for changes and arrival times.</p><a class="action mt" download="RinkRank.ics" href="'+file+'">Download .ics</a>')
  }
- else if(['sharegame','shareteam','sharetable','sharerank','weekcard','streak'].includes(a))shareCard(t,a,v)
+ else if(['shareoutlook','sharegame','shareteam','sharetable','sharerank','weekcard','streak'].includes(a))shareCard(t,a,v)
  else if(a==='copy'){try{await navigator.clipboard.writeText(cardData.text);b.textContent='Copied'}catch{inside.append(document.createTextNode(cardData.text))}}
  else if(a==='sendcard'){
  cardData.c.toBlob(async blob=>{const files=[new File([blob],'RinkRank.png',{type:'image/png'})]
