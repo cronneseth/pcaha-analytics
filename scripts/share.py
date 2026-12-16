@@ -112,77 +112,62 @@ def word_colour(p):
     return GOOD if p is not None and p >= 57 else BAD if p is not None and p <= 32 else TIE
 
 
-def team_card(D, t, rk, path, brag=None):
-    """The card a parent drops into the team chat: where we stand, how we're playing, who's next."""
-    WHITE, NAVY_, GOLD = (255, 255, 255), (18, 58, 122), (255, 200, 80)
-    im = Image.new('RGB', (W, H), ICE)
+@lru_cache(maxsize=1)
+def ice_background():
+    im = Image.new('RGB', (W,H))
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, 12], fill=BLUE)
-    d.rectangle([W * 2 // 5, 0, W * 3 // 5, 12], fill=RED)
-    d.text((60, 34), BRAND.upper(), font=face('display', 40, 800), fill=NAVY_)
-    tag = f"{t['c']}{' · ' + t['grp'] if t.get('grp') else ''}".upper()
-    d.text((W - 60 - d.textlength(tag, font=face('text', 26, 700)), 44), tag, font=face('text', 26, 700), fill=MUTED)
-    name = short(t).upper()
-    d.text((60, 82), name, font=fit(d, name, W - 120, 'display', 96, 800, 56), fill=INK)
+    for y in range(H):
+        q = y / H
+        d.line((0,y,W,y), fill=(11+int(6*q),33+int(43*q),70+int(97*q)))
+    d.rectangle((0,0,W,11),fill='#fa454d')
+    d.rounded_rectangle((805, -150, 1110, 525), radius=95, outline='#2a5089', width=4)
+    d.ellipse((892,118,1022,248), outline='#2a5089', width=4)
+    d.line((805,183,1110,183),fill='#42619c',width=4)
+    for y in [50,315]:
+        d.line((805,y,1110,y),fill='#2a5089',width=5)
+    return im
 
-    # Left: where they stand
-    fp = flight_place(D, t)
-    if fp:
-        big, l1, l2 = ordinal(fp[0]).upper(), f"of {fp[1]} in {fp[2]}", f"{fp[3]} league point{'s' if fp[3] != 1 else ''}"
-    elif rk:
-        big, l1, l2 = f"#{rk[0]}", f"of {rk[1]} in {t['c']}", 'RinkRank power ranking'
-    else:
-        big, l1, l2 = t['c'], '', ''
-    bf = fit(d, big, 300, 'display', 170, 900, 90)
-    d.text((56, 188), big, font=bf, fill=BLUE)
-    bx = 60 + d.textlength(big, font=bf) + 22
-    d.text((bx, 238), l1, font=fit(d, l1, 600 - bx, 'text', 36, 700, 22), fill=INK)
-    d.text((bx, 284), l2, font=fit(d, l2, 600 - bx, 'text', 28, 400, 20), fill=MUTED)
-    rec = f"{t['w']}-{t['l']}-{t['t']}"
-    d.text((60, 392), 'LEAGUE RECORD', font=face('text', 22, 700), fill=MUTED)
-    d.text((60, 414), rec, font=face('display', 64, 800), fill=INK)
-    x = 60 + max(d.textlength(rec, font=face('display', 64, 800)), 120) + 44
-    d.text((x, 392), 'LAST 5', font=face('text', 22, 700), fill=MUTED)
-    for r in reversed(t['form']):
-        col = {'W': GOOD, 'L': BAD, 'T': TIE}[r]
-        d.rounded_rectangle([x, 426, x + 50, 476], 8, fill=col)
-        d.text((x + 25, 451), r, font=face('display', 36, 800), fill=WHITE, anchor='mm')
-        x += 58
 
-    # Right: the next game
-    x0, y0, x1, y1 = 640, 190, W - 60, 500
-    d.rounded_rectangle([x0, y0, x1, y1], 16, fill=WHITE, outline=LINE, width=2)
-    d.rounded_rectangle([x0, y0, x0 + 10, y1], 5, fill=BLUE)
-    g = next_game(D, t)
-    px = x0 + 36
+def parent_card(category):
+    im=ice_background().copy()
+    d=ImageDraw.Draw(im)
+    def label(x,y,text,size,width=1070,color='#ffffff',weight=750):
+        text=str(text)
+        f=fit(d,text,width,'text',size,weight,22)
+        while len(text)>3 and d.textlength(text,font=f)>width:
+            text=text[:-2]+'…'
+        d.text((x,y),text,font=f,fill=color,anchor='lm')
+    label(58,69,'Rink',52)
+    label(58+d.textlength('Rink',font=face('text',52,750)),69,'Rank',52,color='#8fc3ff')
+    d.text((1140,69),category,font=fit(d,category,800,'text',32,700),anchor='rm',fill='#cce3ff')
+    return im,d,label
+
+
+def team_card(D, t, rk, path, brag=None):
+    im,d,label=parent_card(t['c']+'   /   '+(t.get('grp') or 'Minor hockey'))
+    label(58,166,short(t),82)
+    fp=flight_place(D,t)
+    row=next((r for p in D['projections'] if p['kind']=='League' for group in p['groups'] for r in group['rows'] if r['id']==t['id']),None)
+    place=ordinal((row or {}).get('rk') or fp[0])+' in '+fp[2] if fp else ('#'+str(rk[0])+' in '+t['c'] if rk else t['c'])
+    label(60,241,place+(f'   ·   {fp[3]} pts' if fp else ''),40,color='#bddcff')
+    d.rounded_rectangle((56,303,1144,528),radius=30,fill='#f4f8ff')
+    d.line((425,335,425,496),fill='#cfdded',width=3)
+    label(90,349,'LEAGUE RECORD',27,300,'#526683')
+    label(90,416,f"{t['w']}–{t['l']}–{t['t']}",68,300,'#0b2146')
+    for i,x in enumerate(t['log'][-5:]):
+        a=90+i*56
+        d.rounded_rectangle((a,463,a+46,507),radius=12,fill={'W':'#047055','L':'#b42e40','T':'#526683'}[x['r']])
+        d.text((a+23,484),x['r'],font=face('text',27,750),anchor='mm',fill='white')
+    g=next_game(D,t)
     if g:
-        d.text((px, y0 + 26), f"NEXT GAME · {when_text(g).upper()}", font=fit(d, f"NEXT GAME · {when_text(g).upper()}", x1 - px - 24, 'text', 26, 700, 18), fill=BLUE)
-        opp = f"{'vs' if g['home'] else '@'} {short(g['o']) if g['o'] else 'TBD'}".upper()
-        d.text((px, y0 + 64), opp, font=fit(d, opp, x1 - px - 24, 'display', 64, 800, 36), fill=INK)
-        if g['ar']:
-            d.text((px, y0 + 146), g['ar'], font=fit(d, g['ar'], x1 - px - 24, 'text', 28, 400, 18), fill=MUTED)
-        d.text((px, y0 + 206), 'GOING IN', font=face('text', 22, 700), fill=MUTED)
-        w = g['word']
-        wf = fit(d, w, x1 - px - 24, 'display', 50, 800, 30)
-        d.text((px, y0 + 228), w.upper(), font=wf, fill=word_colour(g['p']))
+        label(467,349,'NEXT GAME   /   '+when_text(g).upper(),28,640,'#104ec8')
+        label(467,415,('vs ' if g['home'] else 'at ')+(short(g['o']) if g['o'] else 'TBD'),54,640,'#0b2146')
+        label(467,482,g['ar'] or 'Rink to be confirmed',30,640,'#526683',600)
     else:
-        d.text((px, y0 + 26), 'POWER RANKING', font=face('text', 26, 700), fill=BLUE)
-        d.text((px, y0 + 64), f"#{rk[0]} of {rk[1]}" if rk else '–', font=face('display', 80, 800), fill=INK)
-        d.text((px, y0 + 170), f"in {t['c']}", font=face('text', 30, 400), fill=MUTED)
-
-    # Footer: the good news, and where to follow
-    d.rectangle([0, 540, W, H], fill=NAVY_)
-    if brag:
-        import math
-        cx, cy, R = 80, 585, 20
-        d.polygon([(cx + (R if k % 2 == 0 else R * 0.42) * math.sin(k * math.pi / 5), cy - (R if k % 2 == 0 else R * 0.42) * math.cos(k * math.pi / 5)) for k in range(10)], fill=GOLD)
-        d.text((112, 585), brag['h'], font=fit(d, brag['h'], 640, 'display', 46, 800, 26), fill=GOLD, anchor='lm')
-    else:
-        msg = 'Rankings and every game previewed, free'
-        d.text((60, 585), msg, font=fit(d, msg, 700, 'text', 30, 600, 22), fill=(220, 230, 245), anchor='lm')
-    site = 'FOLLOW AT RINKRANK.NET'
-    d.text((W - 60, 585), site, font=face('display', 36, 800), fill=WHITE, anchor='rm')
-    save(im, path)
+        label(467,377,'Season overview',46,640,'#0b2146')
+        label(467,452,f"{t['gf']} goals for   ·   {t['ga']} against",36,640,'#526683')
+    label(60,575,'Follow this team at rinkrank.net',35)
+    save(im,path)
 
 
 def fit_text(draw, text, max_w, start, min_size=28):
@@ -266,53 +251,13 @@ NAVY = (18, 58, 122)
 
 
 def home_card(path):
-    """The invite people see when rinkrank.net itself is pasted into a chat. No team: it's for every parent."""
-    WHITE, SOFT, GOLD, SKY = (255, 255, 255), (205, 218, 238), (255, 200, 80), (110, 165, 255)
-    im = Image.new('RGB', (W, H), NAVY)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, 14], fill=RED)
-    d.rectangle([W * 2 // 5, 0, W * 3 // 5, 14], fill=WHITE)
-    x = 64
-    d.text((x, 44), 'RINK', font=face('display', 48, 800), fill=WHITE)
-    d.text((x + d.textlength('RINK', font=face('display', 48, 800)), 44), 'RANK', font=face('display', 48, 800), fill=(255, 120, 135))
-    d.text((x, 112), 'WHERE DOES', font=face('display', 92, 800), fill=WHITE)
-    d.text((x, 196), 'YOUR TEAM RANK?', font=face('display', 92, 800), fill=GOLD)
-    perks = ['The best place to follow your team', 'The most analytics in minor hockey',
-             'Scouting reports on every opponent', 'Flight standings and battle previews']
-    y = 320
-    for p in perks:
-        d.ellipse([x, y + 6, x + 26, y + 32], fill=SKY)
-        d.line([(x + 7, y + 19), (x + 12, y + 25), (x + 20, y + 13)], fill=NAVY, width=4)
-        d.text((x + 42, y), p, font=fit(d, p, 640, 'text', 32, 600, 24), fill=WHITE)
-        y += 50
-    d.text((x, 545), 'For PCAHA teams only  \u00b7  Free  \u00b7  rinkrank.net', font=face('text', 30, 700), fill=SOFT)
-
-    # A sample of what they'll see: a flight table and a game preview, with "your team" in it.
-    cx0, cy0, cx1 = 760, 70, W - 56
-    d.rounded_rectangle([cx0, cy0, cx1, cy0 + 268], 18, fill=WHITE)
-    d.text((cx0 + 26, cy0 + 22), 'FLIGHT STANDINGS', font=face('text', 20, 700), fill=MUTED)
-    rows = [('1', 'Ridge Meadows', '14'), ('2', 'Your team', '12'), ('3', 'North Shore', '11'), ('4', 'Richmond', '9')]
-    ry = cy0 + 60
-    for rk_, nm, pts in rows:
-        me = nm == 'Your team'
-        if me:
-            d.rounded_rectangle([cx0 + 14, ry - 6, cx1 - 14, ry + 38], 8, fill=(255, 241, 204))
-        f = face('text', 28, 700 if me else 400)
-        d.text((cx0 + 28, ry), rk_, font=f, fill=INK)
-        d.text((cx0 + 62, ry), nm, font=f, fill=BLUE if me else INK)
-        d.text((cx1 - 28, ry), f'{pts} pts', font=f, fill=INK, anchor='ra')
-        ry += 48
-    gy0 = cy0 + 290
-    d.rounded_rectangle([cx0, gy0, cx1, gy0 + 200], 18, fill=WHITE)
-    d.text((cx0 + 26, gy0 + 22), 'NEXT GAME \u00b7 SAT 9:15 AM', font=face('text', 20, 700), fill=BLUE)
-    d.text((cx0 + 26, gy0 + 52), 'YOUR TEAM VS NORTH SHORE', font=fit(d, 'YOUR TEAM VS NORTH SHORE', cx1 - cx0 - 52, 'display', 40, 800, 26), fill=INK)
-    bx0, bx1, by = cx0 + 26, cx1 - 26, gy0 + 112
-    split = bx0 + (bx1 - bx0) * 0.6
-    d.rounded_rectangle([bx0, by, bx1, by + 22], 11, fill=RED)
-    d.rounded_rectangle([bx0, by, split, by + 22], 11, fill=BLUE)
-    d.rectangle([split - 11, by, split, by + 22], fill=BLUE)
-    d.text((cx0 + 26, gy0 + 148), 'Going in: slight favourite', font=face('text', 26, 700), fill=GOOD)
-    save(im, path)
+    im,d,label=parent_card('HOUSE   /   REP')
+    label(56,206,'Follow your team',96)
+    label(56,306,'from the first puck drop.',90,color='#bddcff')
+    d.rounded_rectangle((56,398,1144,508),radius=26,fill='#f4f8ff')
+    label(95,450,'Scores     /     Standings     /     Game forecasts',48,1000,'#0b2146')
+    label(60,571,'rinkrank.net',44)
+    save(im,path)
 
 
 def icons(pub):
@@ -505,7 +450,7 @@ def main():
             share_page(os.path.join(pub, 's', f'{key}.html'), url,
                        f"{short(t)}: {stand} ({t['w']}-{t['l']}-{t['t']})",
                        f"{nxt}Free rankings and every game previewed on {BRAND}.",
-                       f'/og/{key}.png?v={today}', f'#{key}')
+                       f'/og/{key}.png?v=parent-{today}', f'#{key}')
             n_t += 1
         for g in D['upcoming']:
             if g['d'] > soon or str(g['h']) not in D['teams'] or str(g['a']) not in D['teams']:
