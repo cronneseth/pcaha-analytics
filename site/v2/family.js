@@ -87,7 +87,11 @@ function around(t){
 function outlook(t){const r=t.row;if(!r||partial(t.group))return ''
  return panel(`<div class="kicker">RinkRank projection</div><h2 class="mt">Where could we finish?</h2><div class="stats"><div>${note('Avg. finish')}<strong>${r.avg??'—'}</strong></div><div>${note('Top half')}<strong>${r.top!=null?r.top+'%':'—'}</strong></div><div>${note('Est. points')}<strong>${r.xPts??'—'}</strong></div></div>${note('Based on the known schedule. Playoff qualification depends on league rules.')}${r.left&&!partial(t.group)?link('simulate','Try different results →','action mt'):''}`)}
 function whatsapp(t){
- return btn(t?'wateam':'wasite',icon('share')+(t?'Share team on WhatsApp':'Share on WhatsApp'),'wa')
+ const team=t&&t.rg!=='visitor'
+ const dest=team?'https://rinkrank.net/s/'+url(t)+'.html?d='+index.today:'https://rinkrank.net/'
+ const text=team?'Follow '+short(t)+' ('+t.c+') on RinkRank for scores, standings and upcoming games.':'RinkRank is back! Follow your team for scores, standings and forecasts.'
+ const href='https://wa.me/?text='+encodeURIComponent(text+' '+dest)
+ return '<div class="tools"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+(team?'Share team on WhatsApp':'Share on WhatsApp')+'</a>'+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
 function monday(t){
  return panel('<div class="kicker">Monday email</div><h2>Get '+name(t)+'’s week</h2><p class="mt">Last week’s results, flight standings and upcoming games in one email every Monday.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'))
