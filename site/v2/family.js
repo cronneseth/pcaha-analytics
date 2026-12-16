@@ -99,8 +99,8 @@ function whatsapp(t){
   }
  }
  lines.push(dest+'?card=parent-'+index.today)
- const mobile=matchMedia('(pointer: coarse)').matches
- const href=!team?'https://api.whatsapp.com/send/?text=RinkRank+is+back%21+Check+minor+hockey+scores%2C+standings+and+game+forecasts+for+House+and+Rep+teams.+https%3A%2F%2Frinkrank.net%2Fv2%2F&type=custom_url&app_absent=0':(mobile?'https://api.whatsapp.com/send?text=':'https://web.whatsapp.com/send/?text=')+encodeURIComponent(lines.join('\n'))
+ const text=team?lines.join('\n'):'RinkRank is back! Check minor hockey scores, standings and game forecasts for House and Rep teams. https://rinkrank.net/v2/'
+ const href='https://api.whatsapp.com/send/?'+new URLSearchParams({text,type:'custom_url',app_absent:'0'}).toString()
  return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
 function monday(t){
