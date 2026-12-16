@@ -88,10 +88,20 @@ function outlook(t){const r=t.row;if(!r||partial(t.group))return ''
  return panel(`<div class="kicker">RinkRank projection</div><h2 class="mt">Where could we finish?</h2><div class="stats"><div>${note('Avg. finish')}<strong>${r.avg??'—'}</strong></div><div>${note('Top half')}<strong>${r.top!=null?r.top+'%':'—'}</strong></div><div>${note('Est. points')}<strong>${r.xPts??'—'}</strong></div></div>${note('Based on the known schedule. Playoff qualification depends on league rules.')}${r.left&&!partial(t.group)?link('simulate','Try different results →','action mt'):''}`)}
 function whatsapp(t){
  const team=t&&t.rg!=='visitor'
- const dest=team?'https://rinkrank.net/s/'+url(t)+'.html?d='+index.today:'https://rinkrank.net/'
- const text=team?'Follow '+short(t)+' ('+t.c+') on RinkRank for scores, standings and upcoming games.':'RinkRank is back! Follow your team for scores, standings and forecasts.'
- const href='https://wa.me/?text='+encodeURIComponent(text+' '+dest)
- return '<div class="tools"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+(team?'Share team on WhatsApp':'Share on WhatsApp')+'</a>'+btn(team?'wateam':'wasite','Image card','link')+'</div>'
+ const dest=team?'https://rinkrank.net/s/'+url(t)+'.html':'https://rinkrank.net/'
+ const lines=['🏒 Where does your team rank? Follow minor hockey scores, standings and game forecasts on RinkRank.']
+ if(team){
+  lines[0]='🏒 '+short(t)+' · '+(t.row?ordinal(t.row.rk)+' in '+(t.group.name||t.c):t.c)+' ('+rec(t)+')'
+  const g=future(t)[0],f=t.fut?.[0]
+  if(g||f){
+   const home=g?g.h===t.id:f[2],o=g?opp(t,g):get(t,f[1]),arena=g?g.ar:f[3]
+   lines.push('Next: '+when(g||{d:f[0],st:f[5]})+(home?' vs ':' at ')+short(o)+(arena?' · '+arena:''))
+  }
+ }
+ lines.push(dest+'?card=parent-'+index.today)
+ const mobile=matchMedia('(pointer: coarse)').matches
+ const href=(mobile?'https://api.whatsapp.com/send?text=':'https://web.whatsapp.com/send/?text=')+encodeURIComponent(lines.join('\n'))
+ return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
 function monday(t){
  return panel('<div class="kicker">Monday email</div><h2>Get '+name(t)+'’s week</h2><p class="mt">Last week’s results, flight standings and upcoming games in one email every Monday.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'))
@@ -268,7 +278,7 @@ function matchup(t,g){
  panel(`<h2>${done?'Previous meeting':'What to watch'}</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p>${done?'':'<p class="mt">'+name(t)+' have won '+trend(t)+' of their last '+Math.min(5,t.log.length)+' games. '+name(o)+' have won '+trend(o)+' of their last '+Math.min(5,o.log.length)+'.</p>'}<div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`)+'</div></div>'+link(url(t),'← '+name(t))
 }
 function drawCard(title,subtitle,lines,caption){
- dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share image','wa')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+btn('copy','Copy caption')+'</div><small>Choose WhatsApp from the share menu, then select a chat. If image sharing is unavailable, save the PNG and attach it in WhatsApp.</small>')
+ dialog('<h2 class="gap">Share a card</h2><canvas width="1080" height="1080" aria-label="Share preview"></canvas><div class="tools">'+btn('sendcard','Share image','wa')+'<a class="link" download="RinkRank.png" id="download">Save PNG</a>'+(navigator.clipboard?.write&&window.ClipboardItem?btn('copyimage','Copy image','link'):'')+btn('copy','Copy caption')+'</div><small>Choose WhatsApp from the share menu, then select a chat. If image sharing is unavailable, save the PNG and attach it in WhatsApp.</small>')
  const c=$('canvas'),ctx=c.getContext('2d')
  const paint=(s,x,y,size,color='#fff',weight=700)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(s,x,y,x===540?950:1080-2*x)}
  const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#081e44');bg.addColorStop(1,'#144caf');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080)
@@ -602,6 +612,17 @@ document.addEventListener('click',async e=>{
  const [a,v]=b.dataset.act.split('|'),t=selected
  if(a==='explore'){menu();return}
  if(a==='focus'){selected=get(t,+v);render();scrollTo(0,0);return}
+ if(a==='linksite'||a==='linkteam'){
+  const team=a==='linkteam',dest=team?'https://rinkrank.net/s/'+url(t)+'.html':'https://rinkrank.net/'
+  try{if(navigator.share){await navigator.share({title:team?t.n:'RinkRank',url:dest+'?card=parent-'+index.today});return}}catch(err){if(err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(dest+'?card=parent-'+index.today);b.textContent='Link copied';toast('Paste the link into your team chat.')}catch{dialog('<h2>Share this card</h2><p class="mt">'+esc(dest)+'</p>')}
+  return
+ }
+ if(a==='copyimage'){
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':cardData.file})]);b.textContent='Copied · paste into chat'}
+  catch{b.textContent='Use Save PNG instead'}
+  return
+ }
  if(a==='wasite'){drawCard('RINKRANK IS BACK','Lower Mainland minor hockey  ·  House + Rep',['Follow your team for scores, standings and forecasts.'],'');return}
  if(a==='wateam'){shareCard(t,'shareteam');return}
  if(a==='hideinvite'){save('invite-hidden','1');b.closest('aside').remove();return}
