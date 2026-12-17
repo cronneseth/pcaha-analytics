@@ -24,7 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from insights import briefing, sections, league
+from insights import briefing, sections, league, scout
 from crests import filename
 from share import chance_word, local_time, ordinal, short
 
@@ -130,6 +130,56 @@ def league_report(t, h2):
             'Ranked by points, then goals. PIM means penalty minutes. Shared numbers combine totals.</p>')
 
 
+def weekly_scouting(D, team, coming, today, info, h2):
+    cutoff = today.isoformat()
+    def recent(t):
+        return sorted((x for x in t['log'] if x['k']=='League' and x['d'] < cutoff),
+                      key=lambda x:x['d'])[-5:]
+    ours = recent(team)
+    parts = []
+    if ours:
+        record = '–'.join(str(sum(g['r']==r for g in ours)) for r in 'WLT')
+        scored = sum(g['gf'] for g in ours)
+        allowed = sum(g['ga'] for g in ours)
+        parts.append(h2('Your team this week') + f'<p style="margin:0"><b>{e(short(team))}</b> went '
+                     f'{record} over the last {len(ours)} league {"game" if len(ours)==1 else "games"}, '
+                     f'scoring {scored} goals and allowing {allowed}.</p>')
+        if len(ours)>=3:
+            parts.append(f'<p style="margin:6px 0">{e(scout(team,cutoff).partition(". ")[2])}</p>')
+    opponents = {}
+    for day, oid, *_ in sorted(coming,key=lambda f:f[0]):
+        opponents.setdefault(oid,[]).append(dt.date.fromisoformat(day).strftime('%a %b %-d'))
+    if not opponents and 'next' in info:
+        next_game = min((g for g in D['upcoming'] if league(D,g) and g['d']>=cutoff
+                         and team['id'] in (g['h'],g['a'])),key=lambda g:(g['d'],g.get('st') or ''))
+        oid = next_game['a'] if next_game['h']==team['id'] else next_game['h']
+        opponents[oid]=[dt.date.fromisoformat(next_game['d']).strftime('%a %b %-d')]
+    if opponents:
+        parts.append(h2('Opponent scouting' if coming else 'Next scheduled opponent'))
+    for oid, dates in opponents.items():
+        opponent = D['teams'][str(oid)]
+        theirs = recent(opponent)
+        report = e(scout(opponent,cutoff))
+        if len(ours)>=3 and len(theirs)>=3:
+            attack = sum(g['gf'] for g in ours)/len(ours)
+            defense = sum(g['ga'] for g in theirs)/len(theirs)
+            report += (f'<p style="margin:8px 0"><b>What to watch</b> · Your team averaged {attack:.1f} goals '
+                       f'over its last {len(ours)} league games. {e(short(opponent))} allowed {defense:.1f} '
+                       f'per game over its last {len(theirs)}.</p>')
+        b = opponent.get('leaders')
+        if b and b.get('covered'):
+            report += '<p style="margin:8px 0">'+tendencies(b)
+            own = team.get('leaders')
+            if own and own.get('covered'):
+                diff = round(b['pim']-own['pim'],1)
+                report += (f' That’s {abs(diff):g} {"more" if diff>0 else "fewer"} penalty minutes per game than your team.'
+                           if diff else ' Both teams average the same penalty minutes per game.')
+            report += '</p>'+sheet_note(b)
+        parts.append(f'<div style="margin:10px 0;padding:12px;background:#edf5ff;border-left:4px solid {BLUE}">'
+                     f'<b>{e(short(opponent))} · {", ".join(dates)}</b><br>{report}</div>')
+    return ''.join(parts)
+
+
 def build(D, div, t, today, *, preview=False):
     """(subject, html body without the footer) for one team's week, or None if nothing happened or is coming up."""
     nm, tid = short(t), t['id']
@@ -203,27 +253,10 @@ def build(D, div, t, today, *, preview=False):
         parts.append(h2('Next seven days' if preview else 'This week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows_)}</table>')
 
     info=briefing(D,t,today.isoformat())
-    if 'next' in info:
-        fixture = min((g for g in D['upcoming'] if tid in (g['h'],g['a'])
-                       and league(D,g) and g['d'] >= today.isoformat()),
-                      key=lambda g:(g['d'],g.get('st') or ''))
-        opponent = tm(fixture['a'] if fixture['h']==tid else fixture['h'])
-        b = opponent.get('leaders')
-        if b and b.get('covered'):
-            report = tendencies(b)
-            ours = t.get('leaders')
-            if ours and ours.get('covered'):
-                diff = round(b['pim']-ours['pim'],1)
-                report += (f' That’s {abs(diff):g} {"more" if diff>0 else "fewer"} penalty minutes per game than your team.'
-                           if diff else ' Both teams average the same penalty minutes per game.')
-            extra = (f'<div style="margin:10px 0;padding:12px;background:#edf5ff;border-left:4px solid {BLUE}">'
-                     f'<b>{e(short(opponent))} · League tendencies</b><br>{report}{sheet_note(b)}</div>')
-        else:
-            extra = ''
+    parts.append(weekly_scouting(D,t,coming,today,info,h2))
     for title,text in sections(info):
-        parts.append(h2(title)+f'<p style="margin:0">{text}</p>')
-        if title == 'Opponent scouting':
-            parts.append(extra)
+        if title != 'Opponent scouting':
+            parts.append(h2(title)+f'<p style="margin:0">{text}</p>')
     parts.append(f'<p><a href="{SITE}/#{div}-weekly-{tid}" style="color:{BLUE}">See the full outlook and game-by-game picks →</a></p>')
     # standings
     if started:

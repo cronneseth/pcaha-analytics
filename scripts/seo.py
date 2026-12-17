@@ -85,7 +85,7 @@ TEAM_STYLE = """
 .rrmail h2,.rrpair h2{margin:5px 0 8px;font-size:23px;line-height:1.17}
 .rrmail p,.rrpair p{margin:7px 0}.rrmail .kicker,.rrpair .kicker{color:#104ec8}
 .rrmail .rrshare{margin-top:9px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;background:#08634c;color:white;min-height:46px;border-radius:10px;padding:10px;text-align:center;font-size:14px;white-space:normal;line-height:1.3}
-.rrmail summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
+.rrmail a.mail-preview{display:block;text-align:center;background:var(--pale);border-radius:10px;padding:10px;font-size:15px;text-decoration:none}
 .rrmail details div{background:var(--pale);padding:12px;border-radius:10px;font-size:14px}
 .rrmail input,.rrmail button{width:100%;display:block;margin:6px 0}.rrmail label{font-weight:650;font-size:14px}
 .rrmail .note{font-size:13px}.rrmail [role=status]{color:#10458d;font-weight:650}
@@ -139,16 +139,16 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
                f"and sign up for the free Monday team email. {URL}{path}")
     whatsapp = 'https://api.whatsapp.com/send/?' + urlencode(dict(text=message, type='custom_url', app_absent=0))
     mail=f"""<section class="card rrmail" id="monday"><div><div class="kicker">Free every Monday morning</div>
-    <h2>Follow {nm} by email</h2><p>Get weekend scores, league leaders and team insights, plus a scouting report for the next opponent.</p>{sample}
+    <h2>Follow {nm} by email</h2><p>Get weekend scores, league leaders and team insights, plus a scouting report for the next opponent.</p>
     <a class="wa rrshare" target="_blank" rel="noopener noreferrer" href="{e(whatsapp)}">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>
     Share with your team on WhatsApp</a></div>
-    <form id="rrsignup" method="post" action="/api/subscribe" data-team="{div['id']}:{ident}" data-name="{nm}">
+    <div><form id="rrsignup" method="post" action="/api/subscribe" data-team="{div['id']}:{ident}" data-name="{nm}">
     <div class="rrfields"><label for="rraddress">Email address</label><input id="rraddress" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
     <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <button class="action" type="submit">Send me the Monday email →</button>
     <p class="note">Confirm by email. One update a week for this team. Unsubscribe in one tap. <a href="/privacy/">Privacy</a></p></div>
-    <p role="status" aria-live="polite"></p></form></section>{MAIL_JS}"""
+    <p role="status" aria-live="polite"></p></form>{sample}</div></section>{MAIL_JS}"""
     cards=[]
     if g:
         other=e(short(g['o'])) if g['o'] else 'Opponent to be confirmed'
