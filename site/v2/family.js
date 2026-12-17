@@ -215,17 +215,70 @@ function dashboard(t){
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
 }
 
-function findUI(home){
- return (home?panel('<div class="kicker">PCAHA · '+esc(index.season)+'</div><h2>Your team at a glance.</h2><p>Follow a team for scores, standings and the next matchup. No account needed.</p><div class="mt">'+link('u13-team-178148','Preview with Thunderbirds U13 A2 →')+'</div>','hero'):heading('House & rep','Find a team'))+
- panel(`<label for="query"><b>Team, club or division</b></label><div class="search mt">${icon('search')}<input type="search" id="query" placeholder="Try Thunderbirds U13 A2" value="${esc(searchText)}"></div><div class="tabs mt">${['All',...Object.keys(db).sort()].map(d=>btn('div|'+d,d.toUpperCase(),searchDiv===d?'on':'')).join('')}</div><div id="matches">${searchResults()}</div>`)
-}
-let searchDiv='All'
+let searchDiv='All',searchLevel='',resultLimit=8
 function norm(s){return s.toLowerCase().replace(/thunderbirds/g,'thunderbird').replace(/[^a-z0-9]/g,'')}
-function searchResults(){
- const terms=searchText.trim().split(/\s+/).map(norm)
- const matches=Object.values(teams).filter(t=>t.rg!=='visitor'&&(searchDiv==='All'||t.div===searchDiv)&&terms.every(s=>norm([t.n,t.c,t.grp,t.lg,short(t),/\bC\b/.test(t.c)?'house':'rep'].join(' ')).includes(s))).sort((a,b)=>a.n.localeCompare(b.n))
- return note(matches.length?matches.length+(matches.length===1?' team':' teams')+(matches.length>35?' · Showing first 35, type to narrow down':''):'No match. Try a shorter club name or another age group.')+matches.slice(0,35).map(t=>`<div class="between line">${link(url(t),crest(t,32)+esc(t.n)+note(esc(label(t))))}${fav(t)}</div>`).join('')
+const levelOf=t=>/\bC\b/.test(t.c)?'House':'Rep'
+function recentFinals(){
+ const latest=[]
+ for(const d of Object.values(db)){
+  const games=[]
+  for(const t of Object.values(d.teams)){
+   if(t.rg==='visitor')continue
+   const g=t.log.filter(g=>g.k==='League'&&g.h&&get(t,g.o)?.rg!=='visitor').at(-1)
+   if(g)games.push({t,g:final(t,g)})
+  }
+  games.sort((a,b)=>b.g.d.localeCompare(a.g.d))
+  if(games.length)latest.push(games[0])
+ }
+ const cards=latest.sort((a,b)=>b.g.d.localeCompare(a.g.d)).slice(0,3).map(({t,g})=>{
+  const side=(id,n)=>{const x=get(t,id);return '<span>'+crest(x,30)+'<b>'+name(x)+'</b><strong>'+n+'</strong></span>'}
+  return link(idgame(t,g),'<small>'+esc(t.c)+' · '+date(g.d)+' · Final</small>'+side(g.a,g.as)+side(g.h,g.hs),'card rr-final')
+ })
+ return cards.length?'<section class="rr-recent"><h2>Recent league finals</h2><div>'+cards.join('')+'</div></section>':''
 }
+function findUI(home){
+ const count=Object.values(teams).filter(t=>t.rg!=='visitor').length
+ const chip=(k,v,text,on)=>`<button type="button" data-act="${k}|${v}" aria-pressed="${on}">${text}</button>`
+ return `<section class="card hero rr-finder" aria-label="Team finder">
+ <div class="kicker">PCAHA · ${esc(index.season)} · ${count} teams</div>
+ <h1><label for="query">${home?'Find your team':'Find a team'}</label></h1>
+ <p>Follow scores, standings and the next matchup. No account needed.</p>
+ <form role="search" id="team-search">${icon('search')}<input type="search" id="query" autocomplete="off" aria-controls="matches" placeholder="Club or team name" value="${esc(searchText)}"><button type="submit">Search</button></form>
+ <div class="rr-filters"><div role="group" aria-label="Age group">${['All',...Object.keys(db).sort()].map(d=>chip('div',d,d==='All'?'All ages':d.toUpperCase(),searchDiv===d)).join('')}</div>
+ <div role="group" aria-label="Level">${['House','Rep'].map(l=>chip('level',l,l,searchLevel===l)).join('')}</div></div></section>
+ <div id="matches">${searchResults()}</div>`
+}
+function searchResults(){
+ const terms=searchText.trim().split(/\s+/).map(norm).filter(Boolean)
+ if(!terms.length&&searchDiv==='All'&&!searchLevel&&resultLimit===8){
+  return '<div class="rr-browse">'+btn('browse','Browse all teams →','link')+'<a href="/teams/">Club directory</a></div>'+recentFinals()
+ }
+ const matches=Object.values(teams).filter(t=>t.rg!=='visitor'&&(searchDiv==='All'||t.div===searchDiv)&&(!searchLevel||levelOf(t)===searchLevel)&&terms.every(s=>norm([t.n,t.a,t.c,t.grp,t.lg,short(t),levelOf(t)].join(' ')).includes(s))).sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}))
+ const status=matches.length?matches.length+(matches.length===1?' team':' teams'):'No matches. Try another age group or a shorter club name.'
+ return panel(row('<strong role="status">'+status+'</strong>',btn('resetfinder','Clear','link'))+
+ matches.slice(0,resultLimit).map(t=>`<div class="between line rr-found">${link(url(t),crest(t,34)+'<span>'+esc(t.n)+note(esc(label(t)))+'</span>')}${fav(t)}</div>`).join('')+
+ (matches.length>resultLimit?btn('moreteams','Show more teams','link'):''))
+}
+function updateFinder(){
+ const field=$('#query')
+ if(!field)return
+ field.value=searchText
+ for(const b of app.querySelectorAll('.rr-filters button')){
+  const [kind,v]=b.dataset.act.split('|')
+  b.setAttribute('aria-pressed',String(v===(kind==='div'?searchDiv:searchLevel)))
+ }
+ $('#matches').innerHTML=searchResults()
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='team-search')return
+ e.preventDefault()
+ resultLimit=12
+ updateFinder()
+ const links=app.querySelectorAll('.rr-found a')
+ if(links.length===1)links[0].click()
+ else if(links.length)links[0].focus()
+ else $('#query').focus()
+})
 const options=(arr,v)=>arr.map(([id,n])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(n)}</option>`).join('')
 function filters(t){
  const a=Object.values(teams).filter(x=>x.div===t.div&&x.rg!=='visitor'),cats=[...new Set(a.map(x=>x.c))]
@@ -697,14 +750,17 @@ function render(){
  else if(view==='rankings')app.innerHTML=rankings(t)
  else if(view==='game')app.innerHTML=focusGame?matchup(t,focusGame):panel('This game is unavailable. '+link('scores','Back to scores'))
  else app.innerHTML=dashboard(t)
- if(view==='home')app.innerHTML=invitation()+app.innerHTML
+ if(view==='home'){
+  if(starList().length)app.innerHTML=link('search',icon('search')+' Find another team','rr-another')+app.innerHTML
+  app.innerHTML+=invitation()
+ }
  if($('#favorites .on'))$('#favorites').scrollLeft=Math.max(0,$('#favorites .on').offsetLeft-55)
 }
 addEventListener('hashchange',()=>{modal.close();render();scrollTo(0,0)})
 $('#more').onclick=()=>{if(selected)menu()}
 inside.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))modal.close()})
 document.addEventListener('input',e=>{if(e.target.id==='clubsearch'){clubFilter=e.target.value;$('#clubs').innerHTML=clubCards()}})
-document.addEventListener('input',e=>{if(e.target.id==='rankDate')showHistory(e.target.value);if(e.target.id==='query'){searchText=e.target.value;$('#matches').innerHTML=searchResults()}})
+document.addEventListener('input',e=>{if(e.target.id==='rankDate')showHistory(e.target.value);if(e.target.id==='query'){searchText=e.target.value;resultLimit=8;updateFinder()}})
 document.addEventListener('change',e=>{
  const el=e.target, v=el.value
  if(el.dataset.pick||el.dataset.bonus){
@@ -743,9 +799,16 @@ document.addEventListener('click',async e=>{
  let list=starList(),on=list.includes(v)
  save('rr-stars',JSON.stringify(on?list.filter(x=>x!==v):[v,...list]))
  if(alertsOn())baseline()
- if(!on){searchText='';save('rr-current',v);selected=teams[v];location.hash=url(teams[v])}
+ if(!on){searchText='';searchDiv='All';searchLevel='';resultLimit=8;save('rr-current',v);selected=teams[v];location.hash=url(teams[v])}
  render();toast(on?'Removed from My Teams':'Saved to My Teams on this device')
- }else if(a==='div'){searchDiv=v;render()}
+ }else if(['div','level','browse','resetfinder','moreteams'].includes(a)){
+  resultLimit=a==='moreteams'?resultLimit+24:a==='browse'?24:8
+  if(a==='div')searchDiv=v
+  if(a==='level')searchLevel=searchLevel===v?'':v
+  if(a==='resetfinder'){searchDiv='All';searchText='';searchLevel='';$('#query').focus()}
+  updateFinder()
+  if(a==='browse')app.querySelector('.rr-found a')?.focus()
+ }
  else if(a==='allgames'){filter='team';scoreTab='final';location.hash='scores'}
  else if(a==='scope'){filter=v;render()}
  else if(a==='scoretab'){scoreTab=v;render()}
