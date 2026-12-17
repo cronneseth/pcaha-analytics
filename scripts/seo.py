@@ -89,7 +89,7 @@ TEAM_STYLE = """
 .rrmail input,.rrmail button{width:100%;display:block;margin:6px 0}.rrmail label{font-weight:650;font-size:14px}
 .rrmail .note{font-size:13px}.rrmail [role=status]{color:#10458d;font-weight:650}
 .rrpair{align-items:stretch;margin:16px 0;gap:14px}.rrpair>.card{margin:0;min-width:0;overflow-wrap:anywhere}
-.rrpair>.card:only-child{grid-column:1/-1}.rrpair .form{margin:12px 0}.rrpair .form i{width:30px;height:30px}
+.rrpair>.card:last-child:nth-child(odd){grid-column:1/-1}.rrpair .form{margin:12px 0}.rrpair .form i{width:30px;height:30px}
 .rrprob{display:flex;gap:3px;margin:14px 0 6px}.rrprob span{height:8px;border-radius:4px}
 .rrlabels{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:14px}
 .rrmail button:disabled{opacity:.6}.rrpair a{display:inline-block;padding:5px 0}
@@ -148,7 +148,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
                f"and sign up for the free Monday team email. {URL}{path}")
     whatsapp = 'https://api.whatsapp.com/send/?' + urlencode(dict(text=message, type='custom_url', app_absent=0))
     mail=f"""<section class="card rrmail" id="monday"><div><div class="kicker">Free every Monday morning</div>
-    <h2>Follow {nm} by email</h2><p>Get weekend scores, opponent scouting, schedule difficulty and our prediction record in one team email.</p>{sample}
+    <h2>Follow {nm} by email</h2><p>Get weekend scores, league leaders and team insights, plus a scouting report for the next opponent.</p>{sample}
     <a class="wa rrshare" target="_blank" rel="noopener noreferrer" href="{e(whatsapp)}">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>
     Share with your team on WhatsApp</a></div>

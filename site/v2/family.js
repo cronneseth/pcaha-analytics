@@ -110,7 +110,7 @@ function scout(t,g,full=false){
 
 function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No upcoming game listed yet.</p>')
  const o=opp(t,g),p=pct(g,t)
- return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${crest(o,32)}${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')+scout(t,g)}
+ return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${crest(o,32)}${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')}
 function summary(t){let g=last(t),r=t.row,a=rankList(t),pos=a.indexOf(t)+1
  return panel(`${row('<h2>Last result</h2>',g?tag(date(g.d)+' · '+esc(g.k)):'')}
  ${g?row(`<div class="mt"><strong class="score ${g.r}">${g.r} ${g.gf}–${g.ga}</strong><div>${g.h?'vs':'at'} ${teamLink(get(t,g.o))}</div></div>`,btn('sharegame|'+g.g,'Share final','link')):'No final yet'}
@@ -166,7 +166,7 @@ function whatsapp(t){
  return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
 function monday(t){
- return panel('<div class="kicker">Monday email</div><h2>Get '+name(t)+'’s week</h2><p class="mt">Every Monday, get weekend scores, standings, opponent scouting, schedule difficulty and our prediction record.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'))
+ return panel('<div class="kicker">Free every Monday</div><h2 class="mt">'+name(t)+' in your inbox</h2><p class="mt">Get weekend scores, league leaders and team insights, plus a scouting report for the next opponent.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'),'team-mail')
 }
 document.addEventListener('submit',async ev=>{
  const f=ev.target.closest('form.monday')
@@ -198,11 +198,15 @@ function parentBrief(t){
   '<div class="tools">'+link(path,'Schedule & game-by-game picks →','link')+'</div>')
 }
 function dashboard(t){
+ const nextGame=future(t)[0],report=scout(t,nextGame)
  const list=starList()
  return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),crest(teams[k])+name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
  ${heading(esc(label(t)),crest(t,50)+name(t),fav(t))}
  <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-profile-'+t.id,'Ranking history','pill')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}${whatsapp(t)}</div>
- <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${leagueStats.team(t.leaders)}${monday(t)}${outlook(t)}</div><div>${parentBrief(t)}${table(t,true)}${around(t)}</div></div>
+ <div id="swipe">
+ <div class="grid team-top">${upcoming(t,nextGame)}${monday(t)}</div>
+ <div class="grid team-columns"><div>${report}${summary(t)}${leagueStats.team(t.leaders)}${report?'':around(t)}</div>
+ <div>${parentBrief(t)}${table(t,true)}${outlook(t)}${report?around(t):''}</div></div></div>
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
 }
 
@@ -610,10 +614,10 @@ function guide(t){
 function profileReport(t){
  
  const splits=[['Home',t.log.filter(x=>x.h)],['Away',t.log.filter(x=>!x.h)],['Last five',t.log.slice(-5)],['Season',t.log]]
- return row(teamLink(t),fav(t))+'<div class="tools brief">'+whatsapp(t)+'</div><div class="grid gap"><div>'+historyChart(t)+
+ return row(teamLink(t),fav(t))+'<div class="tools brief">'+whatsapp(t)+'</div><div class="grid team-top">'+historyChart(t)+monday(t)+'</div><div class="grid team-top">'+
  panel('<h2>Season splits</h2>'+compactTable(['Games','W–L–T','GF','GA'],splits.map(([n,gs])=>[n,['W','L','T'].map(k=>gs.filter(g=>g.r===k).length).join('–'),...['gf','ga'].map(k=>gs.reduce((a,x)=>a+x[k],0))])))+
- monday(t)+'</div><div>'+
- panel('<h2>Next games</h2>'+(future(t).map(g=>gameLine(t,g)).join('')||note('No scheduled games yet.')))+panel('<h2>Game by game</h2>'+t.log.slice().reverse().map(g=>gameLine(t,final(t,g))).join(''))+'</div></div>'
+ panel('<h2>Next games</h2>'+(future(t).map(g=>gameLine(t,g)).join('')||note('No scheduled games yet.')))+'</div>'+
+ panel('<h2>Game by game</h2><div class="profile-results">'+t.log.slice().reverse().map(g=>gameLine(t,final(t,g))).join('')+'</div>')
 }
 function compareReport(t,o){
  if(!o)return panel('Opponent unavailable.')

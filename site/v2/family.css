@@ -120,3 +120,15 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
 .shareChoices .link,.shareChoices .wa{position:static;white-space:nowrap;min-height:44px;justify-content:center;font-size:14px}
 .invite>.shareChoices{margin:0}.invite>div:first-child{min-width:0}
 @media(max-width:560px){.invite{padding:14px}.invite>div:first-child{padding-right:40px}.shareChoices{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}.shareChoices .wa{grid-column:1/-1}.shareChoices .link{padding:8px 4px;font-size:13px}}
+
+/* Team dashboards and ranking history */
+.team-mail{border-top:4px solid var(--blue)}
+.team-mail .kicker{color:var(--blue)}
+.team-mail h2{overflow-wrap:anywhere}
+@media(min-width:801px){
+ .grid.team-top,.grid.team-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid.team-top{align-items:stretch;row-gap:0}
+ .team-top>.team-mail{display:flex;flex-direction:column;justify-content:center}
+ .profile-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .profile-results>*{min-width:0}
+}
