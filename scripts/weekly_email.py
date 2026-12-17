@@ -130,7 +130,7 @@ def league_report(t, h2):
             'Ranked by points, then goals. PIM means penalty minutes. Shared numbers combine totals.</p>')
 
 
-def build(D, div, t, today):
+def build(D, div, t, today, *, preview=False):
     """(subject, html body without the footer) for one team's week, or None if nothing happened or is coming up."""
     nm, tid = short(t), t['id']
     tm = lambda i: D['teams'].get(str(i))
@@ -144,7 +144,7 @@ def build(D, div, t, today):
         if tid in (g['h'],g['a']) and league(D,g) and today.isoformat() <= g['d'] < week_on:
             home = tid==g['h']
             coming.append([g['d'],g['a'] if home else g['h'],home,g.get('ar'),(g['ph'] if home else g['pa'])+g['pt']/2,g.get('st'),g['g']])
-    if not (played or waiting or coming):
+    if not preview and not (played or waiting or coming):
         return None
     parts = []
     h2 = lambda s: f'<h2 style="font:800 18px/1.2 Impact,Arial Narrow,sans-serif;text-transform:uppercase;letter-spacing:.3px;margin:22px 0 8px;color:{INK}">{s}</h2>'
@@ -169,7 +169,7 @@ def build(D, div, t, today):
             o = g['a'] if g['h'] == tid else g['h']
             rows.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid {LINE}"><b style="color:{TIE}">Score coming</b> '
                         f'{"vs" if g["h"] == tid else "@"} {tlink(o)}<br><span style="color:{MUTED};font-size:13px">{e(when(g["d"], g.get("st")))}</span></td></tr>')
-        parts.append(h2('Last week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows)}</table>')
+        parts.append(h2('Last seven days' if preview else 'Last week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows)}</table>')
 
     # where they stand
     p, grp, rows = flight(D, t)
@@ -200,7 +200,7 @@ def build(D, div, t, today):
                          f'{"vs" if f[2] else "@"} {tlink(f[1])}{" · " + e(f[3]) if f[3] else ""}<br>'
                          f'<span style="color:{MUTED};font-size:13px">Going in: {e(chance_word(f[4]).lower())}'
                          f'{f" · <a href={chr(34)}{SITE}/#{div}-game-{f[6]}-{tid}{chr(34)} style={chr(34)}color:{BLUE}{chr(34)}>Scouting report</a>" if len(f) > 6 and f[6] else ""}</span></td></tr>')
-        parts.append(h2('This week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows_)}</table>')
+        parts.append(h2('Next seven days' if preview else 'This week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows_)}</table>')
 
     info=briefing(D,t,today.isoformat())
     if 'next' in info:
@@ -254,10 +254,28 @@ def build(D, div, t, today):
             f'<p style="margin:24px 0 0"><a href="{SITE}/#{div}-team-{tid}" style="display:inline-block;background:{RED};color:#fff;font-weight:700;'
             f'padding:12px 20px;border-radius:999px;text-decoration:none">Open {e(nm)} on RinkRank</a></p>')
     # One service update in the normal team report only.
-    if today == dt.date(2026, 12, 21):
+    if not preview and today == dt.date(2026, 12, 21):
         body = (f'<p style="background:#e2f5ee;color:#104d40;padding:12px;border-radius:8px"><strong>Scores are back!</strong> '
                 f'RinkRank is updating PCAHA scores again. Thanks for sticking with us. Here’s the latest for {e(nm)}.</p>' + body)
     return subject, body
+
+
+def write_preview(pub, D, div, team, today):
+    """Build a recipient-free example using the same sections as Monday's send."""
+    subject, body = build(D, div, team, dt.date.fromisoformat(today), preview=True)
+    folder = os.path.join(pub, 'email-preview')
+    os.makedirs(folder, exist_ok=True)
+    filename = f"{div}-{team['id']}.html"
+    with open(os.path.join(folder, filename), 'w', encoding='utf-8') as f:
+        f.write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<base target="_top"><title>{e(subject)}</title>
+<style>*{{box-sizing:border-box}}body{{margin:0 auto;max-width:560px;padding:18px;font:16px/1.5 Arial,sans-serif;color:{INK};overflow-wrap:anywhere}}
+header{{border-bottom:1px solid {LINE};padding-bottom:14px;margin-bottom:18px}}small{{color:{MUTED}}}
+@media(max-width:430px){{body{{padding:12px}}td,th{{padding:5px 2px!important;font-size:12px}}}}</style></head>
+<body><header><strong>RINK<span style="color:{RED}">RANK</span></strong> · Monday email sample<br>
+<small>Based on team data as of {dt.date.fromisoformat(today).strftime('%b %-d, %Y')}. Your Monday edition covers the previous week and the week ahead.</small>
+<p style="margin:8px 0 0"><b>Subject</b> &nbsp;{e(subject)}</p></header>{body}</body></html>""")
 
 
 def wrap(body, email, team):

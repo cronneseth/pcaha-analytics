@@ -20,6 +20,7 @@ import sys
 from urllib.parse import urlencode
 
 from insights import briefing, sections
+from weekly_email import write_preview
 from crests import badge
 from share import BRAND, chance_word, flight_place, local_time, next_game, ordinal, ranks, short
 
@@ -59,7 +60,7 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'
 <meta property="og:url" content="{URL}{canonical}"><meta property="og:image" content="{URL}{image}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css">
+<link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css?v=mail1">
 <style>{CSS}</style></head><body>
 <header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg" width="36" height="36" alt="">Rink<span>Rank</span></a>
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
@@ -133,17 +134,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
     <div class="tools"><a class="action" href="#monday">Get the free Monday email ↓</a>
     <a class="pill" href="/#{key}">Follow team →</a>
     <a class="pill" href="{base}-weekly-{ident}">Weekly outlook</a></div></section>"""
-    day=dt.date.fromisoformat(today)
-    monday=day-dt.timedelta(days=day.weekday())
-    start=(monday-dt.timedelta(days=7)).isoformat()
-    end=monday.isoformat()
-    stop=(monday+dt.timedelta(days=7)).isoformat()
-    past=[score(x) for x in games if start<=x['d']<end]
-    ahead=[nice_date(x[0])+' · '+('vs ' if x[2] else 'at ')+opp({'o':x[1]}) for x in t.get('fut',[]) if end<=x[0]<stop]
-    sample=f"""<details><summary>Preview a Monday email</summary><div>
-    <b>{nm} · Week of {nice_date(end)}</b><p>Last week<br>{'<br>'.join(past) or 'No finals listed.'}</p>
-    <p>Standings today<br>{record} · {place}</p>
-    <p>Still to play this week<br>{'<br>'.join(ahead) or 'No upcoming games listed this week.'}</p></div></details>"""
+    sample=f'<a class="mail-preview" href="/email-preview/{div["id"]}-{ident}.html">Preview Monday email ↗</a>'
     message = (f"Follow {t['n']} on RinkRank! Check our scores, standings and upcoming games, "
                f"and sign up for the free Monday team email. {URL}{path}")
     whatsapp = 'https://api.whatsapp.com/send/?' + urlencode(dict(text=message, type='custom_url', app_absent=0))
@@ -257,6 +248,7 @@ def main():
             nm, full = short(t), t['n']
             key = f"{div['id']}-team-{t['id']}"
             up = next((x for x in D['upcoming'] if t['id'] in (x['h'], x['a'])), None)
+            write_preview(pub,D,div['id'],t,today)
             body = [team_intro(t,D,div,season,fp,g,up,key,today,link[t["id"]]),
                     '<div class="facts">'
                     f'<div class="card"><b>{t["w"]}-{t["l"]}-{t["t"]}</b><span>League record (W-L-T)</span></div>'
@@ -268,7 +260,7 @@ def main():
             opponent = D['teams'][str(league_next['a'] if t['id']==league_next['h'] else league_next['h'])] if league_next else {}
             payload = json.dumps(dict(team=t.get('leaders'),opponent=opponent.get('leaders'),
                                       label=opponent.get('n','')),separators=(',',':'))
-            body.append(f'<div id="league-stats" data-stats="{e(payload)}"></div><script src="/v2/league.js"></script>')
+            body.append(f'<div id="league-stats" data-stats="{e(payload)}"></div><script src="/v2/league.js?v=mail1"></script>')
             # flight standings
             for p in D['projections']:
                 if p['kind'] != 'League':

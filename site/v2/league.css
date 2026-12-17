@@ -10,3 +10,10 @@
 .ls table :is(th,td){text-align:center;padding:8px 0;font-size:14px;border-bottom:1px solid #dce6ef}
 .ls table :is(th,td):nth-child(5){background:#edf4ff;color:#144fb3;font-weight:800}
 .ls summary{cursor:pointer;color:#1551ad;font-weight:700;padding:12px 0}
+.mail-head{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+a.mail-preview{display:inline-block;color:var(--blue,#104ec8);font-size:13px;line-height:1.5;font-weight:700;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+dialog.email-sample{padding:0;margin:auto;width:min(580px,94vw);max-width:94vw;max-height:92dvh;border:0;border-radius:16px;background:white;color:#132951;overflow:hidden}
+dialog.email-sample::backdrop{background:#071b3bbe}
+.email-sample .mail-head{padding:8px 14px;background:#eff5ff;font:15px system-ui}
+.email-sample .mail-head button{background:white;color:#16448b;font:bold 14px system-ui;padding:10px;border:1px solid #bfd2f2;border-radius:9px;cursor:pointer}
+.email-sample iframe{display:block;border:0;width:100%;height:72vh;height:72dvh;background:white}

@@ -35,3 +35,20 @@ if (leagueMount) {
     leagueMount.insertAdjacentHTML('beforeend',window.leagueStats.scout(opponent,team));
   }
 }
+
+// Keep the signup visible and load the sample only when requested.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a.mail-preview');
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+      event.shiftKey || !window.HTMLDialogElement) return;
+  event.preventDefault();
+  const box = document.createElement('dialog');
+  box.className = 'email-sample';
+  box.setAttribute('aria-label','Monday email preview');
+  box.innerHTML = '<div class="mail-head"><strong>Monday email preview</strong><button type="button" autofocus>Close ×</button></div><iframe title="Team email sample"></iframe>';
+  box.querySelector('iframe').src = link.href;
+  box.querySelector('button').onclick = () => box.close();
+  box.onclose = () => { box.remove(); link.focus({preventScroll:true}); };
+  document.body.append(box);
+  box.showModal();
+});
