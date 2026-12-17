@@ -17,3 +17,9 @@ dialog.email-sample::backdrop{background:#071b3bbe}
 .email-sample .mail-head{padding:8px 14px;background:#eff5ff;font:15px system-ui}
 .email-sample .mail-head button{background:white;color:#16448b;font:bold 14px system-ui;padding:10px;border:1px solid #bfd2f2;border-radius:9px;cursor:pointer}
 .email-sample iframe{display:block;border:0;width:100%;height:72vh;height:72dvh;background:white}
+.team-mail a.mail-tile{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 15px;background:var(--pale);border:1px solid var(--line);border-radius:12px;text-decoration:none;font-size:16px;line-height:1.3}
+.mail-tile svg{flex:none}
+.mail-tile span{min-width:0;overflow-wrap:anywhere}
+.mail-tile small{display:block;font-size:13px;color:var(--ink);font-weight:500;margin-top:4px}
+.mail-tile b{margin-left:auto;font-size:22px}
+.team-mail a.mail-tile:is(:hover,:focus-visible){border-color:var(--blue)}

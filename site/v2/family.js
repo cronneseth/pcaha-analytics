@@ -166,7 +166,12 @@ function whatsapp(t){
  return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
 }
 function monday(t){
- return panel('<div class="mail-head"><div class="kicker">Free every Monday</div><a class="mail-preview" href="/email-preview/'+t.div+'-'+t.id+'.html">Preview Monday email ↗</a></div><h2 class="mt">'+name(t)+' in your inbox</h2><p class="mt">Get weekend scores, league leaders and team insights, plus a scouting report for the next opponent.</p><form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'),'team-mail')
+ const final=t.log.filter(g=>g.k==='League').at(-1)
+ const result=final ? 'Latest final · '+esc(final.r)+' '+final.gf+'–'+final.ga+' vs '+name(get(t,final.o)) : 'See a sample for '+name(t)
+ const preview=`<a class="mail-preview mail-tile" href="/email-preview/${t.div}-${t.id}.html" aria-haspopup="dialog">
+ <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+ <span>Preview Monday email<small>${result}</small></span><b aria-hidden="true">→</b></a>`
+ return panel('<div class="kicker">Free every Monday</div><h2 class="mt">'+name(t)+' in your inbox</h2><p class="mt">Get weekend scores, league leaders, team insights and a look at your next opponent.</p>'+preview+'<form class="monday" data-team="'+key(t)+'" data-name="'+name(t)+'"><div class="tools"><input type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="Your email" required><input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" hidden><button class="action" type="submit">Subscribe</button></div><p role="status" aria-live="polite"></p></form>'+note('Confirm by email. Unsubscribe in one tap. <a href="/privacy/">Privacy</a>'),'team-mail')
 }
 document.addEventListener('submit',async ev=>{
  const f=ev.target.closest('form.monday')
