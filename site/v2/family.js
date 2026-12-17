@@ -50,7 +50,7 @@ const rink=g=>g.g===1024234?'Confirm rink with your manager · League lists Nort
 const directions=g=>g.ar&&g.g!==1024234?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.ar)}" target="_blank" rel="noopener">Directions ↗</a>`:''
 // Read only completed results available before the matchup. Never project a game as a final.
 function scout(t,g,full=false){
- if(!g||g.hs!=null)return ''
+ if(!g||g.hs!=null||db[t.div].schedules[g.s]?.t!=='League')return ''
  const o=opp(t,g)
  if(!o)return ''
  const us=name(t),them=name(o)
@@ -105,7 +105,7 @@ function scout(t,g,full=false){
   }
  }
  const detail=line(history)+odds+(odds&&win+loss+g.pt!==100?note('Percentages may not total 100% due to rounding.'):'')+'<div class="mt">'+link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')+'</div>'
- return panel('<div class="kicker">League scouting · '+date(g.d)+'</div><h2 class="mt">'+us+(home?' vs ':' at ')+them+'</h2>'+signals.join('')+line(lead)+(watch?line('<b>What to watch</b> '+watch):'')+(full?detail:'<details><summary>Previous meeting & forecast</summary>'+detail+'</details>'))
+ return panel('<div class="kicker">League scouting · '+date(g.d)+'</div><h2 class="mt">'+us+(home?' vs ':' at ')+them+'</h2>'+signals.join('')+line(lead)+leagueStats.scout(o.leaders,t.leaders)+(watch?line('<b>What to watch</b> '+watch):'')+(full?detail:'<details><summary>Previous meeting & forecast</summary>'+detail+'</details>'))
 }
 
 function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No upcoming game listed yet.</p>')
@@ -202,7 +202,7 @@ function dashboard(t){
  return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),crest(teams[k])+name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
  ${heading(esc(label(t)),crest(t,50)+name(t),fav(t))}
  <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-profile-'+t.id,'Ranking history','pill')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}${whatsapp(t)}</div>
- <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${monday(t)}${outlook(t)}</div><div>${parentBrief(t)}${table(t,true)}${around(t)}</div></div>
+ <div class="grid" id="swipe"><div>${upcoming(t,future(t)[0])}${summary(t)}${leagueStats.team(t.leaders)}${monday(t)}${outlook(t)}</div><div>${parentBrief(t)}${table(t,true)}${around(t)}</div></div>
  ${panel('<h2>Team tools</h2><div class="tools">'+btn('shareteam','Share team','action')+(streakCount(t)>=3?btn('streak','Share streak','link'):'')+(week(t).length?btn('weekcard','Share week','link'):'')+btn('schedule','Add calendar','link')+btn('alerts','Score alerts','link')+btn('allgames','All games','link')+link('search','＋ Add team','link')+'</div>'+link(t.div+'-profile-'+t.id,'Detailed profile, charts and Monday email →'))}`
 }
 

@@ -1,0 +1,12 @@
+.ls,.ls-note{min-width:0;line-height:1.45}
+.ls-note{background:#eef5ff;color:#123364;border-left:4px solid #2470cc;border-radius:10px;padding:14px;margin:16px 0}
+.ls-note p,.ls p{margin:6px 0}
+.ls small,.ls-note small{display:block;font-size:12px;color:#49617d;margin:9px 0}
+.ls .mt{margin:20px 0 10px}
+.ls-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.ls-metrics div{background:#edf6f5;color:#075c52;border-radius:12px;text-align:center;font-size:12px;padding:10px 3px}
+.ls-metrics b{display:block;font-size:22px}
+.ls table{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ls table :is(th,td){text-align:center;padding:8px 0;font-size:14px;border-bottom:1px solid #dce6ef}
+.ls table :is(th,td):nth-child(5){background:#edf4ff;color:#144fb3;font-weight:800}
+.ls summary{cursor:pointer;color:#1551ad;font-weight:700;padding:12px 0}

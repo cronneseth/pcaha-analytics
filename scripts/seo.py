@@ -59,7 +59,7 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'
 <meta property="og:url" content="{URL}{canonical}"><meta property="og:image" content="{URL}{image}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/v2/family.css">
+<link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css">
 <style>{CSS}</style></head><body>
 <header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg" width="36" height="36" alt="">Rink<span>Rank</span></a>
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
@@ -263,6 +263,12 @@ def main():
                     + (f'<div class="card"><b>{ordinal(fp[0])}</b><span>of {fp[1]} in {e(fp[2])}</span></div>' if fp else '')
                     + (f'<div class="card"><b>#{r[0]}</b><span>of {r[1]} in {e(t["c"])}</span></div>' if r else '')
                     + f'<div class="card"><b>{t["gf"]}-{t["ga"]}</b><span>Goals for and against</span></div></div>']
+            league_next = next((x for x in sorted(D['upcoming'], key=lambda x:x['d'])
+                                if t['id'] in (x['h'],x['a']) and D['schedules'].get(str(x['s']),{}).get('t')=='League'),None)
+            opponent = D['teams'][str(league_next['a'] if t['id']==league_next['h'] else league_next['h'])] if league_next else {}
+            payload = json.dumps(dict(team=t.get('leaders'),opponent=opponent.get('leaders'),
+                                      label=opponent.get('n','')),separators=(',',':'))
+            body.append(f'<div id="league-stats" data-stats="{e(payload)}"></div><script src="/v2/league.js"></script>')
             # flight standings
             for p in D['projections']:
                 if p['kind'] != 'League':
@@ -322,9 +328,9 @@ def main():
     page(os.path.join(pub, 'privacy', 'index.html'), '/privacy/', f'Privacy | {BRAND}',
          f'What {BRAND} collects and what it doesn\'t.', '''<h1>Privacy</h1>
 <div class="panel card">
-<p><b>The short version:</b> RinkRank shows team-level hockey results. It doesn't collect anything about players, and the only personal information it ever holds is an email address, if you choose to sign up for the Monday email.</p>
+<p>RinkRank publishes team results and season totals by jersey number for verified league games.</p>
 <h2>Team data</h2>
-<p>Scores, schedules and standings come from PCAHA's public game records. RinkRank shows teams only. It doesn't show individual players' names, stats or photos.</p>
+<p>Scores, schedules and standings come from PCAHA's public game records. Leaders uses verified league sheets to show appearances, goals, assists, points and penalty minutes by sweater number. A number may be recognizable within a team or shared across players. We keep the source sheets private and do not display player names or photos.</p>
 <h2>The Monday email</h2>
 <p>If you sign up, we keep your email address and the teams you chose, and nothing else. We use them only to send the Monday email for those teams. We never sell or share them, and never send anything else.</p>
 <p>Sign-ups are confirmed by email first, so nobody can sign you up without you knowing. Every email has a one-tap unsubscribe link; unsubscribing from everything removes your teams straight away.</p>

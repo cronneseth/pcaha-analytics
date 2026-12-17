@@ -230,3 +230,8 @@ if today < '2026-12-23':
     html=html.replace('Hockey rankings and game previews','RinkRank is back — catch up on PCAHA scores')
     html=html.replace('Know another hockey parent? Share RinkRank with your team chat.','Let your team chat know that PCAHA scores are updating again.')
 page.write_text(html.replace('THROUGH',through))
+
+# This postprocessing step never changes ratings or published forecasts.
+from leaders import enrich
+if (root/'league-stats.json').exists():
+    enrich('public/data',root/'league-stats.json')
