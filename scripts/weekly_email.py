@@ -92,6 +92,44 @@ def flight(D, t):
     return None, None, None
 
 
+def sheet_note(b):
+    through = dt.date.fromisoformat(b['through']).strftime('%b %-d')
+    return (f'<p style="font-size:13px;color:{MUTED};margin:6px 0">'
+            f'{b["covered"]} of {b["played"]} league games covered through {through}.</p>')
+
+
+def tendencies(b):
+    top = ' and '.join(f'#{int(n)}' for n in b.get('top', []))
+    share = f' {top} scored {b["share"]}% of the goals.' if top else ''
+    return (f'Across verified games, the team averages <b>{b["depth"]:g} distinct scorers</b> '
+            f'and <b>{b["pim"]:g} penalty minutes</b> per game.{share}')
+
+
+def league_report(t, h2):
+    b = t.get('leaders')
+    if not b or not b.get('covered'):
+        return h2('Team Insights') + '<p>Waiting for verified league game sheets.</p>'
+    rows = b['rows'][:5]
+    result = h2('Team Insights') + f'<p style="margin:0">{tendencies(b)}</p>' + sheet_note(b)
+    if not rows:
+        return result
+    header = ''.join(f'<th scope="col" style="padding:7px 2px">{col}</th>'
+                     for col in ('#', 'GP', 'G', 'A', 'PTS', 'PIM'))
+    lines = []
+    for row in rows:
+        cells = []
+        for i, v in enumerate(row):
+            emphasis = f'background:#eaf3ff;color:{BLUE};font-weight:bold;' if i == 4 else ''
+            cells.append(f'<td style="{emphasis}padding:7px 2px;border-bottom:1px solid {LINE}">'
+                         f'{"#" if i == 0 else ""}{int(v)}</td>')
+        lines.append('<tr>'+''.join(cells)+'</tr>')
+    return (result + h2('Leaders') +
+            f'<table width="100%" style="border-collapse:collapse;text-align:center;font-size:15px">'
+            f'<tr style="background:#143567;color:#fff">{header}</tr>{"".join(lines)}</table>'
+            f'<p style="font-size:13px;color:{MUTED};margin:6px 0">Season totals by jersey number. '
+            'Ranked by points, then goals. PIM means penalty minutes. Shared numbers combine totals.</p>')
+
+
 def build(D, div, t, today):
     """(subject, html body without the footer) for one team's week, or None if nothing happened or is coming up."""
     nm, tid = short(t), t['id']
@@ -152,6 +190,8 @@ def build(D, div, t, today):
             race += f" Win {need[0][0]} of their {me['left']} league games left and that rises to about {round(need[0][1])}%."
         parts.append(h2('Where they stand') + f'<p style="margin:0">{race}</p>')
 
+    parts.append(league_report(t, h2))
+
     # this week
     if coming:
         rows_ = []
@@ -163,8 +203,27 @@ def build(D, div, t, today):
         parts.append(h2('This week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows_)}</table>')
 
     info=briefing(D,t,today.isoformat())
+    if 'next' in info:
+        fixture = min((g for g in D['upcoming'] if tid in (g['h'],g['a'])
+                       and league(D,g) and g['d'] >= today.isoformat()),
+                      key=lambda g:(g['d'],g.get('st') or ''))
+        opponent = tm(fixture['a'] if fixture['h']==tid else fixture['h'])
+        b = opponent.get('leaders')
+        if b and b.get('covered'):
+            report = tendencies(b)
+            ours = t.get('leaders')
+            if ours and ours.get('covered'):
+                diff = round(b['pim']-ours['pim'],1)
+                report += (f' That’s {abs(diff):g} {"more" if diff>0 else "fewer"} penalty minutes per game than your team.'
+                           if diff else ' Both teams average the same penalty minutes per game.')
+            extra = (f'<div style="margin:10px 0;padding:12px;background:#edf5ff;border-left:4px solid {BLUE}">'
+                     f'<b>{e(short(opponent))} · League tendencies</b><br>{report}{sheet_note(b)}</div>')
+        else:
+            extra = ''
     for title,text in sections(info):
         parts.append(h2(title)+f'<p style="margin:0">{text}</p>')
+        if title == 'Opponent scouting':
+            parts.append(extra)
     parts.append(f'<p><a href="{SITE}/#{div}-weekly-{tid}" style="color:{BLUE}">See the full outlook and game-by-game picks →</a></p>')
     # standings
     if started:
