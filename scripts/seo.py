@@ -320,6 +320,11 @@ def main():
         directory.append((div['name'], [(cname, cat_url, sorted(members, key=lambda t: short(t))) for cname, cat_url, members in cats_out], link))
 
     discover.finish()
+    # IndexNow verifies the host with a plain text file at the site root.
+    key = os.getenv('RR_INDEXNOW_KEY')
+    if key and re.fullmatch('[a-zA-Z0-9-]{8,128}', key):
+        with open(os.path.join(pub, key + '.txt'), 'w') as key_file:
+            key_file.write(key)
     if len(urls) != len(set(path for path,_ in urls)):
         raise ValueError('Duplicate sitemap URL')
     # ---- team directory ----

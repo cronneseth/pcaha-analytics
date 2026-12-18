@@ -84,6 +84,7 @@ class Discovery:
         self.paths = set()
         self.watch = []
         self.races = []
+        self.movers = []
 
     def emit(self, path, title, desc, body, parent=None, entity=None):
         if path in self.paths:
@@ -105,13 +106,14 @@ class Discovery:
 
     def line(self, g):
         score = f" {g['hs']}–{g['as']} " if 'hs' in g else ' vs '
-        return e(g['d']) + ' · ' + a(g['url'], g['home'] + score + g['away'])
+        return e(g['d']) + ' · ' + a(g['url'], g['home'] + score + g['away']) + (' · Awaiting final score' if g.get('pending') else '')
 
     def games(self, games, limit=5):
         finals = sorted((g for g in games if 'hs' in g), key=lambda g:g['d'], reverse=True)
-        future = sorted((g for g in games if 'hs' not in g), key=lambda g:g['d'])
+        pending = [g for g in games if g.get('pending')]
+        future = sorted((g for g in games if 'hs' not in g and not g.get('pending')), key=lambda g:g['d'])
         return ''.join(panel(label, map(self.line, rows[:limit])) for label, rows in
-                       [('Coming up', future), ('Latest league results', finals)] if rows)
+                       [('Awaiting scores',pending), ('Coming up', future), ('Latest league results', finals)] if rows)
 
     def division(self, div, D, teams, links):
         if self.links.keys() & links.keys():
@@ -120,12 +122,17 @@ class Discovery:
         for t in teams.values():
             self.teams[t['id']] = t
             self.clubs[t['a']].append(t)
+            if t.get('move') and t['move'] > 0 and t.get('rank'):
+                self.movers.append((t['move'], t['id']))
         schedules = D['schedules']
         games = {}
         # Published IDs can be replaced by feed-generated IDs after the final.
         for g in D['upcoming']:
             if schedules.get(str(g['s']), {}).get('t') == 'League' and g['d'] >= self.today:
                 games[g['g']] = dict(g)
+        for g in D.get('awaiting', []):
+            if schedules.get(str(g['s']), {}).get('t') == 'League':
+                games[g['g']] = dict(g, pending=True)
         track = {g['g']: g for g in D['track']}
         for t in teams.values():
             for row in t['log']:
@@ -135,8 +142,11 @@ class Discovery:
                 g.update(g=row['g'], d=row['d'], h=t['id'], a=row['o'], s=row['s'],
                          hs=row['gf'], **{'as': row['ga']})
                 games[g['g']] = g
+        completed = {(g['d'],g['h'],g['a']) for g in games.values() if 'hs' in g}
         fixtures = []
         for g in games.values():
+            if g.get('pending') and (g['d'],g['h'],g['a']) in completed:
+                continue
             if g['h'] not in links or g['a'] not in links:
                 continue
             h, v = self.teams[g['h']], self.teams[g['a']]
@@ -146,7 +156,7 @@ class Discovery:
             g.update(url=path, home=short(h), away=short(v))
             if g['g'] == 1024234:
                 g['ar'] = ''
-            if 'hs' not in g and g['d'] < str(dt.date.fromisoformat(self.today) + dt.timedelta(days=7)):
+            if 'ph' in g and 'hs' not in g and g['d'] < str(dt.date.fromisoformat(self.today) + dt.timedelta(days=7)):
                 self.watch.append(g)
             self.match(g, h, v, schedules.get(str(g['s']), {}).get('n', h['c']))
             fixtures.append(g)
@@ -195,6 +205,9 @@ class Discovery:
             if 'src' in g:
                 label = 'Published forecast' if g['src'] == 'p' else 'Historical estimate using earlier games'
                 body += panel(label, [odds(g), a('/accuracy/', 'How we check predictions')])
+        elif g.get('pending'):
+            desc = f"{league} · Awaiting final score. The scheduled start has passed."
+            body = panel('Awaiting final score', ['This page updates when the league feed reports a result.'])
         else:
             desc = f"{league} · {g.get('ar') or 'Venue to be confirmed'}. Game preview and estimated win chances."
             body = panel('Forecast', [odds(g), f"Expected goals, home {g['eh']:g} and away {g['ea']:g}."])
@@ -211,13 +224,13 @@ class Discovery:
             stat = f"{self.team(t['id'])} · {record(t)}"
             if t['lgp']:
                 stat += f" · {t['gf']/t['lgp']:.1f} goals scored and {t['ga']/t['lgp']:.1f} allowed per league game"
-            if 'hs' not in g:
+            if not final and not g.get('pending'):
                 recent = sorted((x for x in t['log'] if x['k']=='League'),key=lambda x:x['d'])[-5:]
                 if recent:
                     stat += ' · Recent form, oldest first ' + ' '.join(x['r'] for x in recent)
             lines.append(stat)
         body += panel('Current league form', lines)
-        if not final and h['lgp'] and v['lgp']:
+        if not final and not g.get('pending') and h['lgp'] and v['lgp']:
             attack, opponent = sorted([h,v],key=lambda t:t['gf']/t['lgp'],reverse=True)
             body += panel('Matchup to watch', [
                 f"{self.team(attack['id'])} averages {attack['gf']/attack['lgp']:.1f} goals. "
@@ -269,9 +282,12 @@ class Discovery:
         log = sorted((x for x in t['log'] if x['k']=='League'),key=lambda x:x['d'])[-5:]
         if log:
             lines.append(f"In the last {len(log)} league games, the team scored {sum(x['gf'] for x in log)} goals and allowed {sum(x['ga'] for x in log)}.")
+        for game in self.by_team[tid]:
+            if game.get('pending'):
+                lines.append(self.line(game))
         lines.append(' · '.join([a(club(t),t['a'])]+[a(url,label) for url,label in self.groups[tid]]))
         games = self.by_team[tid]
-        upcoming = sorted((g for g in games if 'hs' not in g),key=lambda x:x['d'])
+        upcoming = sorted((g for g in games if 'hs' not in g and not g.get('pending')),key=lambda x:x['d'])
         if upcoming:
             g = upcoming[0]
             lines.append(a(g['url'],f"Next league game · {g['home']} vs {g['away']} on {g['d']}"))
@@ -316,6 +332,10 @@ class Discovery:
                 picks = sorted(self.watch,key=lambda g:abs(g['ph']-g['pa']))[:5]
                 lead = panel('Five close matchups in the next seven days',
                              [self.line(g)+' · '+odds(g) for g in picks])
+            if self.movers and path == '/weekly/':
+                lead += panel('Climbing the power rankings this month', [
+                    self.team(tid) + f" · Up {change} places to #{self.teams[tid]['rank']} in {e(self.teams[tid]['c'])}"
+                    for change,tid in sorted(self.movers,reverse=True)[:5]])
             if self.races and path == '/standings/':
                 lead = panel('Tight races for first', self.races[:5])
             self.emit(path,title,desc,lead + ''.join(panel(k.upper(),v) for k,v in groups.items()))
