@@ -94,8 +94,24 @@ TOPICS = [
 ]
 
 
+TOPICS += [
+('team-levels','What do A1, A2 and A3 mean?', '''
+<p>The letter and number help identify a team within an association and age division. For example, a club might enter three U13 Rep teams as A1, A2 and A3. A different club might enter just one.</p>
+<h3>Does A2 mean Flight 2?</h3><p>No. Team names can stay the same when the league moves teams into new flights. Compare the league and flight on the current schedule, then check opponents and dates. The team number alone cannot tell you who will finish higher.</p>
+<p>For tryout criteria, ask your local <a href="/associations/">association</a>. For actual results, open the <a href="/standings/">flight standings</a>.</p>'''),
+('placement','Why are placement scores missing?', '''
+<p>Placement results help organizers group teams before regular league play. Parents can see a real final on the association calendar while the league table still shows zero games.</p>
+<p>Suppose a team wins three placement games and then loses its league opener. Its league record is 0–1–0. Filtering by date alone would give the wrong answer. RinkRank checks the schedule type when building weekly league reports.</p>
+<p>Check the competition name and game type on <a href="https://games.pcaha.ca/">PCAHA</a>. If a league final is still missing after the next refresh, check with your team manager.</p>'''),
+('power-play','What is a good power-play percentage?', '''
+<p>Look at comparable teams in the same age group and competition. There is no single useful target across all ages, levels and sample sizes.</p>
+<p>Two goals in five opportunities is 40%. Two in ten is 20%. The second team has the same number of power-play goals, but twice as many opportunities. A team with no recorded opportunities has no measurable percentage.</p>
+<p>Ask how many game sheets are represented, whether opportunities are consistently recorded, and how opponent strength varies. Avoid drawing conclusions about an individual player from a team rate. <a href="/guide/stats/">More scoring terms</a>.</p>''')
+]
+
+
 def guide():
-    nav = ''.join(f'<a href="#{key}"><b>{i:02}</b>{title}</a>'
+    nav = ''.join(f'<a href="/guide/{key}/"><b>{i:02}</b>{title}</a>'
                   for i,(key,title,_) in enumerate(TOPICS,1))
     sections = ''.join(f'<section class="panel card rr-read"><h2 id="{key}">{title}</h2>{body}'
                        '<p><a href="#topics">Back to topics ↑</a></p></section>'

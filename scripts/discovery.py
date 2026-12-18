@@ -10,7 +10,8 @@ from guide import guide
 from crests import badge, filename
 from share import short, local_time
 
-NAV = ('<a href="/associations/">Associations</a> · <a href="/standings/">Flight standings</a> · '
+NAV = ('<a href="/hockey/">Communities</a> · <a href="/division/">Divisions</a> · <a href="/widgets/">Widgets</a> · '
+       '<a href="/associations/">Associations</a> · <a href="/standings/">Flight standings</a> · '
        '<a href="/weekly/">Weekly reports</a> · <a href="/accuracy/">Accuracy</a> · '
        '<a href="/guide/">Parent guide</a> · <a href="/about/">About &amp; corrections</a>')
 
@@ -84,6 +85,11 @@ class Discovery:
         self.links = {}
         self.groups = defaultdict(list)
         self.paths = set()
+        self.close_flights = defaultdict(list)
+        self.tables = {}
+        self.fixtures = {}
+        today = dt.date.fromisoformat(self.today)
+        self.week_start = str(today - dt.timedelta(days=today.weekday()))
         self.watch = []
         self.meetings = defaultdict(list)
         self.races = []
@@ -164,8 +170,10 @@ class Discovery:
     def division(self, div, D, teams, links):
         if self.links.keys() & links.keys():
             raise ValueError('Team IDs must be unique across divisions')
+        from community import histories
         self.links.update(links)
         for t in teams.values():
+            t['divId'] = div
             self.teams[t['id']] = t
             self.clubs[t['a']].append(t)
             if t.get('move') and t['move'] > 0 and t.get('rank'):
@@ -213,6 +221,8 @@ class Discovery:
                 self.by_team[tid].append(g)
             if 'hs' in g:
                 self.finals[div].append(g)
+        self.fixtures[div] = fixtures
+        histories(self,div,fixtures)
         for g in fixtures:
             h, v = self.teams[g['h']], self.teams[g['a']]
             self.match(g, h, v, schedules.get(str(g['s']), {}).get('n', h['c']))
@@ -228,12 +238,14 @@ class Discovery:
                 path = '/standings/' + slug(name) + '/'
                 ids = {r['id'] for r in rows}
                 for tid in ids:
+                    self.tables.setdefault(tid,rows)
                     self.groups[tid].append((path, name))
                 self.flights[div].append(a(path, name))
                 rows.sort(key=lambda r: (r.get('rk') or 999, -r['pts'], -r['xPts']))
                 if len(rows) >= 2 and rows[0]['gp'] and rows[0]['pts'] >= rows[1]['pts']:
                     gap = rows[0]['pts'] - rows[1]['pts']
                     if gap <= 2:
+                        self.close_flights[div].append((path,name,rows[0],rows[1]))
                         self.races.append(a(path,name) + f" · {gap} points separate the first two teams.")
                 trs = ''.join(f"<tr><td>{r.get('rk') or '–'}</td><td>{self.team(r['id'])}</td>"
                               f"<td>{r['gp']}</td><td>{r['pts']}</td><td>{r['sp'] if r.get('sp') is not None else '–'}</td>"
@@ -300,6 +312,10 @@ class Discovery:
         prior = [x for x in self.meetings[frozenset((g['h'],g['a']))] if x['d'] < g['d']]
         if prior:
             body += self.board('Earlier league meetings',map(self.scorecard, sorted(prior,key=lambda x:x['d'],reverse=True)))
+        if not final and not g.get('pending'):
+            body += panel('Detailed scouting', [a(f"/#{team['divId']}-game-{g['g']}-{team['id']}",short(team)+' game plan') for team in (h,v)])
+        if g.get('history'):
+            body = '<p class="lede">'+a(g['history'],'Head-to-head history and upcoming meetings →')+'</p>'+body
         self.emit(g['url'], title, desc, body, ('/standings/','League standings'), entity)
 
     def weekly(self, div, fixtures):
@@ -325,6 +341,8 @@ class Discovery:
             body = '<div class="rr-statline">' + ''.join(
                 f'<div><b>{number}</b>{label}</div>' for number,label in
                 [(len(games),'League finals'),(goals,'Goals'),(close,'Ties or one-goal games')]) + '</div>'
+            from community import story
+            body += story(self,div,games,monday,sunday,fixtures)
             body += panel('Published picks', [accuracy(games), a('/accuracy/', 'What counts toward accuracy?')])
             if upsets:
                 body += self.board('Surprise wins', [self.scorecard(g, f'Winner had a {pct:g}% chance') for pct,g in sorted(upsets,key=lambda x:x[0])[:3]])
@@ -354,9 +372,23 @@ class Discovery:
         if upcoming:
             g = upcoming[0]
             lines.append(a(g['url'],f"Next league game · {g['home']} vs {g['away']} on {g['d']}"))
+        from community import town,locality,division
+        place=town(t['a'])
+        links=[a(division(t['divId']),t['divId'].upper()+' hockey'),a('/widgets/#'+str(tid),'Embed this team')]
+        if place:
+            links.append(a(locality(place),place+' hockey'))
+        lines.append(' · '.join(links))
+        histories={g['history']:g for g in games if g.get('history')}
+        if histories:
+            lines.append('Head to head · '+' · '.join(a(url,g['away'] if g['h']==tid else g['home']) for url,g in histories.items()))
         return panel('Season overview',lines)
 
     def finish(self):
+        from community import hubs, articles, town, locality
+        from widgets import publish
+        hubs(self)
+        articles(self)
+        publish(self)
         directory = []
         for name, members in sorted(self.clubs.items(), key=lambda pair:pair[0].lower()):
             path = club(members[0])
@@ -375,7 +407,8 @@ class Discovery:
                     count += 1
                 if count >= 2:
                     streaks.append(f"{self.team(tid)} · {count} league wins in a row")
-            body = badge(members[0],64) + panel('Teams and league records',lines)
+            place=town(name)
+            body = (f'<p>{a(locality(place),place+" hockey")} · British Columbia, Canada</p>' if place else '') + badge(members[0],64) + panel('Teams and league records',lines)
             if streaks:
                 body += panel('Winning streaks',streaks)
             towns = sorted({g['ar'].split(' · ')[-1] for g in matches.values()
@@ -424,5 +457,5 @@ class Discovery:
                   'Find your team, make sense of the standings and get ready for your next game.', guide())
         (self.pub/'llms.txt').write_text('# RinkRank\n\n> Independent BC minor hockey coverage. Forecasts are estimates.\n\n## Directories\n' +
             ''.join(f'- [{label}]({self.root}/{path}/)\n' for path,label in [
-                ('teams','Teams'),('associations','Clubs'),('standings','League standings'),('weekly','Weekly reports'),
+                ('hockey','BC communities'),('division','Age divisions'),('teams','Teams'),('associations','Clubs'),('standings','League standings'),('weekly','Weekly reports'),
                 ('accuracy','Published prediction accuracy'),('guide','Parent guide'),('about','Sources and methods')]))

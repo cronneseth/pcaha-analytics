@@ -184,7 +184,11 @@ def build(D, div, t, today, *, preview=False):
     """(subject, html body without the footer) for one team's week, or None if nothing happened or is coming up."""
     nm, tid = short(t), t['id']
     tm = lambda i: D['teams'].get(str(i))
-    tlink = lambda i, txt=None: (f'<a href="{SITE}/#{div}-team-{i}" style="color:{BLUE};text-decoration:none">{e(txt or short(tm(i)))}</a>'
+    def team_url(i):
+        return SITE + ((tm(i) or {}).get('publicPath') or f'/#{div}-team-{i}')
+    def game_url(i):
+        return SITE + (D.get('gamePaths',{}).get(str(i)) or f'/#{div}-game-{i}-{tid}')
+    tlink = lambda i, txt=None: (f'<a href="{team_url(i)}" style="color:{BLUE};text-decoration:none">{e(txt or short(tm(i)))}</a>'
                                  if tm(i) else 'TBD')
     week_ago, week_on = (today - dt.timedelta(days=7)).isoformat(), (today + dt.timedelta(days=7)).isoformat()
     played = [g for g in t['log'] if g['k']=='League' and week_ago <= g['d'] < today.isoformat()]
@@ -249,7 +253,7 @@ def build(D, div, t, today, *, preview=False):
             rows_.append(f'<tr><td style="padding:6px 0;border-bottom:1px solid {LINE}"><b>{e(when(f[0], f[5]))}</b><br>'
                          f'{"vs" if f[2] else "@"} {tlink(f[1])}{" · " + e(f[3]) if f[3] else ""}<br>'
                          f'<span style="color:{MUTED};font-size:13px">Going in: {e(chance_word(f[4]).lower())}'
-                         f'{f" · <a href={chr(34)}{SITE}/#{div}-game-{f[6]}-{tid}{chr(34)} style={chr(34)}color:{BLUE}{chr(34)}>Scouting report</a>" if len(f) > 6 and f[6] else ""}</span></td></tr>')
+                         f'{f" · <a href={chr(34)}{game_url(f[6])}{chr(34)} style={chr(34)}color:{BLUE}{chr(34)}>Scouting report</a>" if len(f) > 6 and f[6] else ""}</span></td></tr>')
         parts.append(h2('Next seven days' if preview else 'This week') + f'<table role="presentation" width="100%" style="border-collapse:collapse">{"".join(rows_)}</table>')
 
     info=briefing(D,t,today.isoformat())
@@ -284,7 +288,7 @@ def build(D, div, t, today, *, preview=False):
     body = (f'<img src="{SITE}/crests/{filename(t)}" alt="" width="58" height="58" style="display:block">'
             f'<h1 style="font:800 26px/1.1 Impact,Arial Narrow,sans-serif;text-transform:uppercase;margin:6px 0 4px">{e(nm)}</h1>'
             f'<p style="margin:0;color:{MUTED};font-size:14px">{e(t["c"])} · league record {t["w"]}-{t["l"]}-{t["t"]}</p>' + ''.join(parts) +
-            f'<p style="margin:24px 0 0"><a href="{SITE}/#{div}-team-{tid}" style="display:inline-block;background:{RED};color:#fff;font-weight:700;'
+            f'<p style="margin:24px 0 0"><a href="{team_url(tid)}" style="display:inline-block;background:{RED};color:#fff;font-weight:700;'
             f'padding:12px 20px;border-radius:999px;text-decoration:none">Open {e(nm)} on RinkRank</a></p>')
     # One service update in the normal team report only.
     if not preview and today == dt.date(2026, 12, 21):

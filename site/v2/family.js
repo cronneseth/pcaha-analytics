@@ -165,9 +165,15 @@ function around(t){
 }
 function outlook(t){const r=t.row;if(!r||partial(t.group))return ''
  return panel(`<div class="kicker">RinkRank projection</div><h2 class="mt">Where could we finish?</h2><div class="stats"><div>${note('Avg. finish')}<strong>${r.avg??'—'}</strong></div><div>${note('Top half')}<strong>${r.top!=null?r.top+'%':'—'}</strong></div><div>${note('Est. points')}<strong>${r.xPts??'—'}</strong></div></div>${note('Based on the known schedule. Playoff qualification depends on league rules.')}${r.left&&!partial(t.group)?link('simulate','Try different results →','action mt'):''}`)}
+function publicSharePath(caption){
+ const [div,kind,id]=String(caption||'').split('-')
+ if(kind==='team'&&db[div]?.teams[id]?.publicPath)return db[div].teams[id].publicPath
+ if(kind==='game'&&db[div]?.gamePaths?.[id])return db[div].gamePaths[id]
+ return caption?'/#'+caption:'/'
+}
 function whatsapp(t){
  const team=t&&t.rg!=='visitor'
- const dest=team?'https://rinkrank.net/s/'+url(t)+'.html':'https://rinkrank.net/'
+ const dest=team?'https://rinkrank.net'+(t.publicPath||'/s/'+url(t)+'.html'):'https://rinkrank.net/'
  const lines=['🏒 Where does your team rank? Follow minor hockey scores, standings and game forecasts on RinkRank.']
  if(team){
   lines[0]='🏒 '+short(t)+' · '+(t.row?ordinal(t.row.rk)+' in '+(t.group.name||t.c):t.c)+' ('+rec(t)+')'
@@ -222,7 +228,7 @@ function parentBrief(t){
 const discoveryLinks = `<div class="rr-discover" role="group" aria-label="Explore RinkRank">
  <a href="/associations/">${icon('standings')}<span>Associations</span> →</a>
  <a href="/weekly/">${icon('record')}<span>Weekly reports</span> →</a>
-</div>`
+</div><div class="rr-hubs"><a href="/hockey/">BC communities</a><a href="/division/">Age divisions</a><a href="/guide/">Parent guide</a><a href="/widgets/">Widgets</a></div>`
 function dashboard(t){
  const nextGame=future(t)[0],report=scout(t,nextGame)
  const list=starList()
@@ -495,7 +501,7 @@ async function drawCard(title,subtitle,lines,caption,clubs=[]){
  }))
  if(!c.isConnected)return
  images.forEach((img,i)=>{if(img)ctx.drawImage(img,984-(images.length-1-i)*90,30,78,78)})
- $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+'https://rinkrank.net/'+(caption?'#'+caption:''),c}
+ $('#download').href=c.toDataURL();cardData={text:title+' · '+subtitle+'\n'+lines.join('\n')+'\n'+'https://rinkrank.net'+publicSharePath(caption),c}
  const raw=atob($('#download').href.split(',')[1]);cardData.file=new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'RinkRank.png',{type:'image/png'})
  actions.inert=false
  if(!navigator.canShare?.({files:[cardData.file]}))$('#inside [data-act=sendcard]').textContent='Save for WhatsApp'
@@ -817,7 +823,7 @@ document.addEventListener('click',async e=>{
  if(a==='explore'){menu();return}
  if(a==='focus'){selected=get(t,+v);render();scrollTo(0,0);return}
  if(a==='linksite'||a==='linkteam'){
-  const team=a==='linkteam',dest=team?'https://rinkrank.net/s/'+url(t)+'.html':'https://rinkrank.net/'
+  const team=a==='linkteam',dest=team?'https://rinkrank.net'+(t.publicPath||'/s/'+url(t)+'.html'):'https://rinkrank.net/'
   try{if(navigator.share){await navigator.share({title:team?t.n:'RinkRank',url:dest+'?card=crest1-'+index.today});return}}catch(err){if(err.name==='AbortError')return}
   try{await navigator.clipboard.writeText(dest+'?card=crest1-'+index.today);b.textContent='Link copied';toast('Paste the link into your team chat.')}catch{dialog('<h2>Share this card</h2><p class="mt">'+esc(dest)+'</p>')}
   return

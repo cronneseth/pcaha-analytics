@@ -195,8 +195,6 @@ def main():
         for team in D['teams'].values():
             if team['rg'] != 'visitor':
                 team['brief'] = briefing(D,team,today)
-        with open(os.path.join(pub, 'data', div['id']+'.json'), 'w') as target:
-            json.dump(D,target,separators=(',',':'))
         rk = ranks(D)
         teams = {k: t for k, t in D['teams'].items() if t['rg'] != 'visitor'}
         # One clean address per team, unique within the age group.
@@ -207,6 +205,23 @@ def main():
             seen[s] = 1
             link[t['id']] = f"/team/{div['id']}-{s}/"
         discover.division(div['id'], D, teams, link)
+        for t in teams.values():
+            t['publicPath'] = link[t['id']]
+        D['gamePaths'] = {str(g['g']):g['url'] for g in discover.fixtures[div['id']]}
+        # Keep old social-card URLs working, forwarding to the canonical page.
+        routes = {f"{div['id']}-team-{tid}":path for tid,path in link.items()}
+        routes.update({f"{div['id']}-game-{gid}":path for gid,path in D['gamePaths'].items()})
+        for key,path in routes.items():
+            for prefix in ('','brag-'):
+                card = os.path.join(pub,'s',prefix+key+'.html')
+                if os.path.isfile(card):
+                    with open(card) as source:
+                        doc = source.read()
+                    doc = doc.replace('/#'+key, path).replace('"/" + "#'+key+'"',json.dumps(path)).replace("'/' + "+json.dumps('#'+key),json.dumps(path))
+                    with open(card,'w') as dest:
+                        dest.write(doc)
+        with open(os.path.join(pub, 'data', div['id']+'.json'), 'w') as target:
+            json.dump(D,target,separators=(',',':'))
         cats_out = []
         for c in D['cats']:
             members = [teams[str(i)] for i in c['teams'] if str(i) in teams]
