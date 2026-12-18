@@ -33,4 +33,10 @@
   node_bundler = "esbuild"
 
 [context.deploy-preview]
-  command = "python3 scripts/package_site.py site public && python3 -m pip install numpy scipy && OPENBLAS_NUM_THREADS=1 python3 preview_scores.py && cp public/v2/index.html public/index.html && cp public/v2/family-worker.js public/family-worker.js"
+  command = "python3 scripts/package_site.py site public && python3 -m pip install numpy scipy && OPENBLAS_NUM_THREADS=1 python3 preview_scores.py && python3 scripts/share.py public && python3 scripts/seo.py public && cp public/v2/index.html public/index.html && cp public/v2/family-worker.js public/family-worker.js"
+
+[[headers]]
+  for = "/metrics/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"

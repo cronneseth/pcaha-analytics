@@ -10,7 +10,7 @@ export default async (req) => {
   if (!(await setTeams(e, teams.slice(-10)))) return page('Something went wrong', '<p>We couldn\'t save that just now. Please tap the link again in a few minutes.</p>');
   if (isNew) await notifyOwner(e, t, String(u.searchParams.get('n') || '').slice(0, 80));
   const [div, id] = t.split(':');
-  return page('You\'re in', `<p>You'll get the RinkRank email every Monday morning, with last week's results, this week's games and the flight standings.</p>
+  return page('You\'re in', `${isNew ? '<script defer referrerpolicy="no-referrer" data-confirmed="yes" src="/traffic.js"></script>' : ''}<p>You'll get the RinkRank email every Monday morning, with last week's results, this week's games and the flight standings.</p>
     <p>Every email has a one-tap unsubscribe link.</p><a class="b" href="/#${esc(div)}-team-${esc(id)}" target="_top">Open your team on RinkRank</a>`);
 };
 export const config = { path: '/api/confirm' };

@@ -20,6 +20,7 @@ import sys
 from urllib.parse import urlencode
 
 from insights import briefing, sections
+from discovery import Discovery, NAV, structured, team_entity
 from weekly_email import write_preview
 from crests import badge
 from share import BRAND, chance_word, flight_place, local_time, next_game, ordinal, ranks, short
@@ -49,7 +50,7 @@ main{max-width:990px}footer{padding:16px 18px 42px}
 """
 
 
-def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=crest1'):
+def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=crest1', entity=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     doc = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,15 +62,15 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=cr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png?v=crest1"><link rel="manifest" href="/manifest.webmanifest?v=crest1">
 <link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css?v=mail1">
-<style>{CSS}</style></head><body>
+{structured(URL, canonical, title, entity, crumbs)}<link rel="stylesheet" href="/directory.css"><script defer src="/traffic.js"></script></head><body>
 <header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg?v=crest1" width="36" height="36" alt="">Rink<span>Rank</span></a>
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
 {body}</main>
-<footer>Club logos belong to their respective owners. {BRAND} is an independent site, not affiliated with PCAHA, BC Hockey or Spordle. Ratings and previews are estimates for fun, not for betting.
+<footer>{NAV}<br>Club logos belong to their respective owners. {BRAND} is an independent site, not affiliated with PCAHA, BC Hockey or Spordle. Ratings and previews are estimates for fun, not for betting.
 <br><a href="/teams/">All teams</a> · <a href="/">Open {BRAND}</a></footer></body></html>"""
     with open(path, 'w') as f:
-        f.write(doc)
+        f.write(doc.replace('<img alt="" width=', '<img loading="lazy" alt="" width='))
 
 
 def nice_date(d):
@@ -107,6 +108,7 @@ signup.addEventListener('submit',async event=>{
   const res=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value.trim(),team:f.dataset.team,name:f.dataset.name,website:f.elements.website.value})});
   const data=await res.json();
   if(!res.ok||!data.ok){msg.textContent=data.error||'Please check the address and try again.';btn.disabled=false;return}
+  window.rrCount?.('signup');
   f.querySelector('.rrfields').hidden=true;
   msg.textContent='Check your inbox for RinkRank. Tap the confirmation link to start your Monday email.';
   try{localStorage.setItem('rr-mail-'+f.dataset.team,'1')}catch{}
@@ -119,7 +121,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
     nm = e(short(t))
     ident = t['id']
     base = f"/#{div['id']}"
-    games = sorted(t['log'],key=lambda x:x['d'])
+    games = sorted((x for x in t['log'] if x['k']=='League'),key=lambda x:x['d'])
     def opp(x):
         other = D['teams'].get(str(x['o']))
         return e(short(other)) if other else 'Opponent'
@@ -184,6 +186,9 @@ def main():
     updated = dt.date.fromisoformat(today).strftime('%B %-d, %Y')
     season = index.get('season') or ''
     urls, directory = [('/', 1.0), ('/teams/', 0.8)], []
+    with open(os.path.join(pub, 'directory.css'), 'w') as f:
+        f.write(CSS + '.panel h2:first-child{margin-top:6px}.panel p{line-height:1.55}main{overflow-wrap:anywhere}')
+    discover = Discovery(pub, URL, index, urls, page)
     n_team = n_cat = 0
     for div in index['divisions']:
         D = json.load(open(os.path.join(pub, 'data', f"{div['id']}.json")))
@@ -201,6 +206,7 @@ def main():
             s = s if s not in seen else f"{s}-{t['id']}"
             seen[s] = 1
             link[t['id']] = f"/team/{div['id']}-{s}/"
+        discover.division(div['id'], D, teams, link)
         cats_out = []
         for c in D['cats']:
             members = [teams[str(i)] for i in c['teams'] if str(i) in teams]
@@ -238,16 +244,20 @@ def main():
             urls.append((cat_url, 0.7))
             n_cat += 1
 
+        # The public search pages cover league fixtures only.
+        league_view = dict(D, upcoming=[x for x in D['upcoming']
+                              if D['schedules'].get(str(x['s']),{}).get('t')=='League'
+                              and x['d'] >= today])
         # ---- team pages ----
         for t in teams.values():
-            r, fp, g = rk.get(t['id']), flight_place(D, t), next_game(D, t)
+            r, fp, g = rk.get(t['id']), flight_place(D, t), next_game(league_view, dict(t, fut=[]))
             if fp:
                 published = next((r for p in D['projections'] if p['kind']=='League' for group in p['groups'] for r in group['rows'] if r['id']==t['id']), None)
                 if published and published.get('rk'):
                     fp = (published['rk'], *fp[1:])
             nm, full = short(t), t['n']
             key = f"{div['id']}-team-{t['id']}"
-            up = next((x for x in D['upcoming'] if t['id'] in (x['h'], x['a'])), None)
+            up = next((x for x in league_view['upcoming'] if t['id'] in (x['h'], x['a'])), None)
             write_preview(pub,D,div['id'],t,today)
             body = [team_intro(t,D,div,season,fp,g,up,key,today,link[t["id"]]),
                     '<div class="facts">'
@@ -255,9 +265,7 @@ def main():
                     + (f'<div class="card"><b>{ordinal(fp[0])}</b><span>of {fp[1]} in {e(fp[2])}</span></div>' if fp else '')
                     + (f'<div class="card"><b>#{r[0]}</b><span>of {r[1]} in {e(t["c"])}</span></div>' if r else '')
                     + f'<div class="card"><b>{t["gf"]}-{t["ga"]}</b><span>Goals for and against</span></div></div>']
-            league_next = next((x for x in sorted(D['upcoming'], key=lambda x:x['d'])
-                                if t['id'] in (x['h'],x['a']) and D['schedules'].get(str(x['s']),{}).get('t')=='League'),None)
-            opponent = D['teams'][str(league_next['a'] if t['id']==league_next['h'] else league_next['h'])] if league_next else {}
+            opponent = D['teams'][str(up['a'] if t['id']==up['h'] else up['h'])] if up else {}
             payload = json.dumps(dict(team=t.get('leaders'),opponent=opponent.get('leaders'),
                                       label=opponent.get('n','')),separators=(',',':'))
             body.append(f'<div id="league-stats" data-stats="{e(payload)}"></div><script src="/v2/league.js?v=mail1"></script>')
@@ -277,7 +285,8 @@ def main():
                             f'<div class="panel card"><p class="note">Sportsmanship points (SP) are included in points where awarded.</p><table><thead><tr><th class="n">#</th><th>Team</th><th class="n">GP</th><th class="n">Pts</th><th class="n">SP</th><th class="n">Top half</th></tr></thead><tbody>{trs}</tbody></table></div>')
                 break
             # schedule
-            fut = t.get('fut') or []
+            matches = {g['g']:g['url'] for g in discover.by_team[t['id']]}
+            fut = [f for f in t.get('fut', []) if f[6] in matches]
             if fut:
                 trs = []
                 for f in fut[:12]:
@@ -285,26 +294,34 @@ def main():
                     venue = 'Confirm rink with manager' if any(x['g']==1024234 and x['st']==f[5] and {x['h'],x['a']}=={t['id'],f[1]} for x in D['upcoming']) else f[3]
                     trs.append(f'<tr><td>{nice_date(f[0])}{"<br><span class=note>" + lt.strftime("%-I:%M %p") + "</span>" if lt else ""}</td>'
                                f'<td>{"vs" if f[2] else "@"} {tlink(f[1])}<br><span class="note">{e(venue or "")}</span></td>'
-                               f'<td class="hide-sm">{e(chance_word(f[4]))}</td></tr>')
+                               f'<td class="hide-sm"><a href="{matches[f[6]]}">{e(chance_word(f[4]))} · Preview</a></td></tr>')
                 body.append(f'<h2>Upcoming games</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent and rink</th><th class="hide-sm">Going in</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
             # results
-            if t['log']:
+            league_log = [x for x in t['log'] if x['k']=='League']
+            def recap(x):
+                score = f'{x["gf"]}-{x["ga"]}'
+                return f'<a href="{matches[x["g"]]}">{score}</a>' if x['g'] in matches else score
+            if league_log:
                 trs = ''.join(f'<tr><td>{nice_date(x["d"])}</td><td>{"vs" if x["h"] else "@"} {tlink(x["o"])}</td>'
-                              f'<td class="n"><span class="{x["r"]}">{x["r"]}</span> {x["gf"]}-{x["ga"]}</td></tr>' for x in reversed(t['log']))
-                body.append(f'<h2>Results</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent</th><th class="n">Score</th></tr></thead><tbody>{trs}</tbody></table></div>')
-            body.append(f'<p class="note">Updated {updated}. <a href="#monday">Get the free Monday email ↑</a> · '
+                              f'<td class="n"><span class="{x["r"]}">{x["r"]}</span> {recap(x)}</td></tr>' for x in reversed(league_log))
+                body.append(f'<h2>League results</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent</th><th class="n">Score</th></tr></thead><tbody>{trs}</tbody></table></div>')
+            body.append(f'<p class="note">Feed updated {e(discover.stamp)}. <a href="#monday">Get the free Monday email ↑</a> · '
                         f'<a href="{t["_cat_url"] if "_cat_url" in t else "/teams/"}">See every {e(t["c"])} team ranked</a>.</p>')
             desc = (f"{full}: {t['w']}-{t['l']}-{t['t']}"
                     + (f", {ordinal(fp[0])} in {fp[2]}" if fp else '') + '. '
                     + (f"Next game {nice_date(g['d'])} vs {short(g['o']) if g['o'] else 'TBD'}. " if g else '')
                     + 'Standings, schedule, scores and game previews.')
+            body.insert(1, discover.intro(t))
             page(os.path.join(pub, link[t['id']].strip('/'), 'index.html'), link[t['id']],
                  f'{nm} ({t["c"]}) standings, schedule and scores | {BRAND}', desc, '\n'.join(body),
-                 f'<a href="/teams/">All teams</a> › <a href="{t.get("_cat_url", "/teams/")}">{e(t["c"])}</a> › {e(nm)}', image=f'/og/{key}.png?v=crest1-{today}')
+                 f'<a href="/teams/">All teams</a> › <a href="{t.get("_cat_url", "/teams/")}">{e(t["c"])}</a> › {e(nm)}', image=f'/og/{key}.png?v=crest1-{today}', entity=team_entity(URL, t))
             urls.append((link[t['id']], 0.6))
             n_team += 1
         directory.append((div['name'], [(cname, cat_url, sorted(members, key=lambda t: short(t))) for cname, cat_url, members in cats_out], link))
 
+    discover.finish()
+    if len(urls) != len(set(path for path,_ in urls)):
+        raise ValueError('Duplicate sitemap URL')
     # ---- team directory ----
     body = ['<h1>Every PCAHA team</h1>',
             f'<p class="lede">Find your team for standings, schedule, scores and game previews. Updated {updated}.</p>']
@@ -328,13 +345,14 @@ def main():
 <p>Sign-ups are confirmed by email first, so nobody can sign you up without you knowing. Every email has a one-tap unsubscribe link; unsubscribing from everything removes your teams straight away.</p>
 <p>Email addresses are stored with our email provider, Brevo, which sends the emails for us.</p>
 <h2>On this site</h2>
-<p>The teams you follow and your settings are saved in your own browser, not on our servers. RinkRank has no ads, no accounts and no tracking cookies.</p>
+<p>The teams you follow and your settings are saved in your own browser, not on our servers. RinkRank has no ads, no accounts and no tracking cookies.</p><p>We use Netlify request logs to measure traffic. We count clicks on selected sharing controls, email previews, accepted signup requests and new confirmation page loads. These counts can include automated requests. The event requests carry no form values, team IDs or tracking cookies. Netlify receives normal connection information, including IP address. We skip these additional requests when Global Privacy Control or Do Not Track is enabled.</p>
 <h2>Questions</h2>
 <p>RinkRank is a free, independent site and isn't affiliated with PCAHA, BC Hockey or Spordle.</p>
 </div>''')
 
     # ---- sitemap and robots ----
-    sm = ''.join(f'<url><loc>{URL}{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>' for u, p in urls)
+    # The build timestamp does not establish when individual pages changed.
+    sm = ''.join(f'<url><loc>{URL}{u}</loc></url>' for u, p in urls)
     with open(os.path.join(pub, 'sitemap.xml'), 'w') as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     with open(os.path.join(pub, 'robots.txt'), 'w') as f:

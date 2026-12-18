@@ -183,7 +183,7 @@ document.addEventListener('submit',async ev=>{
  try{
   const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value.trim(),team:f.dataset.team,name:f.dataset.name,website:f.elements.website.value})})
   const j=await r.json()
-  if(r.ok&&j.ok){f.querySelector('.tools').remove();msg.textContent='Check your inbox and tap the confirmation link to finish subscribing.';return}
+  if(r.ok&&j.ok){window.rrCount?.('signup');f.querySelector('.tools').remove();msg.textContent='Check your inbox and tap the confirmation link to finish subscribing.';return}
   msg.textContent=j.error||'Unable to subscribe. Please try again.'
  }catch{msg.textContent='Could not reach RinkRank. Please try again.'}
  b.disabled=false
