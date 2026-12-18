@@ -85,6 +85,7 @@ class Discovery:
         self.groups = defaultdict(list)
         self.paths = set()
         self.watch = []
+        self.meetings = defaultdict(list)
         self.races = []
         self.movers = []
 
@@ -106,7 +107,7 @@ class Discovery:
         t = self.teams[ident]
         return f'<a href="{self.links[ident]}">{badge(t,29)}{e(short(t))}</a>'
 
-    def scorecard(self, g, caption=''):
+    def scorecard(self, g, caption='', focus=None):
         final = 'hs' in g
         day = dt.date.fromisoformat(g['d']).strftime('%a · %b %-d')
         status = 'Final' if final else 'Awaiting score' if g.get('pending') else 'Preview'
@@ -115,12 +116,32 @@ class Discovery:
             t = self.teams[g[side]]
             won = final and g[score] > g[other]
             value = str(g[score]) if final else ''
+            label = f'<span>{e(short(t))}</span>'
+            if focus is not None:
+                label = f'<a href="{self.links[t["id"]]}">{label}</a>'
             rows.append(f'<span class="rr-row {"rr-win" if won else ""}">{badge(t,38)}'
-                        f'<span>{e(short(t))}</span><b>{value}</b></span>')
+                        f'{label}<b>{value}</b></span>')
         if not caption and not final and not g.get('pending'):
             caption = odds(g)
+        detail = ''
+        if not final:
+            start = local_time(g.get('st'))
+            clock = start.strftime('%-I:%M %p PT') if start else 'Time TBD'
+            venue = 'Confirm rink with manager' if g['g']==1024234 else g.get('ar') or 'Rink TBD'
+            detail = f'<span class="rr-venue">{clock} · {e(venue)}</span>'
+        context = 'Home first'
+        if focus is not None:
+            home = focus == g['h']
+            context = 'Home' if home else 'Away'
+            if final:
+                margin = (g['hs']-g['as']) * (1 if home else -1)
+                context += ' · ' + ('Win' if margin>0 else 'Loss' if margin<0 else 'Tie')
+        detail = f'<span class="rr-context">{context}</span>' + detail
+        if focus is not None:
+            return (f'<article class="rr-score"><small>{day}<a href="{g["url"]}">{status} ↗</a></small>'
+                    + ''.join(rows) + detail + (f'<em>{caption}</em>' if caption else '') + '</article>')
         return (f'<a class="rr-score" data-clubs="{e(self.teams[g["h"]]["a"])} {e(self.teams[g["a"]]["a"])}" href="{g["url"]}"><small>{day}<span>{status} ↗</span></small>'
-                + ''.join(rows) + (f'<em>{caption}</em>' if caption else '') + '</a>')
+                + ''.join(rows) + detail + (f'<em>{caption}</em>' if caption else '') + '</a>')
 
     def board(self, title, cards):
         return f'<h2>{e(title)}</h2><div class="rr-scoregrid">' + ''.join(cards) + '</div>'
@@ -130,12 +151,15 @@ class Discovery:
         score = f" {g['hs']}–{g['as']} " if 'hs' in g else ' vs '
         return e(g['d']) + ' · ' + a(g['url'], g['home'] + score + g['away']) + (' · Awaiting final score' if g.get('pending') else '')
 
-    def games(self, games, limit=5):
+    def games(self, games, limit=5, focus=None):
         finals = sorted((g for g in games if 'hs' in g), key=lambda g:g['d'], reverse=True)
         pending = [g for g in games if g.get('pending')]
         future = sorted((g for g in games if 'hs' not in g and not g.get('pending')), key=lambda g:g['d'])
-        return ''.join(self.board(label, map(self.scorecard, rows[:limit])) for label, rows in
-                       [('Awaiting scores',pending), ('Latest league results', finals), ('Coming up', future)] if rows)
+        groups = [('Latest league results', finals), ('Coming up', future)]
+        if focus is not None:
+            groups.reverse()
+        return ''.join(self.board(label, (self.scorecard(g, focus=focus) for g in rows[:limit]))
+                       for label, rows in [('Awaiting scores',pending)] + groups if rows)
 
     def division(self, div, D, teams, links):
         if self.links.keys() & links.keys():
@@ -166,6 +190,7 @@ class Discovery:
                 games[g['g']] = g
         completed = {(g['d'],g['h'],g['a']) for g in games.values() if 'hs' in g}
         fixtures = []
+        match_paths = set()
         for g in games.values():
             if g.get('pending') and (g['d'],g['h'],g['a']) in completed:
                 continue
@@ -173,19 +198,24 @@ class Discovery:
                 continue
             h, v = self.teams[g['h']], self.teams[g['a']]
             path = f"/game/{div}/{g['d']}-{g['h']}-{g['a']}/"
-            if path in self.paths:
+            if path in match_paths:
                 path = path[:-1] + '-' + str(g['g']) + '/'
+            match_paths.add(path)
             g.update(url=path, home=short(h), away=short(v))
             if g['g'] == 1024234:
                 g['ar'] = ''
             if 'ph' in g and 'hs' not in g and g['d'] < str(dt.date.fromisoformat(self.today) + dt.timedelta(days=7)):
                 self.watch.append(g)
-            self.match(g, h, v, schedules.get(str(g['s']), {}).get('n', h['c']))
+            if 'hs' in g:
+                self.meetings[frozenset((g['h'], g['a']))].append(g)
             fixtures.append(g)
             for tid in (g['h'], g['a']):
                 self.by_team[tid].append(g)
             if 'hs' in g:
                 self.finals[div].append(g)
+        for g in fixtures:
+            h, v = self.teams[g['h']], self.teams[g['a']]
+            self.match(g, h, v, schedules.get(str(g['s']), {}).get('n', h['c']))
         for p in D['projections']:
             if p['kind'] != 'League':
                 continue
@@ -267,9 +297,9 @@ class Discovery:
                       'won' if (g['hs']>g['as'])==(fav==h) else 'lost')
             body += f"<p>{self.team(fav['id'])} had the higher win probability and {result}.</p>"
         body += panel('Current standings', [a(club(h),h['a'])+' · '+a(club(v),v['a']), a('/standings/', 'See league positions and remaining games')])
-        prior = [x for x in h['log'] if x['k']=='League' and x['o']==v['id'] and x['d']<g['d']]
+        prior = [x for x in self.meetings[frozenset((g['h'],g['a']))] if x['d'] < g['d']]
         if prior:
-            body += panel('Earlier league meetings', [f"{x['d']} · {e(g['home'])} {x['gf']}–{x['ga']} {e(g['away'])}" for x in prior])
+            body += self.board('Earlier league meetings',map(self.scorecard, sorted(prior,key=lambda x:x['d'],reverse=True)))
         self.emit(g['url'], title, desc, body, ('/standings/','League standings'), entity)
 
     def weekly(self, div, fixtures):

@@ -37,3 +37,26 @@
 .rr-filter input{display:block;width:100%;font-size:16px;color:var(--ink);background:white;border:1px solid #899fbd;border-radius:12px;padding:13px;margin:7px 0}
 .rr-score[hidden],.rr-scoregrid[hidden]{display:none}
 .hero .lede{margin-bottom:0}.hero .kicker{margin-bottom:8px}
+.rr-score{min-width:0;overflow-wrap:anywhere;background:var(--card);color:var(--ink)}
+.rr-score:hover{background:var(--pale)}
+.rr-score small{flex-wrap:wrap;gap:3px 10px}
+.rr-score small span{white-space:nowrap}
+.rr-context,.rr-venue{display:block;font-size:13px;font-weight:550;color:var(--muted);line-height:1.4;margin:5px 0}
+.rr-row>a{display:flex;align-items:center;gap:9px}
+.rr-row>span{min-width:0}
+.rr-row b{flex:none}
+.rr-score em{line-height:1.5}
+.card>.rr-score,.line>.rr-score{margin-block:10px}
+.rr-scoregrid>.rr-score{margin:0}
+[data-night] .rr-score img{background:white;border-radius:7px;padding:2px}
+@media(max-width:420px){.rr-score{padding:12px}.rr-score em{font-size:12px}}
+.hero a.rr-score{color:var(--ink);margin-top:10px}
+.hero .rr-score small{color:var(--muted)}
+.rr-scoregrid>.rr-score,.rr-recent .rr-score,.profile-results>.rr-score{margin:0}
+.rr-query{display:block;margin:12px 0;font-weight:700}
+.rr-query input{display:block;width:100%;margin:6px 0;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;font-size:16px}
+article.rr-score{position:relative}
+article.rr-score small a:after{content:'';position:absolute;inset:0}
+article.rr-score .rr-row a{position:relative;z-index:1}
+.rr-row a{min-width:0;overflow-wrap:anywhere}
+.profile-results{row-gap:12px}

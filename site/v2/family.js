@@ -109,11 +109,11 @@ function scout(t,g,full=false){
 }
 
 function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No upcoming game listed yet.</p>')
- const o=opp(t,g),p=pct(g,t)
- return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div><h2>${g.h===t.id?'vs':'at'} ${crest(o,32)}${name(o)}</h2><strong>${when(g)}</strong><div class="mt">${rink(g)}</div><div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')}
+ const p=pct(g,t)
+ return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div>${gameLine(t,g)}<div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')}
 function summary(t){let g=last(t),r=t.row,a=rankList(t),pos=a.indexOf(t)+1
  return panel(`${row('<h2>Last result</h2>',g?tag(date(g.d)+' · '+esc(g.k)):'')}
- ${g?row(`<div class="mt"><strong class="score ${g.r}">${g.r} ${g.gf}–${g.ga}</strong><div>${g.h?'vs':'at'} ${teamLink(get(t,g.o))}</div></div>`,btn('sharegame|'+g.g,'Share final','link')):'No final yet'}
+ ${g?gameLine(t,final(t,g),false,true)+row(teamLink(get(t,g.o)),btn('sharegame|'+g.g,'Share final','link')):'No final yet'}
  <div class="stats"><div>${note('League W–L–T')}<strong>${rec(t)}</strong></div>${link('standings',note(esc(t.group?.name||'League place'))+'<strong>'+(r?.rk?ordinal(r.rk):'—')+'</strong>')}${link('rankings',note('Power rank')+'<strong>'+(pos?'#'+pos:'—')+'</strong>')}</div>
  ${row(note('Last five · newest right'),form(t))}`)}
 function table(t,mini=false){
@@ -124,11 +124,28 @@ function table(t,mini=false){
  <table><thead><tr><th>#</th><th class="name">Team</th><th>GP</th><th>W–L–T</th><th>SP</th><th>Pts</th></tr></thead><tbody>${rs.map(r=>`<tr class="${r.id===t.id?'me':''}"><td>${r.rk}</td><td class="name">${teamLink(get(t,r.id))}</td><td>${r.gp}</td><td style="white-space:nowrap">${rec(r)}</td><td>${r.sp??'—'}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>
  <p class="sub mt">SP = sportsmanship points, included in points where awarded.</p>
  ${mini||partial(a)?'':btn('sharetable','Share standings','link mt')}`)}
-function gameLine(t,g){
+function gameLine(t,g,pending=false,showResult=false){
  const done=g.hs!=null,h=get(t,g.h),a=get(t,g.a)
  if(!h||!a)return ''
  const team=[g.a,g.h].includes(t.id)?t:h
- return `<div class="line">${row(note(done?date(g.d,true)+' · Final':when(g)),note(esc(h.grp||h.c)))}${link(idgame(team,g),`<span>${crest(a)}${name(a)}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${crest(h)}${name(h)}</span>`,'match')}</div>`
+ const status=done?'Final':pending?'Awaiting score':g.estimated?'Estimate':'Preview'
+ const side=(x,n,other)=>{
+  const label=crest(x,38)+'<span>'+name(x)+'</span>'
+  const content=(pending||g.estimated?link(url(x),label):label)+'<b>'+(done?n:'')+'</b>'
+  return '<span class="rr-row'+(done&&n>other?' rr-win':'')+'">'+content+'</span>'
+ }
+ const probs=[g.ph,g.pt,g.pa]
+ const forecast=!done&&!pending&&probs.every(Number.isFinite)?
+  '<em><span class="rr-bars" aria-hidden="true">'+probs.map(n=>'<i style="flex:'+n+'"></i>').join('')+
+  '</span>Home win '+Math.round(g.ph)+'% · Tie '+Math.round(g.pt)+'% · Away win '+Math.round(g.pa)+'%</em>':''
+ const meta=[h.c,h.grp].filter(Boolean).join(' · ')
+ const result=showResult&&done&&[g.h,g.a].includes(t.id)?Math.sign((g.hs-g.as)*(g.h===t.id?1:-1)):null
+ const context=result===null?'':(' · '+name(t)+' '+(result>0?'win':result<0?'loss':'tie'))
+ const body='<small>'+esc(date(g.d,true))+'<span>'+status+(pending||g.estimated?'':' ↗')+'</span></small>'+
+  '<span class="rr-context">'+esc(meta)+' · Home first'+context+'</span>'+
+  side(h,g.hs,g.as)+side(a,g.as,g.hs)+
+  (done?'':'<span class="rr-venue">'+esc(time(g))+' PT · '+rink(g)+'</span>')+forecast
+ return pending||g.estimated?'<div class="rr-score">'+body+'</div>':link(idgame(team,g),body,'rr-score')
 }
 function around(t){
  const {done,next}=games(t),a=t.group
@@ -230,10 +247,7 @@ function recentFinals(){
   games.sort((a,b)=>b.g.d.localeCompare(a.g.d))
   if(games.length)latest.push(games[0])
  }
- const cards=latest.sort((a,b)=>b.g.d.localeCompare(a.g.d)).slice(0,3).map(({t,g})=>{
-  const side=(id,n)=>{const x=get(t,id);return '<span>'+crest(x,30)+'<b>'+name(x)+'</b><strong>'+n+'</strong></span>'}
-  return link(idgame(t,g),'<small>'+esc(t.c)+' · '+date(g.d)+' · Final</small>'+side(g.a,g.as)+side(g.h,g.hs),'card rr-final')
- })
+ const cards=latest.sort((a,b)=>b.g.d.localeCompare(a.g.d)).slice(0,3).map(({t,g})=>gameLine(t,g))
  return cards.length?'<section class="rr-recent"><h2>Recent league finals</h2><div>'+cards.join('')+'</div></section>':''
 }
 function findUI(home){
@@ -286,14 +300,28 @@ function filters(t){
  return `<div class="tools"><select aria-label="Age group" id="age">${options(Object.keys(db).sort().map(d=>[d,d.toUpperCase()]),t.div)}</select><select aria-label="Category" id="cat">${options(cats.map(c=>[c,c+(/\bC\b/.test(c)?' · House':' · Rep')]),t.c)}</select>
  ${!['rankings','record'].includes(view)?'<select style="flex-basis:100%" id="flight" aria-label="League and flight">'+(!t.group?'<option value="" disabled selected>No published flight for this team</option>':'')+options(list.map(x=>[label(x),label(x)]),label(t))+'</select>':''}</div>`
 }
+document.addEventListener('input',event=>{
+ const field=event.target
+ if(!field.matches?.('.rr-query input'))return
+ const normalize=s=>s.toLowerCase().replace(/thunderbirds/g,'thunderbird').replace(/[^a-z0-9]/g,'')
+ const query=normalize(field.value),label=field.parentElement
+ const cards=label.nextElementSibling.querySelectorAll('.rr-score')
+ let count=0
+ for(const card of cards){
+  card.hidden=![...card.querySelectorAll('.rr-row span')].some(row=>normalize(row.textContent).includes(query))
+  if(!card.hidden)count++
+ }
+ label.querySelector('small').textContent=count+' of '+cards.length+' games'
+})
 function scores(t){
  let {done,next}=games(t)
- if(filter==='team'||!t.group){done=t.log.slice().reverse().map(g=>final(t,g));next=future(t)}
- const pending=(db[t.div].awaiting||[]).filter(g=>filter==='team'?[g.a,g.h].includes(t.id):t.group?.rows.some(r=>[g.h,g.a].includes(r.id)))
+ if(filter==='team'||!t.group){done=t.log.filter(g=>g.k==='League').reverse().map(g=>final(t,g));next=future(t).filter(g=>db[t.div].schedules[g.s]?.t==='League')}
+ const pending=(db[t.div].awaiting||[]).filter(g=>db[t.div].schedules[g.s]?.t==='League').filter(g=>filter==='team'||!t.group?[g.a,g.h].includes(t.id):t.group?.rows.some(r=>[g.h,g.a].includes(r.id)))
  const rows=scoreTab==='final'?done:scoreTab==='next'?next:pending
  return heading('League scoreboard','Scores')+filters(t)+panel(`<div class="tabs">${t.group?btn('scope|flight','Flight',filter==='flight'?'on':''):''}${btn('scope|team',name(t),filter==='team'?'on':'')}</div><div class="tabs">${[['final','Finals'],['next','Upcoming'],['pending','Awaiting score']].map(([v,l])=>btn('scoretab|'+v,l,scoreTab===v?'on':'')).join('')}</div>
- ${row(note('Away · Home'),note(rows.length+' games'))}
- ${rows.length?rows.map(g=>scoreTab==='pending'?'<p class="line">'+date(g.d)+' · '+teamLink(get(t,g.a))+' at '+teamLink(get(t,g.h))+' · Pending</p>':gameLine(t,g)).join(''):'<p class="gap">No games in this view.</p>'}`)
+ ${row(note('Home team first'),note(rows.length+' games'))}`)+`
+ ${rows.length>8?'<label class="rr-query">Find a team<input type="search" placeholder="Team name" autocomplete="off"><small role="status"></small></label>':''}
+ ${rows.length?'<div class="rr-scoregrid">'+rows.map(g=>gameLine(t,g,scoreTab==='pending',filter==='team'||!t.group)).join('')+'</div>':'<p class="gap">No games in this view.</p>'}`
 }
 function rankings(t){
  const list=rankList(t),prev=list.filter(x=>x.prevNet!=null).sort((a,b)=>b.prevNet-a.prevNet)
@@ -375,7 +403,7 @@ function pickRow(t,g){
  const lab=ours?(homeUs?'vs ':'at ')+name(opp(t,g)):name(away)+' at '+name(home)
  const choice=(side,x)=>'<label>'+name(x)+' SP<select data-bonus="'+g.g+side+'">'+options([['','Auto'],['yes','Yes'],['no','No']],scenario[g.g+side]||'')+'</select></label>'
  const chance=homeUs||!ours?g.ph:g.pa,loss=homeUs||!ours?g.pa:g.ph
- return `<div class="line pick"><div class="kicker">${date(g.d,true)}</div><b>${lab}</b>
+ return `<div class="line pick">${gameLine(t,g)}<b>${lab}</b>
  <select class="mt" aria-label="Result ${date(g.d)} · ${lab}" data-pick="${g.g}">${options([['','Use forecast'],...order],scenario[g.g]||'')}</select>
  ${note((ours?'Our chances':'Home team')+' · '+Math.round(chance)+'% win · '+Math.round(g.pt)+'% tie · '+Math.round(loss)+'% loss')}
  ${t.group.p.ps.sp?'<details><summary>Sportsmanship points</summary><div class="spgrid">'+choice('h',home)+choice('a',away)+'</div></details>':''}</div>`
@@ -529,8 +557,9 @@ function road(t,data){
  const notice=n?'<p class="mt">'+(n===1?'One game in this flight is awaiting a final score.':n+' games in this flight are awaiting final scores.')+' Only upcoming games count below. Projections will update when results are posted.</p>':''
  if(!mine.matches.length)return panel('<h2>Schedule difficulty</h2>'+notice+note('No upcoming league games listed.'))
  const pos=order.findIndex(x=>x.avg===mine.avg)+1
- const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>[teamLink(m.o)+'<br>'+note(date(m.g.d)),Math.round(m.home?m.g.ph:m.g.pa)+'%',m.xp.toFixed(1)])
- return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2>'+overview+notice+'<p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+compactTable(['Opponent','Win','Exp. pts'],body)+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
+ const body=mine.matches.slice().sort((a,b)=>a.o.net-b.o.net).map(m=>
+  '<div class="line">'+gameLine(t,m.g)+row(teamLink(m.o),note(m.xp.toFixed(1)+' expected pts'))+'</div>').join('')
+ return panel('<div class="kicker">Remaining league games</div><h2 class="mt">Schedule difficulty</h2>'+overview+notice+'<p class="gap">'+(pos?'#'+pos+' of '+order.length+' from easiest to hardest · ':'')+mine.total.toFixed(1)+' expected points'+(p.ps.sp?' including estimated SP':'')+'</p>'+body+note('Easiest opponent first by current power rating. Win chances exclude ties. Expected points include ties.')+
  '<details><summary>Compare remaining schedules</summary>'+compactTable(['Team','Games','Avg. rating'],order.map(r=>[teamLink(r.team),r.matches.length,r.avg.toFixed(2)]))+note('Average opponent rating, lowest first. Only teams with rated opponents remaining are included.')+'</details>')
 }
 function weekly(t){
@@ -542,7 +571,7 @@ function weekly(t){
   impact='<p class="mt">'+ordinal(t.row.rk)+' now · '+sim.ranks.toFixed(1)+' average place after this week</p>'+note('All flight games simulated. Tied places are shared.'+(p.ps.sp?' Includes estimated SP.':''))
  }
  const fixtures=soon.map(g=>{const m=up.find(x=>x.g.g===g.g)
- return '<div class="line">'+note(esc(when(g)))+row(link(idgame(t,g),(g.h===t.id?'vs ':'at ')+name(opp(t,g))+' →'),btn('sharegame|'+g.g,'Share','link'))+note((g.h===t.id?g.ph:g.pa)+'% win · '+g.pt+'% tie'+(m?' · '+m.xp.toFixed(1)+' expected pts':' · outside projection'))+confidence(t,g)+'</div>'}).join('')
+ return '<div class="line">'+gameLine(t,g)+btn('sharegame|'+g.g,'Share','link')+note((g.h===t.id?g.ph:g.pa)+'% win · '+g.pt+'% tie'+(m?' · '+m.xp.toFixed(1)+' expected pts':' · outside projection'))+confidence(t,g)+'</div>'}).join('')
  return panel('<div class="kicker">'+esc(date(index.today)+' – '+date(advance(6)))+'</div><h2>'+name(t)+'</h2><p class="mt">'+soon.length+' upcoming'+(data?' · '+points.toFixed(1)+' expected league points':'')+'</p>'+impact,'hero')+
  '<div class="grid"><div>'+panel('<h2>Next seven days</h2>'+(fixtures||'<p>No upcoming games listed.</p>')+'<div class="tools">'+(soon.length?btn('shareoutlook','Share outlook','action'):'')+link('cards','All share cards →','link')+'</div>')+teamAccuracy(t)+'</div><div>'+road(t,data)+'</div></div>'+link(url(t),'← '+name(t))
 }
@@ -556,7 +585,7 @@ function teamAccuracy(t){
  return panel('<h2>Team track record</h2>'+note(name(t)+' · league games · sources shown separately')+block('p','Published before the game')+block('r','Reconstructed estimates')+note('Reconstructed picks use earlier results and were not necessarily published.'))
 }
 function cards(t){
- const games=(gs,heading)=>panel('<h2>'+heading+'</h2>'+(gs.map(g=>'<div class="line">'+row('<div>'+note(date(g.d,true))+'<br>'+name(opp(t,g))+'</div>',btn('sharegame|'+g.g,'Preview card','link'))+'</div>').join('')||note('No games listed.')))
+ const games=(gs,heading)=>panel('<h2>'+heading+'</h2>'+(gs.map(g=>'<div class="line">'+gameLine(t,g)+btn('sharegame|'+g.g,'Preview card','link')+'</div>').join('')||note('No games listed.')))
  return panel('<h2>'+name(t)+'</h2>'+note('Preview a square graphic, save the PNG or share it with your team.')+'<div class="tools">'+btn('shareteam','Team summary','action')+(future(t).some(inWeek)?btn('shareoutlook','Weekly outlook','pill'):'')+(t.group?btn('sharetable','Standings','pill'):'')+btn('sharerank','Power rankings','pill')+'</div>')+'<div class="grid"><div>'+games(future(t).slice(0,5),'Game day')+'</div><div>'+games(t.log.slice(-5).reverse().map(g=>final(t,g)),'Final scores')+'</div></div>'
 }
 
@@ -642,7 +671,7 @@ function accuracy(t){
  const games=all.filter(g=>trackSource==='all'||g.src===trackSource).sort((a,b)=>b.d.localeCompare(a.d))
  const dec=games.filter(g=>g.hs!==g.as&&g.ph!==g.pa),n=dec.filter(correctCall).length,base=dec.filter(g=>g.b),strong=dec.filter(g=>Math.max(g.ph,g.pa)>=70)
  const summary=(title,rs,fn=correctCall)=>{const hits=rs.filter(fn).length;return metric(title,percent(hits,rs.length)+' · '+hits+'/'+rs.length,rs.length?100*hits/rs.length:0)}
- const result=g=>'<div class="line">'+row(note(date(g.d)+' · '+(g.src==='p'?'Published':'Reconstructed')),tag(g.hs===g.as?'Tie':g.ph===g.pa?'Even':correctCall(g)?'Correct':'Miss'))+'<div class="mt">'+link(idgame(get(t,g.h),g),name(get(t,g.a))+' <b>'+g.as+'–'+g.hs+'</b> '+name(get(t,g.h)))+'</div>'+note(g.ph===g.pa?'No favourite':'Pick · '+name(get(t,g.ph>g.pa?g.h:g.a))+' · '+Math.max(g.ph,g.pa)+'% win chance')+'</div>'
+ const result=g=>'<div class="line">'+row(note(date(g.d)+' · '+(g.src==='p'?'Published':'Reconstructed')),tag(g.hs===g.as?'Tie':g.ph===g.pa?'Even':correctCall(g)?'Correct':'Miss'))+gameLine(t,g)+note(g.ph===g.pa?'No favourite':'Pick · '+name(get(t,g.ph>g.pa?g.h:g.a))+' · '+Math.max(g.ph,g.pa)+'% win chance')+'</div>'
  const misses=dec.filter(g=>!correctCall(g)).sort((a,b)=>Math.max(b.ph,b.pa)-Math.max(a.ph,a.pa))
  return publishedSummary()+filters(t)+'<div class="tabs sources">'+[['p','Published'],['r','Reconstructed'],['all','All']].map(([v,l])=>btn('source|'+v,l,trackSource===v?'on':'')).join('')+'</div>'+
  panel('<div class="kicker">'+esc(t.c)+' · League games · '+esc(index.season)+'</div><h2>'+(dec.length?percent(n,dec.length)+' correct':'No decisions yet')+'</h2><p>'+n+' of '+dec.length+' winners picked · '+games.filter(g=>g.hs===g.as).length+' ties and '+games.filter(g=>g.hs!==g.as&&g.ph===g.pa).length+' even calls excluded</p><p>'+(trackSource==='p'?'Only forecasts saved before play.':trackSource==='r'?'Recreated from earlier results. These picks were not saved before play.':'Includes published and reconstructed forecasts.')+'</p>','hero')+
@@ -677,7 +706,7 @@ function profileReport(t){
  return row(teamLink(t),fav(t))+'<div class="tools brief">'+whatsapp(t)+'</div><div class="grid team-top">'+historyChart(t)+monday(t)+'</div><div class="grid team-top">'+
  panel('<h2>Season splits</h2>'+compactTable(['Games','W–L–T','GF','GA'],splits.map(([n,gs])=>[n,['W','L','T'].map(k=>gs.filter(g=>g.r===k).length).join('–'),...['gf','ga'].map(k=>gs.reduce((a,x)=>a+x[k],0))])))+
  panel('<h2>Next games</h2>'+(future(t).map(g=>gameLine(t,g)).join('')||note('No scheduled games yet.')))+'</div>'+
- panel('<h2>Game by game</h2><div class="profile-results">'+t.log.slice().reverse().map(g=>gameLine(t,final(t,g))).join('')+'</div>')
+ panel('<h2>Game by game</h2><div class="profile-results">'+t.log.slice().reverse().map(g=>gameLine(t,final(t,g),false,true)).join('')+'</div>')
 }
 function compareReport(t,o){
  if(!o)return panel('Opponent unavailable.')
@@ -685,7 +714,7 @@ function compareReport(t,o){
  const record=(x,id)=>['W','L','T'].map(v=>x.log.filter(g=>g.o===id&&g.r===v).length).join('–')
  return panel('<div class="kicker">'+esc(t.c)+'</div><h2>'+name(t)+' vs '+name(o)+'</h2><div class="tools">'+link(url(t),'Team page','action')+link(url(o),'Opponent page','pill')+'</div>','hero')+
  panel('<h2>Season comparison</h2>'+compactTable(['Stat',name(t),name(o)],comparisonRows(t,o))+note('Scoring averages include all recorded games. Most recent result on the right.'))+
- panel('<h2>Previous meetings</h2>'+(head.slice().reverse().map(g=>gameLine(t,final(t,g))).join('')||note('No meetings recorded.')))+panel('<h2>Common opponents</h2>'+note('Records shown as wins, losses and ties.')+(shared.length?compactTable(['Opponent',name(t),name(o)],shared.map(id=>[teamLink(get(t,id)),record(t,id),record(o,id)])):note('No shared opponents yet.')))+
+ panel('<h2>Previous meetings</h2>'+(head.slice().reverse().map(g=>gameLine(t,final(t,g),false,true)).join('')||note('No meetings recorded.')))+panel('<h2>Common opponents</h2>'+note('Records shown as wins, losses and ties.')+(shared.length?compactTable(['Opponent',name(t),name(o)],shared.map(id=>[teamLink(get(t,id)),record(t,id),record(o,id)])):note('No shared opponents yet.')))+
  '<div class="grid">'+[t,o].map(x=>panel('<h2>'+name(x)+'</h2>'+note('Last five results')+x.log.slice(-5).reverse().map(g=>gameLine(x,final(x,g))).join(''))).join('')+'</div>'
 }
 function explore(t,h){

@@ -23,7 +23,7 @@ from insights import briefing, sections
 from discovery import Discovery, NAV, structured, team_entity
 from weekly_email import write_preview
 from crests import badge
-from share import BRAND, chance_word, flight_place, local_time, next_game, ordinal, ranks, short
+from share import BRAND, flight_place, local_time, next_game, ordinal, ranks, short
 
 e = html.escape
 URL = (os.environ.get('SITE_URL') or os.environ.get('URL') or 'https://rinkrank.net').rstrip('/')
@@ -62,7 +62,7 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=cr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png?v=crest1"><link rel="manifest" href="/manifest.webmanifest?v=crest1">
 <link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css?v=mail1">
-{structured(URL, canonical, title, entity, crumbs)}<link rel="stylesheet" href="/directory.css"><link rel="stylesheet" href="/scoreboard.css"><script defer src="/traffic.js"></script></head><body>
+{structured(URL, canonical, title, entity, crumbs)}<link rel="stylesheet" href="/directory.css"><link rel="stylesheet" href="/scoreboard.css?v=2"><script defer src="/traffic.js"></script></head><body>
 <header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg?v=crest1" width="36" height="36" alt="">Rink<span>Rank</span></a>
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
@@ -284,27 +284,7 @@ def main():
                             f'{"" if started else ". League play hasn&#39;t started, so teams are listed by their chance of a top-half finish"}.</p>'
                             f'<div class="panel card"><p class="note">Sportsmanship points (SP) are included in points where awarded.</p><table><thead><tr><th class="n">#</th><th>Team</th><th class="n">GP</th><th class="n">Pts</th><th class="n">SP</th><th class="n">Top half</th></tr></thead><tbody>{trs}</tbody></table></div>')
                 break
-            # schedule
-            matches = {g['g']:g['url'] for g in discover.by_team[t['id']]}
-            fut = [f for f in t.get('fut', []) if f[6] in matches]
-            if fut:
-                trs = []
-                for f in fut[:12]:
-                    lt = local_time(f[5])
-                    venue = 'Confirm rink with manager' if any(x['g']==1024234 and x['st']==f[5] and {x['h'],x['a']}=={t['id'],f[1]} for x in D['upcoming']) else f[3]
-                    trs.append(f'<tr><td>{nice_date(f[0])}{"<br><span class=note>" + lt.strftime("%-I:%M %p") + "</span>" if lt else ""}</td>'
-                               f'<td>{"vs" if f[2] else "@"} {tlink(f[1])}<br><span class="note">{e(venue or "")}</span></td>'
-                               f'<td class="hide-sm"><a href="{matches[f[6]]}">{e(chance_word(f[4]))} · Preview</a></td></tr>')
-                body.append(f'<h2>Upcoming games</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent and rink</th><th class="hide-sm">Going in</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
-            # results
-            league_log = [x for x in t['log'] if x['k']=='League']
-            def recap(x):
-                score = f'{x["gf"]}-{x["ga"]}'
-                return f'<a href="{matches[x["g"]]}">{score}</a>' if x['g'] in matches else score
-            if league_log:
-                trs = ''.join(f'<tr><td>{nice_date(x["d"])}</td><td>{"vs" if x["h"] else "@"} {tlink(x["o"])}</td>'
-                              f'<td class="n"><span class="{x["r"]}">{x["r"]}</span> {recap(x)}</td></tr>' for x in reversed(league_log))
-                body.append(f'<h2>League results</h2><div class="panel card"><table><thead><tr><th>Date</th><th>Opponent</th><th class="n">Score</th></tr></thead><tbody>{trs}</tbody></table></div>')
+            body.append(discover.games(discover.by_team[t['id']], None, focus=t['id']))
             body.append(f'<p class="note">Feed updated {e(discover.stamp)}. <a href="#monday">Get the free Monday email ↑</a> · '
                         f'<a href="{t["_cat_url"] if "_cat_url" in t else "/teams/"}">See every {e(t["c"])} team ranked</a>.</p>')
             desc = (f"{full}: {t['w']}-{t['l']}-{t['t']}"
