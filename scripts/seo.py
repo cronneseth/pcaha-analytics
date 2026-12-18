@@ -338,6 +338,9 @@ def main():
     with open(os.path.join(pub, 'sitemap.xml'), 'w') as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     with open(os.path.join(pub, 'robots.txt'), 'w') as f:
+        # Keep search and link previews available under the wildcard group.
+        for agent in ('GPTBot', 'ClaudeBot'):
+            f.write(f'User-agent: {agent}\nDisallow: /\n\n')
         f.write(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
     print(f'seo pages: {n_team} teams, {n_cat} rankings pages, {len(urls)} urls in sitemap')
 
