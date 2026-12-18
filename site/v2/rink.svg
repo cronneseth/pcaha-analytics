@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1558da"/><g transform="rotate(-18 32 32)"><path d="M5 27h31M10 35h24M16 43h22" stroke="white" stroke-width="4"/><path d="M26 27v15a15 6 0 0030 0V27" fill="white"/><ellipse cx="41" cy="27" rx="15" ry="6" fill="#ff554d" stroke="#0b2146" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="RinkRank flying puck and mountain crest">
+<defs>
+ <linearGradient id="ice" x2=".32" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#d9f4ff"/><stop offset="1" stop-color="#74baff"/></linearGradient>
+ <linearGradient id="blue" x2=".25" y2="1"><stop stop-color="#287aff"/><stop offset="1" stop-color="#073498"/></linearGradient>
+ <linearGradient id="red" x2=".3" y2="1"><stop stop-color="#ff7564"/><stop offset="1" stop-color="#ed253b"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#a1d8ff"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#68a7ed"/></linearGradient>
+ <pattern id="knurl" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#4277bb" stroke-width="1.5"/></pattern>
+</defs>
+<path fill="#061938" stroke="#061938" stroke-width="8" stroke-linejoin="round" d="M23 38Q128 -13 233 38L225 137Q220 201 128 248Q36 201 31 137Z"/>
+<path fill="url(#ice)" d="M23 38Q128 -13 233 38L225 137Q220 201 128 248Q36 201 31 137Z"/>
+<path fill="#071f49" d="M31 43Q128 -3 225 43L217 136Q212 195 128 239Q44 195 39 136Z"/>
+<path fill="url(#blue)" d="M39 48Q128 7 217 48L209 135Q204 190 128 230Q52 190 47 135Z"/>
+<path fill="#071f49" d="M43 101L90 55L108 71L144 33L177 66L191 55L214 76L209 135Q204 190 128 230Q52 190 47 135Z"/>
+<path fill="#fff" d="M43 101L90 55L108 71L144 33L177 66L191 55L214 76L190 67L177 81L143 49L150 70L138 64L111 88L115 77L86 97L94 79L89 70Z"/>
+<path fill="#508de7" d="M143 49L177 81L150 70Z"/>
+<path fill="#165ad4" d="M64 164L128 192L195 161Q179 202 128 230Q86 207 64 164Z"/>
+<path fill="url(#ice)" d="M90 191L128 205L166 187L128 218Z"/>
+<g transform="rotate(-16 135 135)">
+<path fill="#071f49" stroke="#071f49" stroke-width="9" stroke-linejoin="round" d="M21 92H156V160H42L23 142H53L17 117H42Z"/>
+<path fill="#fff" d="M17 92H151L133 109H42ZM28 118H136L122 131H50ZM43 141H134L121 151H64Z"/>
+<path fill="#63bfff" d="M56 161H125L114 169H76Z"/>
+<path fill="#071936" stroke="#061936" stroke-width="13" d="M92 118V154A62 27 0 0 0 216 154V118Z"/>
+<path fill="url(#edge)" d="M92 118V154A62 27 0 0 0 216 154V118Z"/>
+<path fill="#092753" d="M99 123V152A55 22 0 0 0 209 152V123Z"/>
+<path fill="url(#knurl)" d="M99 123V152A55 22 0 0 0 209 152V123Z"/>
+<ellipse cx="154" cy="118" rx="65" ry="30" fill="#071936" stroke="#061936" stroke-width="5"/>
+<ellipse cx="154" cy="118" rx="62" ry="27" fill="#fff"/>
+<ellipse cx="154" cy="118" rx="54" ry="21" fill="#891c3b"/>
+<ellipse cx="154" cy="116" rx="52" ry="18.5" fill="url(#red)"/>
+<path fill="#fff" d="M125 123L154 103L183 123L154 115Z"/>
+</g></svg>

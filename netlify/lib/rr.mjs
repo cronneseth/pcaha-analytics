@@ -52,6 +52,6 @@ export function page(title, body) {
 <style>body{margin:0;background:#f2f5f7;color:#14202a;font:18px/1.55 system-ui,sans-serif}.w{max-width:560px;margin:60px auto;padding:0 18px}
 .c{background:#fff;border:1px solid #d8e0e6;border-radius:14px;padding:22px 24px}h1{font:800 30px/1.1 Impact,system-ui,sans-serif;text-transform:uppercase;margin:0 0 10px}
 a.b{display:inline-block;background:#c8203a;color:#fff;font-weight:700;padding:11px 18px;border-radius:999px;text-decoration:none;margin-top:8px}</style></head>
-<body><div class="w"><p style="font:800 26px Impact,sans-serif;margin:0 0 14px">RINK<span style="color:#c8203a">RANK</span></p><div class="c"><h1>${esc(title)}</h1>${body}</div></div></body></html>`,
+<body><div class="w"><p style="font:800 26px Impact,sans-serif;margin:0 0 14px"><img src="${SITE}/v2/rink-crest.png" width="42" height="42" alt="" style="vertical-align:middle;margin-right:8px">RINK<span style="color:#c8203a">RANK</span></p><div class="c"><h1>${esc(title)}</h1>${body}</div></div></body></html>`,
     { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }

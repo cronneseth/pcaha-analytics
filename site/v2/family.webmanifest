@@ -1,1 +1,1 @@
-{"name":"RinkRank V2","short_name":"RinkRank V2","scope":"/v2/","id":"/v2/","start_url":"/v2/#home","display":"standalone","background_color":"#f2f5fa","theme_color":"#0b2146","icons":[{"src":"/v2/rink.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"RinkRank V2","short_name":"RinkRank V2","scope":"/v2/","id":"/v2/","start_url":"/v2/#home","display":"standalone","background_color":"#f2f5fa","theme_color":"#0b2146","icons":[{"src":"/v2/rink.svg?v=crest1","sizes":"any","type":"image/svg+xml"}]}

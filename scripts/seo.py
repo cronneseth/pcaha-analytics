@@ -49,7 +49,7 @@ main{max-width:990px}footer{padding:16px 18px 42px}
 """
 
 
-def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'):
+def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=crest1'):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     doc = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,10 +59,10 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=2'
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{URL}{canonical}"><meta property="og:image" content="{URL}{image}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png?v=crest1"><link rel="manifest" href="/manifest.webmanifest?v=crest1">
 <link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css?v=mail1">
 <style>{CSS}</style></head><body>
-<header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg" width="36" height="36" alt="">Rink<span>Rank</span></a>
+<header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg?v=crest1" width="36" height="36" alt="">Rink<span>Rank</span></a>
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
 {body}</main>
@@ -300,7 +300,7 @@ def main():
                     + 'Standings, schedule, scores and game previews.')
             page(os.path.join(pub, link[t['id']].strip('/'), 'index.html'), link[t['id']],
                  f'{nm} ({t["c"]}) standings, schedule and scores | {BRAND}', desc, '\n'.join(body),
-                 f'<a href="/teams/">All teams</a> › <a href="{t.get("_cat_url", "/teams/")}">{e(t["c"])}</a> › {e(nm)}', image=f'/og/{key}.png?v=parent-{today}')
+                 f'<a href="/teams/">All teams</a> › <a href="{t.get("_cat_url", "/teams/")}">{e(t["c"])}</a> › {e(nm)}', image=f'/og/{key}.png?v=crest1-{today}')
             urls.append((link[t['id']], 0.6))
             n_team += 1
         directory.append((div['name'], [(cname, cat_url, sorted(members, key=lambda t: short(t))) for cname, cat_url, members in cats_out], link))

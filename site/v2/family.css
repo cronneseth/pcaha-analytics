@@ -136,7 +136,7 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
 /* Home team finder */
 .hero.rr-finder{padding:clamp(20px,4vw,44px);margin:0;background:linear-gradient(112deg,#081e41 5%,#104798 72%,#1765cd)}
 .rr-finder:before{right:-38px;top:-150px;width:340px;height:650px;opacity:.83}
-.rr-finder:after{content:"";position:absolute;right:5%;top:23%;width:16%;aspect-ratio:1;background:url('/v2/rink.svg') center/contain no-repeat;transform:rotate(-9deg);z-index:-1}
+.rr-finder:after{content:"";position:absolute;right:5%;top:23%;width:16%;aspect-ratio:1;background:url('/v2/rink.svg?v=crest1') center/contain no-repeat;z-index:-1}
 .rr-finder h1{font-size:clamp(33px,5vw,55px);letter-spacing:-.045em;line-height:1.1;margin:10px 0}
 .rr-finder p{color:#deebff;font-size:16px;margin:0 0 21px;max-width:75%}
 #team-search{display:flex;align-items:center;gap:10px;background:#fff;color:#14396e;max-width:75%;padding:6px 6px 6px 17px;border-radius:15px;box-shadow:0 6px 16px #06163038}

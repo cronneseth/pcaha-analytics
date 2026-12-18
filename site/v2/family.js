@@ -160,7 +160,7 @@ function whatsapp(t){
    lines.push('Next: '+when(g||{d:f[0],st:f[5]})+(home?' vs ':' at ')+short(o)+(arena?' · '+arena:''))
   }
  }
- lines.push(dest+'?card=parent-'+index.today)
+ lines.push(dest+'?card=crest1-'+index.today)
  const text=team?lines.join('\n'):'RinkRank is back with v2 and better than ever! Check minor hockey scores, standings and game forecasts for House and Rep teams. https://rinkrank.net/'
  const href='https://api.whatsapp.com/send/?'+new URLSearchParams({text,type:'custom_url',app_absent:'0'}).toString()
  return '<div class="shareChoices"><a class="wa" href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+icon('share')+'WhatsApp</a>'+btn(team?'linkteam':'linksite','Share card','link')+btn(team?'wateam':'wasite','Image card','link')+'</div>'
@@ -426,7 +426,9 @@ async function drawCard(title,subtitle,lines,caption,clubs=[]){
  const paint=(s,x,y,size,color='#fff',weight=700)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(s,x,y,x===540?950:1080-2*x)}
  const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#081e44');bg.addColorStop(1,'#144caf');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080)
  ctx.strokeStyle='#ffffff16';ctx.lineWidth=12;ctx.beginPath();ctx.arc(870,160,330,0,Math.PI*2);ctx.stroke()
- ctx.fillStyle='#fa454d';ctx.fillRect(0,0,1080,16);paint('RinkRank',62,102,57);paint(title,62,202,74);paint(subtitle,62,268,37,'#c9e3ff')
+ ctx.fillStyle='#fa454d';ctx.fillRect(0,0,1080,16);const brand=new Image();brand.src='/v2/rink-crest.png'
+ try{await brand.decode();ctx.drawImage(brand,54,29,94,94)}catch{}
+ paint('RinkRank',brand.naturalWidth?158:62,98,57);paint(title,62,202,74);paint(subtitle,62,268,37,'#c9e3ff')
  if(title==='RINKRANK IS BACK'){
   paint('Follow your team',62,440,86);paint('from the first puck drop.',62,535,76,'#aed8ff')
   paint('Scores   /   Standings   /   Forecasts',62,708,48)
@@ -781,8 +783,8 @@ document.addEventListener('click',async e=>{
  if(a==='focus'){selected=get(t,+v);render();scrollTo(0,0);return}
  if(a==='linksite'||a==='linkteam'){
   const team=a==='linkteam',dest=team?'https://rinkrank.net/s/'+url(t)+'.html':'https://rinkrank.net/'
-  try{if(navigator.share){await navigator.share({title:team?t.n:'RinkRank',url:dest+'?card=parent-'+index.today});return}}catch(err){if(err.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(dest+'?card=parent-'+index.today);b.textContent='Link copied';toast('Paste the link into your team chat.')}catch{dialog('<h2>Share this card</h2><p class="mt">'+esc(dest)+'</p>')}
+  try{if(navigator.share){await navigator.share({title:team?t.n:'RinkRank',url:dest+'?card=crest1-'+index.today});return}}catch(err){if(err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(dest+'?card=crest1-'+index.today);b.textContent='Link copied';toast('Paste the link into your team chat.')}catch{dialog('<h2>Share this card</h2><p class="mt">'+esc(dest)+'</p>')}
   return
  }
  if(a==='copyimage'){

@@ -306,7 +306,7 @@ def write_preview(pub, D, div, team, today):
 <style>*{{box-sizing:border-box}}body{{margin:0 auto;max-width:560px;padding:18px;font:16px/1.5 Arial,sans-serif;color:{INK};overflow-wrap:anywhere}}
 header{{border-bottom:1px solid {LINE};padding-bottom:14px;margin-bottom:18px}}small{{color:{MUTED}}}
 @media(max-width:430px){{body{{padding:12px}}td,th{{padding:5px 2px!important;font-size:12px}}}}</style></head>
-<body><header><strong>RINK<span style="color:{RED}">RANK</span></strong> · Monday email sample<br>
+<body><header><strong><img src="{SITE}/v2/rink-crest.png" width="42" height="42" alt="" style="vertical-align:middle;margin-right:8px">RINK<span style="color:{RED}">RANK</span></strong> · Monday email sample<br>
 <small>Based on team data as of {dt.date.fromisoformat(today).strftime('%b %-d, %Y')}. Your Monday edition covers the previous week and the week ahead.</small>
 <p style="margin:8px 0 0"><b>Subject</b> &nbsp;{e(subject)}</p></header>{body}</body></html>""")
 
@@ -315,7 +315,7 @@ def wrap(body, email, team):
     unsub = f"{SITE}/api/unsubscribe?e={urllib.parse.quote(email)}&t={urllib.parse.quote(team)}&s={sign(email, team, 'unsub')}"
     unsub_all = f"{SITE}/api/unsubscribe?e={urllib.parse.quote(email)}&t=all&s={sign(email, 'all', 'unsub')}"
     return (f'<!doctype html><html><body style="margin:0;background:#f2f5f7"><div style="max-width:560px;margin:0 auto;padding:18px">'
-            f'<p style="font:800 24px Impact,Arial Narrow,sans-serif;margin:0 0 10px;color:{INK}">RINK<span style="color:{RED}">RANK</span></p>'
+            f'<p style="font:800 24px Impact,Arial Narrow,sans-serif;margin:0 0 10px;color:{INK}"><img src="{SITE}/v2/rink-crest.png" width="42" height="42" alt="" style="vertical-align:middle;margin-right:8px">RINK<span style="color:{RED}">RANK</span></p>'
             f'<div style="background:#fff;border:1px solid {LINE};border-radius:14px;padding:20px 22px;font:16px/1.55 Arial,Helvetica,sans-serif;color:{INK}">{body}</div>'
             f'<p style="font:12px/1.5 Arial,sans-serif;color:{MUTED};margin:14px 4px">You get this because you signed up for this team on RinkRank, '
             f'a free, independent stats site for PCAHA minor hockey families. It isn\'t affiliated with PCAHA, BC Hockey or Spordle, '

@@ -129,6 +129,18 @@ def ice_background():
     return im
 
 
+@lru_cache(maxsize=8)
+def brand_icon(size):
+    src = os.path.join(os.path.dirname(__file__), '..', 'site', 'v2', 'rink-crest.png')
+    with Image.open(src) as logo:
+        return logo.convert('RGBA').resize((size, size), Image.Resampling.LANCZOS)
+
+
+def stamp_brand(im, x, y, size):
+    logo = brand_icon(size)
+    im.paste(logo, (x, y), logo)
+
+
 def parent_card(category):
     im=ice_background().copy()
     d=ImageDraw.Draw(im)
@@ -138,9 +150,10 @@ def parent_card(category):
         while len(text)>3 and d.textlength(text,font=f)>width:
             text=text[:-2]+'…'
         d.text((x,y),text,font=f,fill=color,anchor='lm')
-    label(58,69,'Rink',52)
-    label(58+d.textlength('Rink',font=face('text',52,750)),69,'Rank',52,color='#8fc3ff')
-    d.text((1140,69),category,font=fit(d,category,800,'text',32,700),anchor='rm',fill='#cce3ff')
+    stamp_brand(im,52,30,78)
+    label(142,69,'Rink',52)
+    label(142+d.textlength('Rink',font=face('text',52,750)),69,'Rank',52,color='#8fc3ff')
+    d.text((1140,69),category,font=fit(d,category,740,'text',32,700),anchor='rm',fill='#cce3ff')
     return im,d,label
 
 
@@ -184,8 +197,9 @@ def base_card(eyebrow):
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 12], fill=BLUE)
     d.rectangle([W * 2 // 5, 0, W * 3 // 5, 12], fill=RED)
-    d.text((60, 44), BRAND.upper(), font=font(34), fill=INK)
-    d.text((60 + d.textlength(BRAND.upper(), font=font(34)) + 18, 52), 'Independent minor hockey stats', font=font(24), fill=MUTED)
+    stamp_brand(im,54,25,74)
+    d.text((140, 44), BRAND.upper(), font=font(34), fill=INK)
+    d.text((140 + d.textlength(BRAND.upper(), font=font(34)) + 18, 52), 'Independent minor hockey stats', font=font(24), fill=MUTED)
     d.text((60, 120), eyebrow.upper(), font=font(26), fill=MUTED)
     return im, d
 
@@ -266,23 +280,19 @@ def home_card(path):
 
 def icons(pub):
     """App icon for browser tabs and 'Add to Home Screen', plus the web manifest."""
-    big = Image.new('RGB', (512, 512), NAVY)
-    d = ImageDraw.Draw(big)
-    d.rectangle([0, 0, 512, 40], fill=RED)
-    d.rectangle([205, 0, 307, 40], fill=(255, 255, 255))
-    f = font(300)
-    d.text(((512 - d.textlength('R', font=f)) / 2 - 6, 70), 'R', font=f, fill=(255, 255, 255))
-    d.rounded_rectangle([96, 420, 416, 452], 16, fill=RED)
-    d.rounded_rectangle([96, 420, 300, 452], 16, fill=(110, 165, 255))
-    d.rectangle([284, 420, 300, 452], fill=(110, 165, 255))
-    for size, name in ((512, 'icon-512.png'), (192, 'icon-192.png'), (180, 'apple-touch-icon.png'), (48, 'favicon.png')):
-        big.resize((size, size), Image.LANCZOS).save(os.path.join(pub, name))
+    for size, name in ((512,'icon-512.png'), (192,'icon-192.png'), (180,'apple-touch-icon.png')):
+        tile = Image.new('RGB', (size, size), '#0b2146')
+        padding = size // 8
+        stamp_brand(tile, padding, padding, size-2*padding)
+        tile.save(os.path.join(pub, name))
+    brand_icon(64).save(os.path.join(pub, 'favicon.png'))
+    brand_icon(64).save(os.path.join(pub, 'favicon.ico'), sizes=[(16,16),(32,32),(48,48)])
     manifest = {
         'name': BRAND, 'short_name': BRAND, 'start_url': '/', 'display': 'standalone',
         'background_color': '#f2f5f7', 'theme_color': '#123a7a',
         'description': 'Power rankings, game previews and league odds for PCAHA minor hockey.',
-        'icons': [{'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
-                  {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}],
+        'icons': [{'src': '/icon-192.png?v=crest1', 'sizes': '192x192', 'type': 'image/png'},
+                  {'src': '/icon-512.png?v=crest1', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}],
     }
     with open(os.path.join(pub, 'manifest.webmanifest'), 'w') as fh:
         json.dump(manifest, fh)
@@ -336,7 +346,8 @@ def brag_card(D, t, b, path):
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 14], fill=RED)
     d.rectangle([W * 2 // 5, 0, W * 3 // 5, 14], fill=(255, 255, 255))
-    d.text((60, 52), BRAND.upper(), font=font(34), fill=(255, 255, 255))
+    stamp_brand(im,54,28,78)
+    d.text((144, 52), BRAND.upper(), font=font(34), fill=(255, 255, 255))
     d.text((60, 120), f"Good news · {t['c']}".upper(), font=font(26), fill=(190, 205, 230))
     d.text((60, 165), t['n'], font=fit_text(d, t['n'], W - 120, 56), fill=(255, 255, 255))
     d.text((60, 270), b['h'], font=fit_text(d, b['h'], W - 120, 104, 48), fill=(255, 200, 80))
@@ -441,7 +452,7 @@ def main():
                 brag_card(D, t, b, os.path.join(pub, 'og', f'brag-{key}.png'))
                 share_page(os.path.join(pub, 's', f'brag-{key}.html'), url, f"{b['n']}: {b['h']}",
                            f"{b['s']}. Follow {b['n']} on {BRAND}: rankings, every game previewed and what it takes to finish top half.",
-                           f'/og/brag-{key}.png', f'#{key}')
+                           f'/og/brag-{key}.png?v=crest1', f'#{key}')
         for t in D['teams'].values():
             if t['rg'] == 'visitor':
                 continue
@@ -455,7 +466,7 @@ def main():
             share_page(os.path.join(pub, 's', f'{key}.html'), url,
                        f"{short(t)}: {stand} ({t['w']}-{t['l']}-{t['t']})",
                        f"{nxt}Free rankings and every game previewed on {BRAND}.",
-                       f'/og/{key}.png?v=parent-{today}', f'#{key}')
+                       f'/og/{key}.png?v=crest1-{today}', f'#{key}')
             n_t += 1
         for g in D['upcoming']:
             if g['d'] > soon or str(g['h']) not in D['teams'] or str(g['a']) not in D['teams']:
@@ -466,7 +477,7 @@ def main():
             share_page(os.path.join(pub, 's', f'{key}.html'), url,
                        f"{short(h)} vs {short(a)}: game preview",
                        f"{dt.date.fromisoformat(g['d']).strftime('%a %b %-d')}. Keys to the game, head to head and how they compare on {BRAND}.",
-                       f'/og/{key}.png', f'#{key}')
+                       f'/og/{key}.png?v=crest1', f'#{key}')
             n_g += 1
     with open(os.path.join(pub, 'data', 'brags.json'), 'w') as fh:
         json.dump(brags, fh, separators=(',', ':'))
