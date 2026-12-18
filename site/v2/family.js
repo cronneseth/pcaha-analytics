@@ -219,12 +219,17 @@ function parentBrief(t){
   '<h2 class="mt">Prediction track record</h2><p class="mt">'+esc(b.record)+'</p>'+
   '<div class="tools">'+link(path,'Schedule & game-by-game picks →','link')+'</div>')
 }
+const discoveryLinks = `<div class="rr-discover" role="group" aria-label="Explore RinkRank">
+ <a href="/associations/">${icon('standings')}<span>Associations</span> →</a>
+ <a href="/weekly/">${icon('record')}<span>Weekly reports</span> →</a>
+</div>`
 function dashboard(t){
  const nextGame=future(t)[0],report=scout(t,nextGame)
  const list=starList()
  return `${list.length>1?'<div class="tabs" id="favorites">'+list.map(k=>link(url(teams[k]),crest(teams[k])+name(teams[k])+' · '+teams[k].div.toUpperCase(),teams[k]===t?'on':'')).join('')+link('search','＋ Add team')+'</div>':''}
  ${heading(esc(label(t)),crest(t,50)+name(t),fav(t))}
  <div class="tools brief">${link(t.div+'-weekly-'+t.id,'Weekly outlook →','action')}${link(t.div+'-profile-'+t.id,'Ranking history','pill')}${link(t.div+'-cards-'+t.id,'Share cards','pill')}${whatsapp(t)}</div>
+ ${discoveryLinks}
  <div id="swipe">
  <div class="grid team-top">${upcoming(t,nextGame)}${monday(t)}</div>
  <div class="grid team-columns"><div>${report}${summary(t)}${leagueStats.team(t.leaders)}${report?'':around(t)}</div>
@@ -260,12 +265,13 @@ function findUI(home){
  <form role="search" id="team-search">${icon('search')}<input type="search" id="query" autocomplete="off" aria-controls="matches" placeholder="Club or team name" value="${esc(searchText)}"><button type="submit">Search</button></form>
  <div class="rr-filters"><div role="group" aria-label="Age group">${['All',...Object.keys(db).sort()].map(d=>chip('div',d,d==='All'?'All ages':d.toUpperCase(),searchDiv===d)).join('')}</div>
  <div role="group" aria-label="Level">${['House','Rep'].map(l=>chip('level',l,l,searchLevel===l)).join('')}</div></div></section>
+ ${discoveryLinks}
  <div id="matches">${searchResults()}</div>`
 }
 function searchResults(){
  const terms=searchText.trim().split(/\s+/).map(norm).filter(Boolean)
  if(!terms.length&&searchDiv==='All'&&!searchLevel&&resultLimit===8){
-  return '<div class="rr-browse">'+btn('browse','Browse all teams →','link')+'<a href="/teams/">Club directory</a></div>'+recentFinals()
+  return '<div class="rr-browse">'+btn('browse','Browse all teams →','link')+'<a href="/teams/">Team directory</a></div>'+recentFinals()
  }
  const matches=Object.values(teams).filter(t=>t.rg!=='visitor'&&(searchDiv==='All'||t.div===searchDiv)&&(!searchLevel||levelOf(t)===searchLevel)&&terms.every(s=>norm([t.n,t.a,t.c,t.grp,t.lg,short(t),levelOf(t)].join(' ')).includes(s))).sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}))
  const status=matches.length?matches.length+(matches.length===1?' team':' teams'):'No matches. Try another age group or a shorter club name.'
@@ -513,7 +519,7 @@ const extra={weekly:'My weekly outlook',cards:'Share cards',week:'This week',lea
 const moreViews={...extra,profile:'Team detail',compare:'Detailed matchup'}
 let clubFilter='',clubType='All',clubSex='All',trackSource='p'
 function menu(){
- dialog('<h2 class="gap">Explore more</h2><p class="sub">'+esc(selected.c)+' · '+name(selected)+'</p><div class="menu reports">'+Object.entries(extra).map(([k,n])=>link(k,n+' <span>→</span>')).join('')+'</div><div class="tools">'+whatsapp()+'</div><div class="kicker mt">Preferences</div><div class="menu">'+btn('mode',document.documentElement.hasAttribute('data-night')?'Light mode':'Dark mode')+btn('alerts','Score alerts')+btn('install','Add to Home Screen')+'</div><p class="sub mt">Favourites are saved on this device.</p>')
+ dialog('<h2 class="gap">Explore more</h2><p class="sub">'+esc(selected.c)+' · '+name(selected)+'</p>'+discoveryLinks+'<div class="menu reports">'+Object.entries(extra).map(([k,n])=>link(k,n+' <span>→</span>')).join('')+'</div><div class="tools">'+whatsapp()+'</div><div class="kicker mt">Preferences</div><div class="menu">'+btn('mode',document.documentElement.hasAttribute('data-night')?'Light mode':'Dark mode')+btn('alerts','Score alerts')+btn('install','Add to Home Screen')+'</div><p class="sub mt">Favourites are saved on this device.</p>')
 }
 const statBox=items=>'<div class="stats">'+items.map(([k,v])=>'<div>'+note(k)+'<strong>'+v+'</strong></div>').join('')+'</div>'
 const percent=(n,d)=>d?Math.round(100*n/d)+'%':'—'

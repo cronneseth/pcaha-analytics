@@ -181,3 +181,10 @@ td .form{justify-content:flex-end}.match span,td.name,.line a,h1{overflow-wrap:a
  .rr-filters>div+div button{padding:5px 17px}
  .rr-filters{gap:8px}
 }
+.rr-discover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.rr-discover a{display:flex;align-items:center;gap:9px;min-height:48px;padding:10px 14px;color:var(--blue);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shade)}
+.rr-discover a:hover,.rr-discover a:focus-visible{background:var(--pale);border-color:var(--blue)}
+.rr-discover svg{width:20px;height:20px;flex:none}
+.rr-discover span{flex:1;font-weight:750}
+@media(max-width:540px){.rr-discover{gap:7px}.rr-discover a{padding:9px;gap:5px;font-size:14px}.rr-discover svg{display:none}}
+@media(max-width:350px){.rr-discover{grid-template-columns:1fr}}
