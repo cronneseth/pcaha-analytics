@@ -6,6 +6,7 @@ from collections import defaultdict
 from html import escape as e
 from pathlib import Path
 
+from guide import guide
 from crests import badge, filename
 from share import short, local_time
 
@@ -46,7 +47,8 @@ def record(t):
 
 
 def odds(g):
-    return f"Home win {g['ph']:g}% · Tie {g['pt']:g}% · Away win {g['pa']:g}%"
+    bars = ''.join(f'<i style="flex:{g[k]}"></i>' for k in ('ph','pt','pa'))
+    return f'<span class="rr-bars" aria-hidden="true">{bars}</span>' + f"Home win {g['ph']:g}% · Tie {g['pt']:g}% · Away win {g['pa']:g}%"
 
 
 def accuracy(games):
@@ -91,8 +93,8 @@ class Discovery:
             raise ValueError('Duplicate page ' + path)
         self.paths.add(path)
         crumbs = (a(*parent) + ' › ' if parent else '') + e(title)
-        html = (f'<div class="note">{e(self.season)} · RinkRank</div><h1>{e(title)}</h1>'
-                f'<p class="lede">{e(desc)}</p>' + body +
+        html = (f'<section class="hero card"><div class="kicker">{e(self.season)} · RinkRank</div><h1>{e(title)}</h1>'
+                f'<p class="lede">{e(desc)}</p></section>' + body +
                 f'<p class="note">Season feed as of {e(self.stamp)} · '
                 '<a href="https://games.pcaha.ca/standings">PCAHA standings</a> · '
                 '<a href="/about/">Sources and forecast method</a></p>')
@@ -102,7 +104,27 @@ class Discovery:
 
     def team(self, ident):
         t = self.teams[ident]
-        return a(self.links[ident], short(t))
+        return f'<a href="{self.links[ident]}">{badge(t,29)}{e(short(t))}</a>'
+
+    def scorecard(self, g, caption=''):
+        final = 'hs' in g
+        day = dt.date.fromisoformat(g['d']).strftime('%a · %b %-d')
+        status = 'Final' if final else 'Awaiting score' if g.get('pending') else 'Preview'
+        rows = []
+        for side, score, other in [('h','hs','as'), ('a','as','hs')]:
+            t = self.teams[g[side]]
+            won = final and g[score] > g[other]
+            value = str(g[score]) if final else ''
+            rows.append(f'<span class="rr-row {"rr-win" if won else ""}">{badge(t,38)}'
+                        f'<span>{e(short(t))}</span><b>{value}</b></span>')
+        if not caption and not final and not g.get('pending'):
+            caption = odds(g)
+        return (f'<a class="rr-score" data-clubs="{e(self.teams[g["h"]]["a"])} {e(self.teams[g["a"]]["a"])}" href="{g["url"]}"><small>{day}<span>{status} ↗</span></small>'
+                + ''.join(rows) + (f'<em>{caption}</em>' if caption else '') + '</a>')
+
+    def board(self, title, cards):
+        return f'<h2>{e(title)}</h2><div class="rr-scoregrid">' + ''.join(cards) + '</div>'
+
 
     def line(self, g):
         score = f" {g['hs']}–{g['as']} " if 'hs' in g else ' vs '
@@ -112,8 +134,8 @@ class Discovery:
         finals = sorted((g for g in games if 'hs' in g), key=lambda g:g['d'], reverse=True)
         pending = [g for g in games if g.get('pending')]
         future = sorted((g for g in games if 'hs' not in g and not g.get('pending')), key=lambda g:g['d'])
-        return ''.join(panel(label, map(self.line, rows[:limit])) for label, rows in
-                       [('Awaiting scores',pending), ('Coming up', future), ('Latest league results', finals)] if rows)
+        return ''.join(self.board(label, map(self.scorecard, rows[:limit])) for label, rows in
+                       [('Awaiting scores',pending), ('Latest league results', finals), ('Coming up', future)] if rows)
 
     def division(self, div, D, teams, links):
         if self.links.keys() & links.keys():
@@ -201,7 +223,7 @@ class Discovery:
         entity = None
         if final:
             desc = f"{league} · Final score, home team first. {g['home']} {g['hs']}–{g['as']} {g['away']}."
-            body = panel('Final', [f"{self.team(g['h'])} <b>{g['hs']}–{g['as']}</b> {self.team(g['a'])}"])
+            body = ''
             if 'src' in g:
                 label = 'Published forecast' if g['src'] == 'p' else 'Historical estimate using earlier games'
                 body += panel(label, [odds(g), a('/accuracy/', 'How we check predictions')])
@@ -219,6 +241,9 @@ class Discovery:
                           'location':{'@type':'Place', 'name':venue, 'address':city or g['ar']}}
                 local = local_time(g['st'])
                 body = f'<p>{local:%B %d, %Y · %I:%M %p} Pacific · Confirm with your team before travelling.</p>' + body
+        centre = f"{g['hs']} – {g['as']}" if final else 'VS'
+        body = (f'<div class="card rr-match"><a href="{self.links[h["id"]]}">{badge(h,86)}{e(short(h))}</a>'
+                f'<b>{centre}</b><a href="{self.links[v["id"]]}">{badge(v,86)}{e(short(v))}</a></div>' + body)
         lines = []
         for t in (h,v):
             stat = f"{self.team(t['id'])} · {record(t)}"
@@ -266,12 +291,20 @@ class Discovery:
                 if g.get('src')=='p' and g['hs']!=g['as']:
                     win, lose = (g['ph'],g['pa']) if g['hs']>g['as'] else (g['pa'],g['ph'])
                     if win < lose:
-                        upsets.append((win,self.line(g)))
-            body = panel('Published picks', [accuracy(games), a('/accuracy/', 'What counts toward accuracy?')])
+                        upsets.append((win,g))
+            body = '<div class="rr-statline">' + ''.join(
+                f'<div><b>{number}</b>{label}</div>' for number,label in
+                [(len(games),'League finals'),(goals,'Goals'),(close,'Ties or one-goal games')]) + '</div>'
+            body += panel('Published picks', [accuracy(games), a('/accuracy/', 'What counts toward accuracy?')])
             if upsets:
-                body += panel('Surprise wins', [line+f' · Winner had a {pct:g}% chance' for pct,line in sorted(upsets)[:3]])
+                body += self.board('Surprise wins', [self.scorecard(g, f'Winner had a {pct:g}% chance') for pct,g in sorted(upsets,key=lambda x:x[0])[:3]])
             future = [g for g in fixtures if 'hs' not in g and str(monday)<=g['d']<=str(sunday)]
-            body += self.games(games + future, None)
+            body += '''<div class="rr-filter" hidden>
+<label for="rr-search">Find a team in this week’s games</label>
+<input type="search" id="rr-search" placeholder="Team name or club" autocomplete="off">
+<small role="status" id="rr-count"></small></div>'''
+            body += '<div id="rr-fixtures">' + self.games(games + future, None) + '</div>'
+            body += '<script defer src="/score-filter.js"></script>'
             self.emit(path,title,desc,body,('/weekly/','Weekly reports'),
                       {'@type':'Article','headline':title,'description':desc,
                        'author':{'@type':'Organization','name':'RinkRank','url':self.root+'/'}})
@@ -297,7 +330,7 @@ class Discovery:
         directory = []
         for name, members in sorted(self.clubs.items(), key=lambda pair:pair[0].lower()):
             path = club(members[0])
-            directory.append(a(path, name))
+            directory.append(f'<a href="{path}">{badge(members[0],48)}{e(name)}</a>')
             lines, streaks, matches = [], [], {}
             for t in sorted(members,key=lambda t:(t['c'],t['n'])):
                 tid = t['id']
@@ -323,15 +356,14 @@ class Discovery:
             self.emit(path,name+' hockey',f"{len(members)} listed teams · Standings, league scores and schedules.",
                       body,('/associations/','Associations'),{'@type':'SportsOrganization','name':name,'sport':'Ice hockey'})
         self.emit('/associations/','Minor hockey associations','Find your club and follow its teams across age groups.',
-                  panel('Clubs and programs',directory))
+                  '<div class="rr-clubs">'+''.join(directory)+'</div>')
         for path,title,desc,groups in [
                 ('/standings/','PCAHA flight and league standings','Compare points, sportsmanship and projected finishes by division.',self.flights),
                 ('/weekly/','RinkRank Weekly','League results, upsets and published picks. The current week updates as scores arrive.',self.reports)]:
             lead = ''
             if path == '/weekly/' and self.watch:
                 picks = sorted(self.watch,key=lambda g:abs(g['ph']-g['pa']))[:5]
-                lead = panel('Five close matchups in the next seven days',
-                             [self.line(g)+' · '+odds(g) for g in picks])
+                lead = self.board('Close matchups in the next seven days', map(self.scorecard,picks))
             if self.movers and path == '/weekly/':
                 lead += panel('Climbing the power rankings this month', [
                     self.team(tid) + f" · Up {change} places to #{self.teams[tid]['rank']} in {e(self.teams[tid]['c'])}"
@@ -358,15 +390,8 @@ class Discovery:
                       'We model possible goal totals for each team and turn those into win, tie and loss chances. Standings projections simulate remaining games and include uncertainty in team strength.',
                       'A power ranking estimates team strength. League position reflects points already earned. The two can differ.',
                       a('/accuracy/','Check our published picks')]))
-        self.emit('/guide/','BC minor hockey parent guide','A quick guide to reading PCAHA results and RinkRank forecasts.',
-                  ''.join(panel(q,[answer]) for q,answer in [
-                      ('What is the difference between House and Rep?', 'House generally means recreational hockey and Rep means competitive, selected teams. Check your association for local categories and selection rules.'),
-                      ('What is a flight?', 'A group of teams playing at a comparable level. Check the league and flight together because flight names can repeat. '+a('/standings/','Find your flight')),
-                      ('How do I read standings?', 'GP means games played. W, L and T count wins, losses and ties. Pts shows the league total, including sportsmanship points where awarded.'),
-                      ('What are sportsmanship points?', 'SP shows points awarded under league discipline rules. We use published awards where available. A dash means the value is unavailable.'),
-                      ('What is strength of schedule?', 'It summarizes the strength of opponents. A difficult remaining schedule means more games against highly rated teams. It does not guarantee losses.'),
-                      ('How do playoff spots work?', 'Formats depend on the division and season. A projected top-half finish is not a playoff berth. Consult <a href="https://pcaha.ca/">PCAHA</a> and your association for current qualification rules.'),
-                      ('Where can I see the official table?', '<a href="https://games.pcaha.ca/standings">PCAHA standings</a> are the reference for league position. '+a('/about/','How RinkRank estimates strength'))]))
+        self.emit('/guide/','BC minor hockey parent guide',
+                  'Find your team, make sense of the standings and get ready for your next game.', guide())
         (self.pub/'llms.txt').write_text('# RinkRank\n\n> Independent BC minor hockey coverage. Forecasts are estimates.\n\n## Directories\n' +
             ''.join(f'- [{label}]({self.root}/{path}/)\n' for path,label in [
                 ('teams','Teams'),('associations','Clubs'),('standings','League standings'),('weekly','Weekly reports'),

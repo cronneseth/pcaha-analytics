@@ -62,7 +62,7 @@ def page(path, canonical, title, desc, body, crumbs='', image='/og/home.png?v=cr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png?v=crest1"><link rel="manifest" href="/manifest.webmanifest?v=crest1">
 <link rel="stylesheet" href="/v2/family.css"><link rel="stylesheet" href="/v2/league.css?v=mail1">
-{structured(URL, canonical, title, entity, crumbs)}<link rel="stylesheet" href="/directory.css"><script defer src="/traffic.js"></script></head><body>
+{structured(URL, canonical, title, entity, crumbs)}<link rel="stylesheet" href="/directory.css"><link rel="stylesheet" href="/scoreboard.css"><script defer src="/traffic.js"></script></head><body>
 <header><div class="bar"><a class="brand" href="/"><img src="/v2/rink.svg?v=crest1" width="36" height="36" alt="">Rink<span>Rank</span></a>
 <div class="headerLinks"><a href="/teams/">Teams</a><a href="/#scores">Scores</a><a href="/#search">Search</a></div></div></header><main>
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
