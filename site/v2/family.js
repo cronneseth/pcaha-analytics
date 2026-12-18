@@ -112,7 +112,8 @@ function upcoming(t,g){if(!g)return panel('<h2>Next game</h2><p class="mt">No up
  const p=pct(g,t)
  return panel(`<div class="kicker">Next game · ${g.h===t.id?'Home':'Away'}</div>${gameLine(t,g)}<div class="gap">${tag(tone(p))} ${p!=null?' &nbsp; '+p+'% · ties count half':''}</div>${confidence(t,g)}<div class="tools">${link(idgame(t,g),'Game preview →','action')}${btn('sharegame|'+g.g,icon('share')+' Share')}</div>${directions(g)}`,'hero')}
 function summary(t){let g=last(t),r=t.row,a=rankList(t),pos=a.indexOf(t)+1
- return panel(`${row('<h2>Last result</h2>',g?tag(date(g.d)+' · '+esc(g.k)):'')}
+ const pending=(db[t.div].awaiting||[]).filter(x=>[x.h,x.a].includes(t.id)&&db[t.div].schedules[x.s]?.t==='League')
+ return pending.map(x=>panel(gameLine(t,x,true))).join('')+panel(`${row('<h2>Last result</h2>',g?tag(date(g.d)+' · '+esc(g.k)):'')}
  ${g?gameLine(t,final(t,g),false,true)+row(teamLink(get(t,g.o)),btn('sharegame|'+g.g,'Share final','link')):'No final yet'}
  <div class="stats"><div>${note('League W–L–T')}<strong>${rec(t)}</strong></div>${link('standings',note(esc(t.group?.name||'League place'))+'<strong>'+(r?.rk?ordinal(r.rk):'—')+'</strong>')}${link('rankings',note('Power rank')+'<strong>'+(pos?'#'+pos:'—')+'</strong>')}</div>
  ${row(note('Last five · newest right'),form(t))}`)}
@@ -128,7 +129,7 @@ function gameLine(t,g,pending=false,showResult=false){
  const done=g.hs!=null,h=get(t,g.h),a=get(t,g.a)
  if(!h||!a)return ''
  const team=[g.a,g.h].includes(t.id)?t:h
- const status=done?'Final':pending?'Awaiting score':g.estimated?'Estimate':'Preview'
+ const status=done?(db[t.div].reported?.includes(g.g)?'Team reported':'Final'):pending?'Awaiting score':g.estimated?'Estimate':'Preview'
  const side=(x,n,other)=>{
   const label=crest(x,38)+'<span>'+name(x)+'</span>'
   const content=(pending||g.estimated?link(url(x),label):label)+'<b>'+(done?n:'')+'</b>'
@@ -453,7 +454,7 @@ function matchup(t,g){
  const o=opp(t,g),done=g.hs!=null,p=pct(g,t),head=t.log.filter(x=>x.o===o?.id&&x.d<g.d).at(-1)
  if(!o)return panel('Opponent details unavailable.')
  const fields=comparisonRows(t,o)
- return heading(done?'Final · '+date(g.d):esc(when(g)),done?'Game result':'Game preview')+panel(`<div class="kicker">${esc(t.c)} · Away / Home</div><div class="match gap"><span>${crest(get(t,g.a),40)}${name(get(t,g.a))}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${crest(get(t,g.h),40)}${name(get(t,g.h))}</span></div>${done?'':rink(g)}<div class="tools">${btn('sharegame|'+g.g,icon('share')+' Share '+(done?'final':'preview'),'action')}${directions(g)}</div>`,'hero')+
+ return heading(done?(db[t.div].reported?.includes(g.g)?'Team reported · ':'Final · ')+date(g.d):esc(when(g)),done?'Game result':'Game preview')+panel(`<div class="kicker">${esc(t.c)} · Away / Home</div><div class="match gap"><span>${crest(get(t,g.a),40)}${name(get(t,g.a))}</span><b>${done?g.as+' – '+g.hs:'@'}</b><span>${crest(get(t,g.h),40)}${name(get(t,g.h))}</span></div>${done?'':rink(g)}<div class="tools">${btn('sharegame|'+g.g,icon('share')+' Share '+(done?'final':'preview'),'action')}${directions(g)}</div>`,'hero')+
  '<div class="grid"><div>'+panel(`<h2>Head to head</h2><table><tr><th class="name">Season</th><td>${teamLink(t)}</td><td>${teamLink(o)}</td></tr>${fields.map(r=>'<tr><td class="name">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')}</table><p class="sub mt">Scoring averages use all recorded games. Newest result on the right.</p>`)+
  '</div><div>'+(!done&&p!=null?panel(`<div class="kicker">RinkRank forecast · ${name(t)}</div><h2 class="mt">${tone(p)}</h2><div class="meter"><span style="width:${p}%"></span><span style="width:${100-p}%"></span></div>${row('<b>'+p+'% '+name(t)+'</b>','<b>'+name(o)+' '+(100-p)+'%</b>')}<p class="sub mt">Each side gets half the tie probability. Estimated tie chance ${g.pt??'—'}%.</p>${confidence(t,g)}`):'')+
  (done?panel(`<h2>Previous meeting</h2><p class="mt">${head?name(t)+' '+({W:'won',L:'lost',T:'tied'})[head.r]+' '+head.gf+'–'+head.ga+' on '+date(head.d)+'.':'No earlier meeting recorded.'}</p><div class="mt">${link(t.div+'-match-'+t.id+'-'+o.id,'Detailed matchup →')}</div>`):scout(t,g,true))+'</div></div>'+link(url(t),'← '+name(t))

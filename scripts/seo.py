@@ -127,7 +127,7 @@ def team_intro(t, D, div, season, fp, g, up, key, today, path):
         return e(short(other)) if other else 'Opponent'
     def score(x):
         return f"{nice_date(x['d'])} · <b>{x['r']} {x['gf']}–{x['ga']}</b> {'vs' if x['h'] else 'at'} {opp(x)}"
-    latest = 'Latest final · '+score(games[-1]) if games else 'Follow the season from the opening faceoff.'
+    latest = ('Team reported · ' if games[-1].get('reported') else 'Latest final · ')+score(games[-1]) if games else 'Follow the season from the opening faceoff.'
     place = f'{ordinal(fp[0])} in {e(fp[2])} · {fp[3]} pts' if fp else 'League record'
     record = f"{t['w']}–{t['l']}–{t['t']}"
     hero = f"""<style>{TEAM_STYLE}</style><section class="card hero rrhead">

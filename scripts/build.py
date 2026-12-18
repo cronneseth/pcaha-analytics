@@ -183,7 +183,7 @@ def build_division(div, data_dir, sheets, sched_meta, today, pred_log):
               and g['homeTeamId'] and g['awayTeamId']]
     # A game whose start time has passed but has no score yet is "awaiting score":
     # it's off the upcoming list (no more previews), and shown as waiting for a result
-    # until the game sheet is posted. Older than a week, it's dropped quietly.
+    # until the game sheet is posted.
     now = dt.datetime.now(dt.timezone.utc)
 
     def started(g):
@@ -191,8 +191,7 @@ def build_division(div, data_dir, sheets, sched_meta, today, pred_log):
         return bool(st) and dt.datetime.fromisoformat(st.replace('Z', '+00:00')) <= now
 
     upcoming = [g for g in games if g['status'] == 'scheduled' and g['date'] >= today.isoformat() and not started(g)]
-    week_ago = (today - dt.timedelta(days=7)).isoformat()
-    awaiting = [g for g in games if g['date'] >= week_ago and g['homeTeamId'] and g['awayTeamId']
+    awaiting = [g for g in games if g['homeTeamId'] and g['awayTeamId']
                 and (g['status'] == 'awaiting' or (g['status'] == 'scheduled' and started(g)))]
     if not finals:
         return None

@@ -48,6 +48,9 @@ write('meta/last-scrape.json',{'season':'2026-27','timestamp':calendar['as_of']}
 meta={}
 archives={}
 reviews={}
+reports={(r['season'],r['game_id']):r for r in json.loads(Path('scripts/reported_scores.json').read_text())}
+reported=set()
+scheduled={(r['season'],r['game_id']):r for r in calendar['games']}
 def game_key(key):
     return int(hashlib.sha256(key.encode()).hexdigest()[:12],16)+10000000
 for div in build.DIVS:
@@ -94,16 +97,32 @@ for div in build.DIVS:
         h,a=next(iter(h)),next(iter(a))
         d,x,y=r['date'],r['home_score'],r['away_score']
         gid=archiveIDs.get((d,h,a),game_key(r['game_id']))
+        report=reports.get((r['season'],r['game_id']))
+        if report:gid=report['id']
         put(gid,sid,d,h,a,x,y,decision=r['status'][6:] or None)
         fresh.append([d,h,a,x,y,r['flight'],r['status'][5:]])
         for i,m in ((h,x-y),(a,y-x)):
             counts[i]['W' if m>0 else 'L' if m<0 else 'T']+=1
             members[sid].setdefault(i,r['flight'])
+    for key,r in reports.items():
+        if key in ids or key[0]!='2026-27' or r['age_group']!=div.upper():continue
+        d,h,a,sid=r['date'],r['home_id'],r['away_id'],r['schedule_id']
+        if d>today or (key in scheduled and scheduled[key]['date']!=d):continue
+        if any(row[:3]==[d,h,a] for row in fresh):continue
+        x,y=r['home_score'],r['away_score']
+        assert all(type(n)==int and n>=0 for n in (x,y))
+        put(r['id'],sid,d,h,a,x,y)
+        reported.add(r['id'])
+        ids.add(key)
+        fresh.append([d,h,a,x,y,r['flight'],' (team reported)'])
+        for i,m in ((h,x-y),(a,y-x)):
+            counts[i]['W' if m>0 else 'L' if m<0 else 'T']+=1
+            members[sid].setdefault(i,r['flight'])
     unknown=0
-    for r in calendar['games']:
+    for r in calendar['games']+calendar.get('awaiting',[]):
         if r['age_group']!=div.upper() or r['season']!='2026-27':continue
         h,a,sid,d=r['home_id'],r['away_id'],r['schedule_id'],r['date']
-        if (r['season'],r['game_id']) in ids or d<today:continue
+        if (r['season'],r['game_id']) in ids:continue
         if h not in teams or a not in teams or sid not in schedules:
             unknown+=1;continue
         for i in (h,a):members[sid].setdefault(i,r['flight'])
@@ -142,6 +161,10 @@ scope['main']()
 for div,(fresh,counts,missing,unknown) in reviews.items():
     path=Path('public/data/'+div+'.json')
     D=json.loads(path.read_text())
+    D['reported']=sorted({g['g'] for t in D['teams'].values() for g in t['log'] if g['g'] in reported})
+    for t in D['teams'].values():
+        for g in t['log']:
+            if g['g'] in reported:g['reported']=True
     for league in D['projections']:
         if league['kind']!='League':continue
         rows=official[str(league['s'])]['teams']

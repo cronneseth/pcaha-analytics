@@ -116,7 +116,7 @@ class Discovery:
     def scorecard(self, g, caption='', focus=None):
         final = 'hs' in g
         day = dt.date.fromisoformat(g['d']).strftime('%a · %b %-d')
-        status = 'Final' if final else 'Awaiting score' if g.get('pending') else 'Preview'
+        status = 'Team reported' if g.get('reported') else 'Final' if final else 'Awaiting score' if g.get('pending') else 'Preview'
         rows = []
         for side, score, other in [('h','hs','as'), ('a','as','hs')]:
             t = self.teams[g[side]]
@@ -193,7 +193,7 @@ class Discovery:
                 if row['k'] != 'League' or not row['h']:
                     continue
                 g = dict(track.get(row['g'], {}))
-                g.update(g=row['g'], d=row['d'], h=t['id'], a=row['o'], s=row['s'],
+                g.update(reported=row.get('reported', False), g=row['g'], d=row['d'], h=t['id'], a=row['o'], s=row['s'],
                          hs=row['gf'], **{'as': row['ga']})
                 games[g['g']] = g
         completed = {(g['d'],g['h'],g['a']) for g in games.values() if 'hs' in g}
@@ -264,7 +264,7 @@ class Discovery:
         final = 'hs' in g
         entity = None
         if final:
-            desc = f"{league} · Final score, home team first. {g['home']} {g['hs']}–{g['as']} {g['away']}."
+            desc = f"{league} · {'Team-reported' if g.get('reported') else 'Final'} score, home team first. {g['home']} {g['hs']}–{g['as']} {g['away']}."
             body = ''
             if 'src' in g:
                 label = 'Published forecast' if g['src'] == 'p' else 'Historical estimate using earlier games'
