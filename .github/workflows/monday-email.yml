@@ -1,9 +1,13 @@
 name: Monday email
 on:
   schedule:
-    - cron: '7 14 * * 1'
+    - cron: '30 8 * * 1'
+      timezone: America/Vancouver
   workflow_dispatch:
     inputs:
+      issue:
+        description: 'Send outstanding live reports only for this Monday (YYYY-MM-DD). Leave blank for tests.'
+        default: ''
       test_team:
         description: 'Sample team key, e.g. u13:178148'
         default: ''
@@ -41,11 +45,14 @@ jobs:
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           RR_SECRET: ${{ secrets.RR_SECRET }}
+          ISSUE: ${{ inputs.issue }}
           TEAM: ${{ inputs.test_team }}
           DEST: ${{ inputs.test_to }}
         run: |
           cd scripts
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python weekly_email.py ../live
+          elif [[ -n "$ISSUE" && -z "$TEAM" && -z "$DEST" && "$ISSUE" == "$(TZ=America/Vancouver date +%F)" && "$(TZ=America/Vancouver date +%u)" == 1 ]]; then
             python weekly_email.py ../live
           elif [[ -n "$TEAM" && -n "$DEST" ]]; then
             python weekly_email.py ../live --test "$TEAM" "$DEST"

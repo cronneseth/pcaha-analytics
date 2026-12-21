@@ -365,15 +365,12 @@ def main():
             print('sent test to', dest, '-', subject)
         return
 
-    upd = index.get('dataUpdated')
-    if not upd or not os.environ.get('RR_SECRET'):
-        sys.exit('Missing update timestamp or unsubscribe key')
-    if upd:
-        age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(upd.replace('Z', '+00:00'))).days
-        if age < -1 or age > 5:
-            sys.exit(f'monday email: paused, scores last updated {upd[:10]} ({age} days ago)')
-            return
-
+    from monday_guard import verify, accepted, ZONE
+    instant = dt.datetime.now(ZONE)
+    if not os.environ.get('RR_SECRET'):
+        sys.exit('Missing unsubscribe key')
+    verify(data,index,today,instant)
+    seen = accepted(brevo,today,instant)
     subs = subscribers()
     sent = skipped = 0
     for key, emails in sorted(subs.items()):
@@ -383,13 +380,16 @@ def main():
             skipped += len(emails)
             continue
         subject, body = built
+        tag = f"weekly-{today}-{key.replace(':','-')}"
         versions = []
         for em in sorted(set(emails)):
+            if (em,tag) in seen or (em,subject.partition(':')[0]) in seen:
+                continue
             doc, unsub = wrap(body, em, key)
             versions.append({'to': [{'email': em}], 'htmlContent': doc})
         for i in range(0, len(versions), 500):
             chunk = versions[i:i + 500]
-            brevo('/smtp/email', 'POST', {'sender': FROM, 'subject': subject, 'htmlContent': chunk[0]['htmlContent'], 'messageVersions': chunk})
+            brevo('/smtp/email', 'POST', {'sender': FROM, 'subject': subject, 'htmlContent': chunk[0]['htmlContent'], 'messageVersions': chunk, 'tags': [tag]})
             sent += len(chunk)
     print(f'monday email: {sent} sent to {len(subs)} teams, {skipped} skipped (nothing this week)')
 
