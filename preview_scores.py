@@ -65,6 +65,13 @@ for div in build.DIVS:
     if div=='u18' and teams[178646]['n']=='North Shore Winter Club MHA U18 A1 Tier 1':
         names[norm('North Shore Winter Club MHA U18 A1 Tier 2')].add(178646)
     byname={s['n'].strip():sid for sid,s in schedules.items() if s['t']=='League' and s['n']}
+    # Match changed team names by official ID within the same league.
+    current_names=defaultdict(lambda: defaultdict(set))
+    for sid in byname.values():
+        for row in official.get(str(sid),{}).get('teams',{}).values():
+            tid=int(row['teamId'])
+            if tid in teams and row.get('teamName'):
+                current_names[sid][norm(row['teamName'])].add(tid)
     members=defaultdict(dict)
     for p in D['projections']:
         if p['kind']=='League':
@@ -76,27 +83,39 @@ for div in build.DIVS:
         assert gid not in used and h!=a
         used.add(gid)
         games[sid].append(dict(id=gid,date=d,homeTeamId=h,awayTeamId=a,homeTeamName=teams[h]['n'],awayTeamName=teams[a]['n'],homeScore=x,awayScore=y,status='scheduled' if x is None else 'final',startTime=st,arena=arena,decidedBy=decision))
-    archiveIDs={}
+    archiveIDs=defaultdict(set)
+    timed={}
+    # Confirmed from the published league schedule before the doubleheader.
+    known_starts={('2026-27','U13L4404'):'2026-12-19T16:30:00+00:00',
+                  ('2026-27','U13L4447'):'2026-12-19T22:15:00+00:00'}
+    def fixture_id(row,d,h,a):
+        start=row.get('start') or known_starts.get((row['season'],row['game_id']))
+        candidates=archiveIDs[d,h,a]
+        gid=next(iter(candidates)) if len(candidates)==1 else None
+        if start:
+            gid=timed.get((d,h,a,dt.datetime.fromisoformat(start.replace('Z','+00:00'))),gid)
+        return gid if gid and gid not in used else game_key(row['game_id'])
     for i,t in teams.items():
         for x in t['log']:
             if not x['h'] or x['o'] not in teams:continue
             if x['d']<'2026-11-30' or x['k']!='League':
                 put(x['g'],x['s'],x['d'],i,x['o'],x['gf'],x['ga'],decision=x.get('x'))
-            else:archiveIDs[x['d'],i,x['o']]=x['g']
+            else:archiveIDs[x['d'],i,x['o']].add(x['g'])
         for d,o,home,arena,prob,st,gid in t['fut']:
             if not home or o not in teams:continue
-            archiveIDs[d,i,o]=gid
+            archiveIDs[d,i,o].add(gid)
+            if st:timed[d,i,o,dt.datetime.fromisoformat(st.replace('Z','+00:00'))]=gid
     fresh=[];missing=0;counts=defaultdict(Counter)
     for r in feed:
         if (r['season'],r['age_group'],r['game_type'])!=('2026-27',div.upper(),'League'):continue
         sid=byname.get(r['schedule'][7:].strip())
-        h,a=[names[norm(r[k+'_team'])] for k in ('home','away')]
+        h,a=[names[norm(r[k+'_team'])] | current_names[sid][norm(r[k+'_team'])] for k in ('home','away')]
         if sid is None or len(h)!=1 or len(a)!=1:
             missing+=1
             continue
         h,a=next(iter(h)),next(iter(a))
         d,x,y=r['date'],r['home_score'],r['away_score']
-        gid=archiveIDs.get((d,h,a),game_key(r['game_id']))
+        gid=fixture_id(r,d,h,a)
         report=reports.get((r['season'],r['game_id']))
         if report:gid=report['id']
         put(gid,sid,d,h,a,x,y,decision=r['status'][6:] or None)
@@ -126,7 +145,7 @@ for div in build.DIVS:
         if h not in teams or a not in teams or sid not in schedules:
             unknown+=1;continue
         for i in (h,a):members[sid].setdefault(i,r['flight'])
-        gid=archiveIDs.get((d,h,a),game_key(r['game_id']))
+        gid=fixture_id(r,d,h,a)
         if gid not in used:put(gid,sid,d,h,a,st=r['start'],arena=r['arena'])
     for i,t in teams.items():
         for d,o,home,arena,prob,st,gid in t['fut']:
