@@ -48,7 +48,9 @@ jobs:
           day,active=json.load(open('active.json'))
           results=json.load(open('results.json'))
           stamp=datetime.date.fromisoformat(day).strftime('%b %-d')
-          seen=set();found=set();finals=0
+          import time as clock
+          stampnow=int(clock.time());tables=results.setdefault('_tables',{})
+          seen=set();found=set();finals=0;changed=set()
           with sync_playwright() as p:
               browser=p.chromium.launch()
               page=browser.new_page(timezone_id='America/Vancouver',locale='en-CA')
@@ -82,11 +84,32 @@ jobs:
                       valid=time.startswith('FINAL') and len(score)==2 and all(re.fullmatch('[0-9]{1,2}',s) for s in score)
                       if valid:finals+=1
                       elif record.get(gid,{}).get('score') is not None:continue
+                      if valid and record.get(gid,{}).get('score')!=list(map(int,score)):changed.add(sid)
                       record[gid]=dict(date=day,away=names[0],home=names[1],time=time.split(' - ')[0],arena=arena,score=list(map(int,score)) if valid else None)
                   nxt=page.locator('a[aria-label="Go to next page"]')
                   if not nxt.count() or nxt.evaluate("a=>a.parentElement.classList.contains('disabled')"):break
                   nxt.click()
               else:raise RuntimeError('Page limit')
+              from playwright.sync_api import TimeoutError as PageTimeout
+              for sid in sorted(found):
+                  if restricted:raise RuntimeError('Access restricted')
+                  if sid not in changed and stampnow-tables.get(sid,{}).get('checked',0)<10800:continue
+                  try:
+                      response=page.goto('https://games.pcaha.ca/schedules/'+sid,wait_until='domcontentloaded',timeout=16000)
+                      if response and response.status in (401,403,429):raise RuntimeError('Access restricted')
+                      page.wait_for_function("() => [...document.querySelectorAll('table')].some(t=>t.rows.length>1 && t.rows[0].innerText.includes('PTS')) || document.body.innerText.includes('no standings')",timeout=6500)
+                      page.wait_for_timeout(900)
+                      raw=page.evaluate("()=>[...document.querySelectorAll('table')].filter(t=>t.rows[0]?.innerText.includes('PTS')).map(t=>[...t.rows].map(r=>[...r.cells].map(c=>c.innerText.trim())))")
+                      groups=[]
+                      for headers,*rows in raw:
+                          keys=['RK','Team','GP','W','L','T','SP','PTS','GF','GA']
+                          if not {'Team','GP','W','L','PTS'}<=set(headers):continue
+                          keep=[headers.index(k) for k in keys if k in headers]
+                          if not rows or any(len(r)!=len(headers) for r in rows):continue
+                          groups.append([[r[j] for j in keep] for r in [headers]+rows])
+                      if groups:tables[sid]=dict(checked=stampnow,groups=groups)
+                  except PageTimeout:print('::warning::No standings verified for',sid)
+              print('Official tables:',len(set(tables)&found))
               browser.close()
           if restricted or not found:raise RuntimeError('No verified tournament coverage')
           print(len(found),'schedules,',finals,'finals. Missing IDs:',sorted(set(active)-found))
