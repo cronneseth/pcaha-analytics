@@ -40,3 +40,8 @@
   [headers.values]
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex"
+
+[[redirects]]
+  from = "/tournament-results.json"
+  to = "https://raw.githubusercontent.com/cronneseth/pcaha-analytics/tournament-results/results.json"
+  status = 200
