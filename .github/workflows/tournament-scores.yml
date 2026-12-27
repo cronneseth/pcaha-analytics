@@ -25,7 +25,7 @@ jobs:
           today=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).date().isoformat()
           tree=ast.parse(open('scripts/tournaments.py').read())
           events=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id','')=='events')
-          active=[k for k,v in events.items() if v[2]<=today<=v[3]]
+          active={k:v[3] for k,v in events.items() if v[2]<=today<=v[3]}
           print(today,len(active),'scheduled pools')
           json.dump([today,active],open('active.json','w'))
           if active:print('active=yes',file=open(os.environ['GITHUB_OUTPUT'],'a'))
@@ -58,38 +58,53 @@ jobs:
               page.on('response',lambda r: restricted.append(r.status) if r.status in (401,403,429) and 'spordle.com/api/' in r.url else None)
               page.goto('https://games.pcaha.ca/games',wait_until='domcontentloaded')
               page.get_by_text('Division',exact=True).first.wait_for()
-              for n in range(100):
-                  previous=None
-                  for attempt in range(60):
-                      if restricted:raise RuntimeError('Access restricted')
-                      rows=page.locator('.gamelist-row').evaluate_all('''els=>els.map(e=>[
-                          e.querySelector('.game-details > .text-muted')?.innerText||'',
-                          e.querySelector('a[href*="/schedules/"]')?.pathname.split('/').pop(),
-                          e.querySelector('.game-time')?.innerText||'',
-                          e.querySelector('.game-surface')?.innerText||'',
-                          [...e.querySelectorAll('.team-name')].map(x=>x.innerText),
-                          [...e.querySelectorAll('.result')].map(x=>x.innerText)])''')
-                      if rows and rows==previous and rows[0][0] not in seen and all(len(r[0].split('·'))>1 and r[0].split('·')[1].strip()==stamp for r in rows):break
-                      previous=rows;page.wait_for_timeout(700)
-                  else:raise RuntimeError('No stable public listing')
-                  seen.add(rows[0][0])
-                  for header,sid,time,arena,names,score in rows:
-                      if sid not in active or len(names)!=2 or not all(names):continue
-                      gid=header.split('·')[0].strip()
-                      if not re.fullmatch('[A-Za-z0-9_-]{2,32}',gid):continue
-                      found.add(sid)
-                      record=results.setdefault(sid,{})
-                      if re.search('CANCEL|POSTPON|SUSPEND',time,re.I):
-                          record.pop(gid,None);continue
-                      valid=time.startswith('FINAL') and len(score)==2 and all(re.fullmatch('[0-9]{1,2}',s) for s in score)
-                      if valid:finals+=1
-                      elif record.get(gid,{}).get('score') is not None:continue
-                      if valid and record.get(gid,{}).get('score')!=list(map(int,score)):changed.add(sid)
-                      record[gid]=dict(date=day,away=names[0],home=names[1],time=time.split(' - ')[0],arena=arena,score=list(map(int,score)) if valid else None)
-                  nxt=page.locator('a[aria-label="Go to next page"]')
-                  if not nxt.count() or nxt.evaluate("a=>a.parentElement.classList.contains('disabled')"):break
-                  nxt.click()
-              else:raise RuntimeError('Page limit')
+              today=day
+              future=stampnow-results.get('_scheduleCheck',0)>=10800
+              for offset in range(4 if future else 1):
+                  date=datetime.date.fromisoformat(today)+datetime.timedelta(days=offset)
+                  day=date.isoformat()
+                  if not any(end>=day for end in active.values()):break
+                  stamp=date.strftime('%b %-d')
+                  seen=set()
+                  if offset:
+                      label=date.strftime('%A %b %-d, %Y')
+                      page.locator(f'.week-date[title="{label}"]').click()
+                  for n in range(100):
+                      previous=None
+                      for attempt in range(60):
+                          if restricted:raise RuntimeError('Access restricted')
+                          rows=page.locator('.gamelist-row').evaluate_all('''els=>els.map(e=>[
+                              e.querySelector('.game-details > .text-muted')?.innerText||'',
+                              e.querySelector('a[href*="/schedules/"]')?.pathname.split('/').pop(),
+                              e.querySelector('.game-time')?.innerText||'',
+                              e.querySelector('.game-surface')?.innerText||'',
+                              [...e.querySelectorAll('.team-name')].map(x=>x.innerText),
+                              [...e.querySelectorAll('.result')].map(x=>x.innerText)])''')
+                          if not rows and not seen and offset and ('no games scheduled on '+date.strftime('%B %-d, %Y')) in page.locator('body').inner_text():break
+                          if rows and rows==previous and rows[0][0] not in seen and all(len(r[0].split('·'))>1 and r[0].split('·')[1].strip()==stamp for r in rows):break
+                          previous=rows;page.wait_for_timeout(700)
+                      else:raise RuntimeError('No stable public listing')
+                      if not rows:break
+                      seen.add(rows[0][0])
+                      for header,sid,time,arena,names,score in rows:
+                          if sid not in active or active[sid]<day or len(names)!=2 or not all(names):continue
+                          gid=header.split('·')[0].strip()
+                          if not re.fullmatch('[A-Za-z0-9_-]{2,32}',gid):continue
+                          found.add(sid)
+                          record=results.setdefault(sid,{})
+                          if re.search('CANCEL|POSTPON|SUSPEND',time,re.I):
+                              record.pop(gid,None);continue
+                          valid=time.startswith('FINAL') and len(score)==2 and all(re.fullmatch('[0-9]{1,2}',s) for s in score)
+                          if valid:finals+=1
+                          elif record.get(gid,{}).get('score') is not None:continue
+                          if valid and record.get(gid,{}).get('score')!=list(map(int,score)):changed.add(sid)
+                          record[gid]=dict(date=day,away=names[0],home=names[1],time=time.split(' - ')[0],arena=arena,score=list(map(int,score)) if valid else None)
+                      nxt=page.locator('a[aria-label="Go to next page"]')
+                      if not nxt.count() or nxt.evaluate("a=>a.parentElement.classList.contains('disabled')"):break
+                      nxt.click()
+                  else:raise RuntimeError('Page limit')
+              if future:results['_scheduleCheck']=stampnow
+              day=today
               from playwright.sync_api import TimeoutError as PageTimeout
               for sid in sorted(found):
                   if restricted:raise RuntimeError('Access restricted')
@@ -110,6 +125,30 @@ jobs:
                       if groups:tables[sid]=dict(checked=stampnow,groups=groups)
                   except PageTimeout:print('::warning::No standings verified for',sid)
               print('Official tables:',len(set(tables)&found))
+              # Independent organizer tables. Keep their game numbers and points separate.
+              if '204580' in active or '204584' in active:
+                  try:
+                      for path in ['schedule-results','tournament-standings']:
+                          response=page.goto('https://tourneys.pmaha.com/u11/'+path+'/',timeout=20000,wait_until='domcontentloaded')
+                          if not response or response.status!=200:break
+                          raw=page.locator('table').evaluate_all("ts=>ts.map(t=>[...t.rows].map(r=>[...r.cells].map(c=>c.innerText.trim())))")
+                          if len(raw)!=2:break
+                          if path=='schedule-results':
+                              robin,medals=raw
+                              if medals[0][-1]!='Match' or not all(len(r)==8 and r[1]=='Tue Dec 29' for r in medals[1:]):break
+                              if not all(len(r)==7 and r[1] in ('Sun Dec 27','Mon Dec 28') for r in robin[1:]):break
+                              clock.sleep(4)
+                          else:
+                              if not all(t[0][:6]==['Team','GP','W','L','T','PTS'] for t in raw):break
+                              for k,idx,nums in [('204580',0,{'22','23','27','28'}),('204584',1,{'20','21','24','25','26'})]:
+                                  teams={r[0] for r in raw[idx][1:]}
+                                  if ('Port Moody A'+str(idx+1)) not in teams:continue
+                                  draw=[r for r in medals[1:] if r[0] in nums]
+                                  if len(draw)!=len(nums):continue
+                                  scores=[r for r in robin[1:] if r[5].split(' (')[0] in teams and r[6].split(' (')[0] in teams and re.search(r'\d+-\d+',r[5])]
+                                  results.setdefault('_host',{})[k]=dict(checked=stampnow,draw=draw,table=raw[idx],scores=scores)
+                                  print('Port Moody verified',k,len(draw),'playoff games',len(scores),'round robin finals')
+                  except Exception as exc:print('::warning::Port Moody unavailable',type(exc).__name__)
               browser.close()
           if restricted or not found:raise RuntimeError('No verified tournament coverage')
           print(len(found),'schedules,',finals,'finals. Missing IDs:',sorted(set(active)-found))
