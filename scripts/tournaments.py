@@ -1,0 +1,623 @@
+"""Build an independent PCAHA tournament directory after the league site."""
+import json,re,datetime as dt
+from pathlib import Path
+from html import escape as esc
+from urllib.parse import quote
+from collections import defaultdict,Counter
+from zoneinfo import ZoneInfo
+from crests import badge
+from share import short
+
+# Public PCAHA schedule IDs, divisions, labels and inclusive dates, Dec 27 directory.
+events = {
+ "201219": [
+  "U9",
+  "WEST COAST FALL CLASSIC",
+  "2026-10-10",
+  "2026-10-11"
+ ],
+ "202681": [
+  "U21",
+  "U21 BRAD BECKETT MEMORIAL TOURNAMENT",
+  "2026-11-12",
+  "2026-11-15"
+ ],
+ "202716": [
+  "U13",
+  "HOPE WILDCATS U13 TOURNAMENT",
+  "2026-11-20",
+  "2026-11-22"
+ ],
+ "203009": [
+  "U13",
+  "ICE BREAKER \"C\" TOURNAMENT - U13",
+  "2026-11-13",
+  "2026-11-15"
+ ],
+ "203158": [
+  "U13",
+  "U13 JAMBOREE",
+  "2026-11-27",
+  "2026-11-29"
+ ],
+ "203173": [
+  "U18",
+  "JIM FRYER MEMORIAL SCHOLARSHIP TOURNAMENT",
+  "2027-01-30",
+  "2027-01-30"
+ ],
+ "203307": [
+  "U9",
+  "SUPERHEARTS",
+  "2026-11-27",
+  "2026-11-29"
+ ],
+ "203423": [
+  "U9",
+  "BRIAN BRITTON MEMORIAL U9 TOURNAMENT",
+  "2026-12-04",
+  "2026-12-06"
+ ],
+ "203450": [
+  "U13",
+  "GIRLS WITH GOALS - U13C - POOL A",
+  "2026-11-27",
+  "2026-11-29"
+ ],
+ "203460": [
+  "U13",
+  "GIRLS WITH GOALS - U13C - POOL B",
+  "2026-11-27",
+  "2026-11-29"
+ ],
+ "203626": [
+  "U18",
+  "FRASER VALLEY U18 C SCHOLARSHIP TOURNAMENT",
+  "2027-01-04",
+  "2027-01-10"
+ ],
+ "203665": [
+  "U9",
+  "Candy Cane Tournament - U9",
+  "2026-12-19",
+  "2026-12-22"
+ ],
+ "203666": [
+  "U7",
+  "Candy Cane Tournament - U7",
+  "2026-12-19",
+  "2026-12-22"
+ ],
+ "203667": [
+  "U13",
+  "Winter Classic - U13",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "203668": [
+  "U15",
+  "Winter Classic - U15",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "203735": [
+  "U13",
+  "ABBOTSFORD U13 REP TOURNAMENT",
+  "2026-12-04",
+  "2026-12-06"
+ ],
+ "203835": [
+  "U17",
+  "PAT QUINN CLASSIC - U17 FLIGHT ONE",
+  "2026-12-28",
+  "2026-12-31"
+ ],
+ "203836": [
+  "U17",
+  "PAT QUINN CLASSIC - U17 FLIGHT TWO",
+  "2026-12-28",
+  "2026-12-31"
+ ],
+ "203837": [
+  "U15",
+  "PAT QUINN CLASSIC - U15",
+  "2026-12-28",
+  "2026-12-31"
+ ],
+ "203838": [
+  "U13",
+  "PAT QUINN CLASSIC - U13 FLIGHT ONE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "203839": [
+  "U13",
+  "PAT QUINN CLASSIC - U13 FLIGHT TWO",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "203840": [
+  "U13",
+  "PAT QUINN CLASSIC - U13 FEMALE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "203841": [
+  "U11",
+  "PAT QUINN CLASSIC - U11 FEMALE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204157": [
+  "U13",
+  "2026 HERB HOUSE U13A MEMORIAL TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204158": [
+  "U18",
+  "2026 HERB HOUSE U18 C MEMORIAL TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204165": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 2",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204166": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 3",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204167": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 4",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204265": [
+  "U9",
+  "CANDY CANE TOURNAMENT - U9",
+  "2026-12-19",
+  "2026-12-22"
+ ],
+ "204280": [
+  "U7",
+  "CANDY CANE TOURNAMENT - U7",
+  "2026-12-19",
+  "2026-12-22"
+ ],
+ "204281": [
+  "U11",
+  "TRI CITIES FEMALE REP CLASSIC - U11 A",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204282": [
+  "U13",
+  "TRI CITIES FEMALE REP CLASSIC - U13 A",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204283": [
+  "U15",
+  "TRI CITIES FEMALE REP CLASSIC - U15 A",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204285": [
+  "U18",
+  "TRI CITIES FEMALE REP CLASSIC - U18 A",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204287": [
+  "U7",
+  "WINTER BREAK TOURNAMENT - U7",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204289": [
+  "U9",
+  "WINTER BREAK TOURNAMENT - U9 MAJOR",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204290": [
+  "U9",
+  "WINTER BREAK TOURNAMENT - U9 MINOR",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204324": [
+  "U11",
+  "U11A ALL-STAR CELEBRATION",
+  "2026-12-21",
+  "2026-12-22"
+ ],
+ "204342": [
+  "U11",
+  "WINTER CLASSIC",
+  "2026-12-27",
+  "2026-12-29"
+ ],
+ "204343": [
+  "U9",
+  "NORTH DELTA U9 WINTER CLASSIC - MINOR",
+  "2026-12-19",
+  "2026-12-21"
+ ],
+ "204346": [
+  "U9",
+  "NORTH DELTA U9 WINTER CLASSIC - MAJOR",
+  "2026-12-19",
+  "2026-12-21"
+ ],
+ "204368": [
+  "U13",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U13 AAA",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204443": [
+  "U7",
+  "FEMALE HOLIDAY CLASSIC - U7",
+  "2026-12-19",
+  "2026-12-21"
+ ],
+ "204444": [
+  "U9",
+  "FEMALE HOLIDAY CLASSIC - U9 - FULL ICE",
+  "2026-12-19",
+  "2026-12-21"
+ ],
+ "204445": [
+  "U9",
+  "FEMALE HOLIDAY CLASSIC - U9 - HALF ICE",
+  "2026-12-19",
+  "2026-12-21"
+ ],
+ "204457": [
+  "U13",
+  "PIRATES CUP TOURNAMENT - U13 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204458": [
+  "U15",
+  "PIRATES CUP TOURNAMENT - U15 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204460": [
+  "U18",
+  "PIRATES CUP TOURNAMENT - U18 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204462": [
+  "U15",
+  "ICE CRUSHER TOURNAMENT - U15 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204471": [
+  "U11",
+  "ABBOTSFORD U11 REP TOURNAMENT",
+  "2026-12-18",
+  "2026-12-20"
+ ],
+ "204473": [
+  "U13",
+  "WINTER CLASSIC - U13 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204477": [
+  "U15",
+  "WINTER CLASSIC - U15 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204479": [
+  "U7",
+  "ABBOTSFORD U7 MAJOR/MINOR TOURNAMENT",
+  "2026-12-21",
+  "2026-12-23"
+ ],
+ "204480": [
+  "U9",
+  "ABBOTSFORD U9 MAJOR TOURNAMENT",
+  "2026-12-21",
+  "2026-12-23"
+ ],
+ "204485": [
+  "U13",
+  "U13A ALL STAR CELEBRATION",
+  "2026-12-22",
+  "2026-12-23"
+ ],
+ "204499": [
+  "U11",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204503": [
+  "U7",
+  "TNT TOURNAMENT - U7 C",
+  "2026-12-18",
+  "2026-12-22"
+ ],
+ "204507": [
+  "U9",
+  "TNT TOURNAMENT - U9 C",
+  "2026-12-18",
+  "2026-12-22"
+ ],
+ "204517": [
+  "U21",
+  "MISTLETOE CLASSIC - U21",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204519": [
+  "U13",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204521": [
+  "U15",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE CHARITY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204537": [
+  "U7",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204542": [
+  "U9",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204548": [
+  "U11",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204554": [
+  "U13",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204555": [
+  "U15",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204557": [
+  "U11",
+  "ABBOTSFORD U11 REC TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204559": [
+  "U13",
+  "ABBOTSFORD U13 REC TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204560": [
+  "U11",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204561": [
+  "U13",
+  "ICE CRUSHER TOURNAMENT - U13 C",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204564": [
+  "U15",
+  "U15A ALL STAR CELEBRATION",
+  "2027-01-02",
+  "2027-01-03"
+ ],
+ "204576": [
+  "U13",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204577": [
+  "U15",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204578": [
+  "U18",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204580": [
+  "U11",
+  "WINTER CLASSIC - POOL A",
+  "2026-12-27",
+  "2026-12-29"
+ ],
+ "204584": [
+  "U11",
+  "WINTER CLASSIC - POOL B",
+  "2026-12-27",
+  "2026-12-29"
+ ],
+ "204589": [
+  "U18",
+  "U18 \"C' FROZEN FACEOFF",
+  "2026-12-27",
+  "2026-12-29"
+ ],
+ "204590": [
+  "U13",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204591": [
+  "U11",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204592": [
+  "U7",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204594": [
+  "U13",
+  "FOR THE LOVE OF THE GAME Tournament",
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "204635": [
+  "U9",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204667": [
+  "U9",
+  "MISTLETOE CLASSIC - U9",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204668": [
+  "U7",
+  "MISTLETOE CLASSIC - U7",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204700": [
+  "U11",
+  "NORTH DELTA U11A WINTER CLASSIC - GROUP 1",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204701": [
+  "U11",
+  "NORTH DELTA U11A WINTER CLASSIC - GROUP 2",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204703": [
+  "U13",
+  "HOLIDAY BASH \"C\" TOURNAMENT - U13 C",
+  "2027-01-01",
+  "2027-01-03"
+ ],
+ "204704": [
+  "U18",
+  "HOLIDAY BASH \"C\" TOURNAMENT - U18 C",
+  "2027-01-01",
+  "2027-01-03"
+ ]
+}
+root=Path('public')
+zone=ZoneInfo('America/Vancouver')
+today=dt.datetime.now(zone).date().isoformat()
+cal=json.loads(Path('scores/PCAHA-schedule.json').read_text())
+feed=json.loads(Path('scores/PCAHA-all.json').read_text())
+lookup=cal.get('tournaments',{})
+games=defaultdict(dict)
+teams={}
+def norm(s):return re.sub('[^A-Z0-9]','',re.sub(r' \(\d+\) (?=U\d)', '',s.upper()))
+for div in ['u11','u13','u15','u17','u18']:
+    for t in json.loads((root/'data'/(div+'.json')).read_text())['teams'].values():
+        if t.get('publicPath'):teams[norm(t['n'])]=t
+for gid,r in lookup.items():
+    sid=r['id']
+    if not re.fullmatch(r'\d+',sid) or sid in ('199265','199394'):continue
+    if sid not in events:events[sid]=[r['age'],r['name'],r['date'],r['date']]
+    e=events[sid];e[2]=min(e[2],r['date']);e[3]=max(e[3],r['date'])
+    games[sid][gid]=dict(r,score=None)
+for r in feed:
+    gid=r['game_id']
+    if r['season']!='2026-27' or not re.fullmatch(r'U\d+T\d+',gid) or not r['status'].startswith('FINAL'):continue
+    if gid in lookup:sid=lookup[gid]['id']
+    else:
+        match=[k for k,(age,n,a,b) in events.items() if gid.startswith(age+'T') and norm(n)==norm(r['schedule']) and a<=r['date']<=b]
+        if len(match)!=1:continue
+        sid=match[0]
+    if sid not in events:continue
+    games[sid][gid]=dict(date=r['date'],away=r['away_team'],home=r['home_team'],time=r['status'],arena='',score=[r['away_score'],r['home_score']])
+css='''*{box-sizing:border-box}body{margin:0;background:#f1f5fb;color:#10244b;font:16px/1.5 system-ui}main{max-width:1080px;margin:auto;padding:20px}a{color:#1554ba;text-decoration:none;font-weight:750}a:hover{text-decoration:underline}header{margin:18px 0;padding:clamp(20px,4vw,42px);background:linear-gradient(115deg,#09234b,#155cb8);color:white;border-radius:22px}h1{font-size:clamp(26px,5vw,42px);line-height:1.14;margin:12px 0}h2{font-size:22px;margin:26px 0 12px}header a{color:white;text-decoration:underline}small,.tag{font-size:13px;font-weight:700}small{color:#506686}.tag{letter-spacing:1px;color:#a2f1e1}input,select,.button{max-width:100%;border:1px solid #cfdbeb;background:white;border-radius:12px;padding:12px;font:inherit;color:#143568}input{flex:1;min-width:150px}.button{display:inline-block;background:#087457;color:white;font-weight:700;border:none}nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}article{background:white;border:1px solid #d6e1f1;border-radius:16px;padding:17px;overflow-wrap:anywhere}h3{line-height:1.3;margin:10px 0}article p{margin:7px 0;color:#486085;font-size:14px}b{font-size:20px}img{vertical-align:middle}footer{margin:28px 0;color:#526888;font-size:14px}summary{cursor:pointer;font-weight:bold}section[hidden],article[hidden]{display:none}'''
+urls=[]
+def page(path,title,content):
+    dest=root/path.strip('/');dest.mkdir(parents=True,exist_ok=True)
+    url='https://rinkrank.net'+path;urls.append(url)
+    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank"><style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · Scores refresh with the nightly import. Coverage can be partial. Check the <a href="https://games.pcaha.ca/schedules">PCAHA directory</a> for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
+    (dest/'index.html').write_text(doc)
+def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
+def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
+def display(n):
+    t=teams.get(norm(n));return badge(t,28)+'<a href="'+esc(t['publicPath'])+'">'+esc(short(t))+'</a>' if t else esc(label(n))
+groups=['Happening now','Coming up','Completed']
+sections=[[],[],[]];attached=defaultdict(set)
+for sid,(age,name,a,b) in events.items():
+    idx=0 if a<=today<=b else 1 if a>today else 2
+    title=label(name);n=esc(title);path='/tournaments/'+sid+'/'
+    date=nice(a)+' – '+nice(b);official='https://games.pcaha.ca/schedules/'+sid
+    rows=sorted(games[sid].items(),key=lambda pair:(pair[1]['date'],pair[0]))
+    count=sum(r['score'] is not None for _,r in rows)
+    names=sorted({r[k] for _,r in rows for k in ['away','home']})
+    marks=''.join(badge(t,25) for t in [teams.get(norm(x)) for x in names][:5] if t)
+    info=f'{count} finals · {len(rows)-count} other listings' if rows else 'View official schedule ↗'
+    card=f'<article data-age="{age}" data-search="{esc(" ".join(names))}"><small>{age} · {date} · #{sid}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-age="{age}" data-search="{esc(" ".join(names))}"><small>{age} · {date} · #{sid}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
+    sections[idx].append((a,n,card))
+    share='https://api.whatsapp.com/send/?text='+quote(title+' · '+age+' · https://rinkrank.net'+path,safe='')
+    detail=f'<header><div class="tag">{age} · {date} · #{sid}</div><h1>{n}</h1><a href="{official}">Official PCAHA schedule ↗</a></header><nav><a class="button" href="{share}">Share on WhatsApp</a><a href="/tournaments/">All tournaments</a></nav>'
+    if not rows:detail+=f'<p>Games for this schedule are not yet available on RinkRank. <a href="{official}">See games and results on PCAHA ↗</a></p>'
+    for day in sorted({r['date'] for _,r in rows}):
+        detail+='<h2>'+nice(day)+'</h2><div class="grid">'
+        for gid,r in rows:
+            if r['date']!=day:continue
+            score=r['score'];status=r['time']
+            if not score and status.startswith('FINAL'):status='Final · score pending'
+            detail+=f'<article><small>{esc(status)} · {esc(gid)}</small>'
+            for i,k in enumerate(['away','home']):
+                team=r[k];t=teams.get(norm(team))
+                if t and idx!=2:attached[t['publicPath']].add(f'<a href="{path}">{n} · {date}</a>')
+                detail+=f'<div class="row"><p>{display(team)}</p><b>{score[i] if score else ""}</b></div>'
+            detail+='<small>'+esc(r['arena'])+'</small></article>'
+        detail+='</div>'
+    page(path,title+' · '+age+' · '+date,detail)
+hub='''<header><div class="tag">PCAHA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted({v[0] for v in events.values()},key=lambda x:int(x[1:])))+'</select></nav><p id="empty" hidden>No matching schedules. Try another age or tournament name.</p>'
+for i,group in enumerate(groups):
+    if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
+hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((age.value&&age.value!==c.dataset.age)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=filter</script>'''
+page('/tournaments/','PCAHA hockey tournaments, schedules and scores',hub)
+for path,links in attached.items():
+    p=root/path.strip('/')/'index.html'
+    if p.exists():p.write_text(p.read_text().replace('</h1>','</h1><p>Tournaments · '+' · '.join(sorted(links))+'</p>',1))
+p=root/'sitemap.xml';p.write_text(p.read_text().replace('</urlset>',''.join('<url><loc>'+url+'</loc></url>' for url in urls)+'</urlset>'))
+p=root/'v2/index.html'
+link='<a href="/tournaments/">Tournaments</a>'
+p.write_text(p.read_text().replace('<a href="/weekly/">',link+' · <a href="/weekly/">').replace('</header>','</header><div style="text-align:center;padding:8px;background:#e2efff"><a style="font-weight:750;color:#124888" href="/tournaments/">🏆 Tournaments · Schedules &amp; results →</a></div>',1))
+print('Tournament schedules',len(events),'games',sum(map(len,games.values())),'linked teams',len(attached))
