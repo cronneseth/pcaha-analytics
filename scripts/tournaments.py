@@ -160,6 +160,12 @@ events = {
   "2026-12-27",
   "2026-12-30"
  ],
+ "204164": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 1",
+  "2026-12-27",
+  "2026-12-30"
+ ],
  "204165": [
   "U18",
   "U18 REP MOUNTAIN MAYHEM - TIER 2",
@@ -259,6 +265,42 @@ events = {
  "204368": [
   "U13",
   "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U13 AAA",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204423": [
+  "U15",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U15 - TIER 1",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204424": [
+  "U15",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U15 - TIER 2",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204429": [
+  "U15",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U15 - TIER 3",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204431": [
+  "U18",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U18 - TIER 1",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204437": [
+  "U18",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U18 - TIER 2",
+  "2026-12-27",
+  "2026-12-30"
+ ],
+ "204441": [
+  "U18",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U18 - TIER 3",
   "2026-12-27",
   "2026-12-30"
  ],
@@ -561,7 +603,7 @@ for gid,r in lookup.items():
     games[sid][gid]=dict(r,score=None)
 for r in feed:
     gid=r['game_id']
-    if r['season']!='2026-27' or not re.fullmatch(r'U\d+T\d+',gid) or not r['status'].startswith('FINAL'):continue
+    if r['season']!='2026-27' or not re.fullmatch(r'U\d+(?:T|PQ)\d+',gid) or not r['status'].startswith('FINAL'):continue
     if gid in lookup:sid=lookup[gid]['id']
     else:
         match=[k for k,(age,n,a,b) in events.items() if gid.startswith(age+'T') and norm(n)==norm(r['schedule']) and a<=r['date']<=b]
@@ -576,7 +618,7 @@ LIVE='''<script>
 const el=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x};
 const id=location.pathname.split('/')[2],area=document.querySelector('#daily');
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const pack=await fetch('/tournament-results.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});
+const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/900000),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});
 if(!id){for(const card of document.querySelectorAll('article[data-age]')){
  const sid=card.querySelector('h3 a').pathname.split('/')[2],games=Object.values(pack[sid]||{});
  if(!games.length)continue;
