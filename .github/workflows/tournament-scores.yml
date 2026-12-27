@@ -1,0 +1,105 @@
+name: Tournament scores
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 7-23 * * *'
+      timezone: America/Vancouver
+permissions:
+  contents: write
+concurrency: tournament-scores
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/tournaments.py
+          sparse-checkout-cone-mode: false
+      - name: Only collect on listed tournament days
+        id: events
+        run: |
+          python3 - <<'PY'
+          import ast,datetime,json,os,zoneinfo
+          today=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).date().isoformat()
+          tree=ast.parse(open('scripts/tournaments.py').read())
+          events=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id','')=='events')
+          active=[k for k,v in events.items() if v[2]<=today<=v[3]]
+          print(today,len(active),'scheduled pools')
+          json.dump([today,active],open('active.json','w'))
+          if active:print('active=yes',file=open(os.environ['GITHUB_OUTPUT'],'a'))
+          PY
+      - if: steps.events.outputs.active == 'yes'
+        run: pip install playwright==1.56.0 && python -m playwright install --only-shell chromium
+      - name: Read team scores only from public calendar
+        if: steps.events.outputs.active == 'yes'
+        run: |
+          set -euo pipefail
+          if [[ -n "$(git ls-remote --heads origin refs/heads/tournament-results)" ]]; then
+            git fetch --depth=1 origin refs/heads/tournament-results
+            git show FETCH_HEAD:results.json > results.json
+          else
+            echo '{}' > results.json
+          fi
+          python3 - <<'PY'
+          import json,re,datetime
+          from playwright.sync_api import sync_playwright
+          day,active=json.load(open('active.json'))
+          results=json.load(open('results.json'))
+          stamp=datetime.date.fromisoformat(day).strftime('%b %-d')
+          seen=set();found=set();finals=0
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(timezone_id='America/Vancouver',locale='en-CA')
+              restricted=[]
+              page.on('response',lambda r: restricted.append(r.status) if r.status in (401,403,429) and 'spordle.com/api/' in r.url else None)
+              page.goto('https://games.pcaha.ca/games',wait_until='domcontentloaded')
+              page.get_by_text('Division',exact=True).first.wait_for()
+              for n in range(100):
+                  previous=None
+                  for attempt in range(60):
+                      if restricted:raise RuntimeError('Access restricted')
+                      rows=page.locator('.gamelist-row').evaluate_all('''els=>els.map(e=>[
+                          e.querySelector('.game-details > .text-muted')?.innerText||'',
+                          e.querySelector('a[href*="/schedules/"]')?.pathname.split('/').pop(),
+                          e.querySelector('.game-time')?.innerText||'',
+                          e.querySelector('.game-surface')?.innerText||'',
+                          [...e.querySelectorAll('.team-name')].map(x=>x.innerText),
+                          [...e.querySelectorAll('.result')].map(x=>x.innerText)])''')
+                      if rows and rows==previous and rows[0][0] not in seen and all(len(r[0].split('·'))>1 and r[0].split('·')[1].strip()==stamp for r in rows):break
+                      previous=rows;page.wait_for_timeout(700)
+                  else:raise RuntimeError('No stable public listing')
+                  seen.add(rows[0][0])
+                  for header,sid,time,arena,names,score in rows:
+                      if sid not in active or len(names)!=2 or not all(names):continue
+                      gid=header.split('·')[0].strip()
+                      if not re.fullmatch('[A-Za-z0-9_-]{2,32}',gid):continue
+                      found.add(sid)
+                      record=results.setdefault(sid,{})
+                      if re.search('CANCEL|POSTPON|SUSPEND',time,re.I):
+                          record.pop(gid,None);continue
+                      valid=time.startswith('FINAL') and len(score)==2 and all(re.fullmatch('[0-9]{1,2}',s) for s in score)
+                      if valid:finals+=1
+                      elif record.get(gid,{}).get('score') is not None:continue
+                      record[gid]=dict(date=day,away=names[0],home=names[1],time=time.split(' - ')[0],arena=arena,score=list(map(int,score)) if valid else None)
+                  nxt=page.locator('a[aria-label="Go to next page"]')
+                  if not nxt.count() or nxt.evaluate("a=>a.parentElement.classList.contains('disabled')"):break
+                  nxt.click()
+              else:raise RuntimeError('Page limit')
+              browser.close()
+          if restricted or not found:raise RuntimeError('No verified tournament coverage')
+          print(len(found),'schedules,',finals,'finals. Missing IDs:',sorted(set(active)-found))
+          json.dump(results,open('results.json','w'),sort_keys=True,ensure_ascii=False)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          blob=$(git hash-object -w results.json)
+          tree=$(printf '100644 blob %s\tresults.json\n' "$blob" | git mktree)
+          parent=()
+          if git rev-parse --verify -q FETCH_HEAD >/dev/null && git cat-file -e FETCH_HEAD:results.json 2>/dev/null; then
+            if [[ $(git rev-parse FETCH_HEAD:results.json) == "$blob" ]]; then exit 0; fi
+            parent=(-p FETCH_HEAD)
+          fi
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m 'Refresh public tournament results')
+          git push origin "$commit:refs/heads/tournament-results"
