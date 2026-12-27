@@ -549,7 +549,9 @@ games=defaultdict(dict)
 teams={}
 def norm(s):return re.sub('[^A-Z0-9]','',re.sub(r' \(\d+\) (?=U\d)', '',s.upper()))
 for div in ['u11','u13','u15','u17','u18']:
-    for t in json.loads((root/'data'/(div+'.json')).read_text())['teams'].values():
+    data=json.loads((root/'data'/(div+'.json')).read_text())
+    for t in data['teams'].values():
+        t['average']=data.get('avgGoals')
         if t.get('publicPath'):teams[norm(t['n'])]=t
 for gid,r in lookup.items():
     sid=r['id']
@@ -578,6 +580,40 @@ def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
 def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
 def display(n):
     t=teams.get(norm(n));return badge(t,28)+'<a href="'+esc(t['publicPath'])+'">'+esc(short(t))+'</a>' if t else esc(label(n))
+
+from model import flatten_for,TIE_FACTOR
+from scipy.stats import skellam
+
+def forecast(r):
+    # Approximate neutral-ice regulation outcomes from rounded league ratings.
+    if r['score'] or r['date']<today:return ''
+    m=re.match(r'(\d+:\d+\s*[AP]M)',r['time'],re.I)
+    if not m:return ''
+    start=dt.datetime.strptime(r['date']+' '+m[1].replace(' ',''),'%Y-%m-%d %I:%M%p').replace(tzinfo=zone)
+    if start<=dt.datetime.now(zone):return ''
+    a,h=[teams.get(norm(r[k])) for k in ['away','home']]
+    if not a or not h or not a.get('c') or a['c']!=h['c'] or a['id']==h['id']:return ''
+    gp=min(a.get('lgp') or 0,h.get('lgp') or 0)
+    if gp<5 or not all(t.get(k) for t in (a,h) for k in ('off','def','average')):return ''
+    x=a['off']*h['def']/a['average'];y=h['off']*a['def']/h['average']
+    odds=[skellam.sf(0,x,y),skellam.pmf(0,x,y),skellam.cdf(-1,x,y)]
+    odds=[float(v)**(1/flatten_for(gp)) for v in odds];odds[1]*=TIE_FACTOR
+    away,tie,home=[round(100*v/sum(odds)) for v in odds]
+    return f'<p class="odds" data-start="{int(start.timestamp()*1000)}">Away {away}% · Tie {100-away-home}% · Home {home}%</p>'
+
+def records(rows):
+    totals=defaultdict(Counter)
+    for _,r in rows:
+        if r['score'] is None:continue
+        for i,k in enumerate(('away','home')):
+            f,g=r['score'][i],r['score'][1-i];c=totals[r[k]]
+            c['W' if f>g else 'L' if f<g else 'T']+=1;c['gf']+=f;c['ga']+=g
+    if not totals:return ''
+    html='<details><summary>Team records · reported finals only</summary><p>Alphabetical, not official pool standings. W–L–T and goals for–against.</p>'
+    for team,c in sorted(totals.items()):
+        html+=f'<div class="row"><p>{display(team)}</p><strong>{c["W"]}–{c["L"]}–{c["T"]} · {c["gf"]}–{c["ga"]}</strong></div>'
+    return html+'</details>'
+
 groups=['Happening now','Coming up','Completed']
 sections=[[],[],[]];attached=defaultdict(set)
 for sid,(age,name,a,b) in events.items():
@@ -593,6 +629,8 @@ for sid,(age,name,a,b) in events.items():
     sections[idx].append((a,n,card))
     share='https://api.whatsapp.com/send/?text='+quote(title+' · '+age+' · https://rinkrank.net'+path,safe='')
     detail=f'<header><div class="tag">{age} · {date} · #{sid}</div><h1>{n}</h1><a href="{official}">Official PCAHA schedule ↗</a></header><nav><a class="button" href="{share}">Share on WhatsApp</a><a href="/tournaments/">All tournaments</a></nav>'
+    detail+=records(rows)
+    if rows:detail+='<p>First team listed is away. Estimates use neutral ice and league ratings for teams in the same category with at least five league games each. Ties are at the end of regulation.</p>'
     if not rows:detail+=f'<p>Games for this schedule are not yet available on RinkRank. <a href="{official}">See games and results on PCAHA ↗</a></p>'
     for day in sorted({r['date'] for _,r in rows}):
         detail+='<h2>'+nice(day)+'</h2><div class="grid">'
@@ -605,13 +643,15 @@ for sid,(age,name,a,b) in events.items():
                 team=r[k];t=teams.get(norm(team))
                 if t and idx!=2:attached[t['publicPath']].add(f'<a href="{path}">{n} · {date}</a>')
                 detail+=f'<div class="row"><p>{display(team)}</p><b>{score[i] if score else ""}</b></div>'
-            detail+='<small>'+esc(r['arena'])+'</small></article>'
+            detail+=forecast(r)+'<small>'+esc(r['arena'])+'</small></article>'
         detail+='</div>'
+    detail+='''<script>document.querySelectorAll(".odds").forEach(p=>{if(+p.dataset.start<=Date.now())p.hidden=true})</script>'''
     page(path,title+' · '+age+' · '+date,detail)
 hub='''<header><div class="tag">PCAHA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted({v[0] for v in events.values()},key=lambda x:int(x[1:])))+'</select></nav><p id="empty" hidden>No matching schedules. Try another age or tournament name.</p>'
 for i,group in enumerate(groups):
     if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
 hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((age.value&&age.value!==c.dataset.age)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=filter</script>'''
+hub+='<h2>Elsewhere in BC</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Scores here currently cover PCAHA schedules only.</article>'
 page('/tournaments/','PCAHA hockey tournaments, schedules and scores',hub)
 for path,links in attached.items():
     p=root/path.strip('/')/'index.html'
