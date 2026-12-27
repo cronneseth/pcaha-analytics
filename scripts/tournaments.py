@@ -585,13 +585,20 @@ if(!id){for(const card of document.querySelectorAll('article[data-age]')){
 }filter();return}
 const all=JSON.parse(document.querySelector('#baseline').textContent), extra=pack[id]||{};
 for(const [key,g] of Object.entries(extra))if(!all[key]||(g.date===day&&(g.score||!all[key].score)))all[key]=g;
-const played=Object.entries(all);if(!played.length)return;
+const played=Object.entries(all);if(!played.length&&!pack._tables?.[id])return;
 const stats=new Map();
 for(const [gid,g] of played){
  if(!g.score)continue;
  [g.away,g.home].forEach((name,i)=>{let s=stats.get(name)||[0,0,0,0,0,0];const f=g.score[i],a=g.score[1-i];s[0]++;s[f>a?1:f<a?2:3]++;s[4]+=f;s[5]+=a;stats.set(name,s)})
 }
-if(stats.size){const old=document.querySelector('details');if(old)old.hidden=true;
+const official=pack._tables?.[id];
+if(official?.groups?.length){
+ const old=document.querySelector('details');if(old)old.hidden=true;
+ area.append(el('h2','PCAHA standings'),el('small','Official order · Checked '+new Date(official.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific · Scroll for all columns'));
+ for(const group of official.groups){const wrap=el('div','');wrap.style.overflowX='auto';const table=el('table','');table.style.cssText='width:100%;text-align:center;background:white;border-spacing:0;font-size:14px;margin:12px 0';
+ group.forEach((values,i)=>{const row=el('tr','');values.forEach((v,j)=>{const cell=el(i?'td':'th',v);cell.style.cssText='padding:9px;border-bottom:1px solid #d6e1f1;'+(j===1?'min-width:175px;text-align:left;':'')+(group[0][j]==='PTS'?'font-weight:800;color:#084fb2;background:#e8f2ff':'');row.append(cell)});table.append(row)});wrap.append(table);area.append(wrap)}
+ if(official.groups.some(g=>g[0].includes('SP')))area.append(el('small','SP = sportsmanship points. Points and order follow PCAHA.'))
+}else if(stats.size){const old=document.querySelector('details');if(old)old.hidden=true;
  area.append(el('h2','Tournament standings'),el('small','Unofficial · Reported finals only. Sorted by wins, then team name. Pools, points and tiebreakers may differ.'));
  const wrap=el('div','');wrap.style.overflowX='auto';const table=el('table','');table.style.cssText='width:100%;text-align:left;background:white;border-spacing:8px;font-size:14px';
  const row=(list,tag)=>{const tr=el('tr','');list.forEach(v=>tr.append(el(tag,v)));table.append(tr)};
@@ -606,7 +613,7 @@ for(const [gid,g] of Object.entries(extra)){
  if(!missing.has(g.date))missing.set(g.date,[]);missing.get(g.date).push([gid,g]);
 }
 if(missing.size){document.querySelector('#unlisted')?.remove();for(const date of [...missing.keys()].sort()){
- const grid=el('div','','grid');area.append(el('h2',date+' · Additional listings'),grid);
+ const grid=el('div','','grid');area.append(el('h2',date+' · Games'),grid);
  for(const [gid,g] of missing.get(date)){const c=el('article','');grid.append(c);c.append(el('small',(!g.score&&g.time.startsWith('FINAL')?'Score pending':g.time)+' · '+gid));[g.away,g.home].forEach((team,i)=>{const r=el('div','','row');r.append(el('p',team),el('b',g.score?g.score[i]:''));c.append(r)});c.append(el('small',g.arena))}
 }}
 })().catch(()=>{const x=document.querySelector('#daily');if(x)x.textContent='In-day feed unavailable. Check the official schedule for the latest results.'});
