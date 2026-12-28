@@ -581,7 +581,7 @@ events = {
   "2027-01-03"
  ]
 }
-from bc_directory import FILE,SOURCES
+from bc_directory import FILE,SOURCES,NC_ENABLED
 directory=json.loads(FILE.read_text())
 island=json.loads(FILE.with_name('island.json').read_text())
 for key,entry in directory.items():
@@ -626,7 +626,8 @@ const id=location.pathname.split('/')[2],area=document.querySelector('#daily');
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/900000),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});
 if(!id){for(const card of document.querySelectorAll('article[data-age]')){
- const sid=card.querySelector('h3 a').pathname.split('/')[2],games=Object.values(pack[sid]||{});
+ const link=card.querySelector('h3 a');if(link.origin!==location.origin)continue;
+ const sid=link.pathname.split('/')[2],games=Object.values(pack[sid]||{});
  if(!games.length)continue;
  card.dataset.search+=' '+games.map(g=>g.home+' '+g.away).join(' ');
  card.querySelector('p').textContent=games.filter(g=>g.score).length+' finals / '+games.length+' games';
@@ -704,7 +705,7 @@ urls=[]
 def page(path,title,content):
     dest=root/path.strip('/');dest.mkdir(parents=True,exist_ok=True)
     url='https://rinkrank.net'+path;urls.append(url)
-    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank"><style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · Nightly import plus scheduled half-hour checks on listed tournament days from 7 AM to 11:59 PM. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
+    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank"><style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · PCAHA score checks run every 30 minutes from 7:13 AM to 11:43 PM on tournament days. Other regions link to official sources. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
     (dest/'index.html').write_text(doc)
 def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
 def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
@@ -767,7 +768,9 @@ for sid,(age,name,a,b) in events.items():
     marks=''.join(badge(t,25) for t in [teams.get(norm(x)) for x in names][:5] if t)
     info=f'{count} finals · {len(rows)-count} other listings' if rows else 'View official schedule ↗'
     card=f'<article data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
-    if not rows:
+    if sid.startswith('nc-') and not NC_ENABLED:
+        card=f'<article data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{n}</a></h3><p>Scores hosted by HiSports</p><a href="{official}">Official schedule &amp; results ↗</a></article>'
+    elif not rows:
         card=card.replace('</article>',f'<a href="{path}">Games &amp; results →</a></article>')
     sections[idx].append((a,n,card))
     share='https://api.whatsapp.com/send/?text='+quote(title+' · '+age+' · https://rinkrank.net'+path,safe='')

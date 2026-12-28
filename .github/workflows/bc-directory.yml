@@ -13,10 +13,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - run: pip install openpyxl==3.1.5 playwright==1.56.0 && python -m playwright install --only-shell chromium
+      - run: pip install playwright==1.56.0 && python -m playwright install --only-shell chromium
       - run: python scripts/bc_directory.py
-      - run: python scripts/bc_island.py
-        continue-on-error: true
+      # VIAHA currently returns 403 to cloud requests. Retain the verified workbook import.
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

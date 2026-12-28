@@ -4,7 +4,7 @@ import datetime as dt
 import json
 import re
 import time
-from bc_directory import FILE, SOURCES
+from bc_directory import FILE, SOURCES, NC_ENABLED
 
 ROWS = """els=>els.map(e=>[
  e.querySelector('.game-meta a')?.pathname.split('/').pop(),
@@ -116,6 +116,8 @@ def refresh(results, today):
     checked = results.setdefault("_regionalChecks", {})
     pending = []
     for sid, e in events.items():
+        if sid.startswith("nc-") and not NC_ENABLED:
+            continue
         active = e[2] <= today <= e[3]
         if not sid.startswith("nc-") and (
             active or (results.get(sid) and sid not in checked)

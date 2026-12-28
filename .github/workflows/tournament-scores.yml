@@ -32,7 +32,11 @@ jobs:
           today=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).date().isoformat()
           tree=ast.parse(open('scripts/tournaments.py').read())
           events=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id','')=='events')
+          import sys
+          sys.path.insert(0,'scripts')
+          from bc_directory import NC_ENABLED
           directory=json.load(open('scripts/bc_schedules.json'))
+          if not NC_ENABLED:directory={k:v for k,v in directory.items() if not k.startswith('nc-')}
           events.update({k:v for k,v in directory.items() if not k.startswith('nc-')})
           active={k:v[3] for k,v in events.items() if v[2]<=today<=v[3]}
           print(today,len(active),'scheduled pools')
