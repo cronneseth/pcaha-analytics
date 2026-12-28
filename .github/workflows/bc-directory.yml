@@ -1,0 +1,26 @@
+name: BC tournament directory
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 11 * * *'
+permissions:
+  contents: write
+concurrency: bc-directory
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install openpyxl==3.1.5 playwright==1.56.0 && python -m playwright install --only-shell chromium
+      - run: python scripts/bc_directory.py
+      - run: python scripts/bc_island.py
+        continue-on-error: true
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add scripts/bc_schedules.json scripts/island.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update public BC tournament schedules'
+          git push origin HEAD:main

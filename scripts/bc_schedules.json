@@ -1,0 +1,2270 @@
+{
+ "200712": [
+  "U11",
+  "U11A THANKSGIVING TOURNAMENT - GAMES - TIERS 2-4",
+  "2026-10-09",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "200723": [
+  "U11",
+  "U11A THANKSGIVING TOURNAMENT - PLAYOFFS - FLIGHT 1",
+  "2026-10-11",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "200724": [
+  "U11",
+  "U11A THANKSGIVING TOURNAMENT - PLAYOFFS - FLIGHT 2",
+  "2026-10-11",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "200725": [
+  "U11",
+  "U11A THANKSGIVING TOURNAMENT - PLAYOFFS - FLIGHT 3",
+  "2026-10-11",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201010": [
+  "U13",
+  "MISSION STARS U13 ICEBREAKER",
+  "2026-10-09",
+  "2026-10-11",
+  "Lower Mainland"
+ ],
+ "201017": [
+  "U13",
+  "FALL CLASSIC - U13A - GOLD TIER",
+  "2026-10-08",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201104": [
+  "Open",
+  "ICEBREAKER - POOL A",
+  "2026-10-09",
+  "2026-10-11",
+  "Lower Mainland"
+ ],
+ "201107": [
+  "Open",
+  "ICEBREAKER - POOL B",
+  "2026-10-09",
+  "2026-10-11",
+  "Lower Mainland"
+ ],
+ "201108": [
+  "U13",
+  "FALL CLASSIC - U13A - WHITE TIER",
+  "2026-10-09",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201110": [
+  "U13",
+  "FALL CLASSIC - U13A - BLACK TIER",
+  "2026-10-08",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201112": [
+  "U15",
+  "FALL CLASSIC - U15A - GOLD TIER",
+  "2026-10-08",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201133": [
+  "U11",
+  "ICE BREAKER REP TOURNAMENT - U11A - TIER 1",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201143": [
+  "U11",
+  "ICE BREAKER REP TOURNAMENT - U11A - TIER 2",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201145": [
+  "U11",
+  "ICE BREAKER REP TOURNAMENT - U11A - TIER 3",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201150": [
+  "U13",
+  "ICE BREAKER REP TOURNAMENT - U13A - TIER 1",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201157": [
+  "U13",
+  "ICE BREAKER REP TOURNAMENT - U13A - TIER 2",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201160": [
+  "U13",
+  "ICE BREAKER REP TOURNAMENT - U13A - TIER 3",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201219": [
+  "Open",
+  "WEST COAST FALL CLASSIC",
+  "2026-10-10",
+  "2026-10-11",
+  "Lower Mainland"
+ ],
+ "201259": [
+  "U15",
+  "U15A TURKEY TOURNEY - BELCARRA POOL",
+  "2026-10-09",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201303": [
+  "U15",
+  "FALL CLASSIC - U15A - WHITE TIER",
+  "2026-10-08",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201304": [
+  "U15",
+  "FALL CLASSIC - U15A - BLACK TIER",
+  "2026-10-08",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201313": [
+  "U15",
+  "U15A TURKEY TOURNEY - ROCKY POINT POOL",
+  "2026-10-09",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201334": [
+  "Open",
+  "ICE BREAKER TOURNAMENT",
+  "2026-10-10",
+  "2026-10-12",
+  "Lower Mainland"
+ ],
+ "201544": [
+  "U15",
+  "ABBOTSFORD U15 REC TOURNAMENT",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201838": [
+  "Open",
+  "COLETON NELSON MEMORIAL TOURNAMENT",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201900": [
+  "U13",
+  "PACIFIC COAST FEMALE REP CLASSIC - U13 TIER 1",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201905": [
+  "U13",
+  "PACIFIC COAST FEMALE REP CLASSIC - U13 TIER 2",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201913": [
+  "U13",
+  "PACIFIC COAST FEMALE REP CLASSIC - U13 TIER 3",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201924": [
+  "U15",
+  "PACIFIC COAST FEMALE REP CLASSIC - U15 TIER 1",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201927": [
+  "U18",
+  "PACIFIC COAST FEMALE REP CLASSIC - U18 TIER 1",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "201931": [
+  "U18",
+  "PACIFIC COAST FEMALE REP CLASSIC - U18 TIER 2",
+  "2026-10-23",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "202171": [
+  "Open",
+  "HOMETOWN HEROES - 13A",
+  "2026-10-22",
+  "2026-10-26",
+  "Lower Mainland"
+ ],
+ "202187": [
+  "Open",
+  "HOMETOWN HEROES - 15A",
+  "2026-10-22",
+  "2026-10-26",
+  "Lower Mainland"
+ ],
+ "202198": [
+  "U18",
+  "ABBOTSFORD U18 MEMORIAL TOURNAMENT",
+  "2026-11-06",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "202241": [
+  "Open",
+  "BARRACUDAS SHOWDOWN",
+  "2026-10-22",
+  "2026-10-25",
+  "Lower Mainland"
+ ],
+ "202465": [
+  "U18",
+  "U18 C MEMORIAL TOURNAMENT",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202567": [
+  "U15",
+  "TIM JARDINE MEMORIAL TOURNAMENT - U15A",
+  "2026-11-06",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "202588": [
+  "U18",
+  "TIM JARDINE MEMORIAL TOURNAMENT - U18A",
+  "2026-11-06",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "202607": [
+  "U13",
+  "REMEMBRANCE DAY CLASSIC - U13A - ROCKY POINT POOL",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202619": [
+  "U13",
+  "REMEMBRANCE DAY CLASSIC - U13A - BELCARRA POOL",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202675": [
+  "U13",
+  "GIL MARTIN U13 MEMORIAL TOURNAMENT",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202681": [
+  "U21",
+  "U21 BRAD BECKETT MEMORIAL TOURNAMENT",
+  "2026-11-12",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "202682": [
+  "U18",
+  "U18 BRAD BECKETT MEMORIAL TOURNAMENT",
+  "2026-11-12",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "202716": [
+  "U13",
+  "HOPE WILDCATS U13 TOURNAMENT",
+  "2026-11-20",
+  "2026-11-22",
+  "Lower Mainland"
+ ],
+ "202728": [
+  "U15",
+  "MISSION U15 FALLEN STARS",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202729": [
+  "Open",
+  "2026 REMEMBRANCE DAY CUP",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202755": [
+  "Open",
+  "CMHA GOLD CLASSIC",
+  "2026-11-11",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "202764": [
+  "U13",
+  "U13 C SUNSHINE COAST WINTER CLASSIC",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202811": [
+  "U13",
+  "U13 C FEMALE SUNSHINE COAST WINTER CLASSIC",
+  "2026-11-06",
+  "2026-11-08",
+  "Lower Mainland"
+ ],
+ "202835": [
+  "U15",
+  "Pat Quinn Classic - U15 AAA Elite Flight 1",
+  "2026-11-19",
+  "2026-11-22",
+  "Lower Mainland"
+ ],
+ "202977": [
+  "U11",
+  "19TH ANNUAL BURNABY FEMALE REMEMBRANCE TOURNAMENT - U11 C",
+  "2026-11-07",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "202978": [
+  "U13",
+  "19TH ANNUAL BURNABY FEMALE REMEMBRANCE TOURNAMENT - U13 C",
+  "2026-11-07",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "202984": [
+  "U15",
+  "Pat Quinn Classic - U15 AAA Elite Flight 2",
+  "2026-11-19",
+  "2026-11-22",
+  "Lower Mainland"
+ ],
+ "202985": [
+  "U15",
+  "19TH ANNUAL BURNABY FEMALE REMEMBRANCE TOURNAMENT - U15 C",
+  "2026-11-07",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "202987": [
+  "U18",
+  "19TH ANNUAL BURNABY FEMALE REMEMBRANCE TOURNAMENT - U18 C",
+  "2026-11-07",
+  "2026-11-09",
+  "Lower Mainland"
+ ],
+ "203008": [
+  "U11",
+  "ICE BREAKER \"C\" TOURNAMENT - U11",
+  "2026-11-13",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "203009": [
+  "U13",
+  "ICE BREAKER \"C\" TOURNAMENT - U13",
+  "2026-11-13",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "203010": [
+  "U15",
+  "ICE BREAKER \"C\" TOURNAMENT - U15",
+  "2026-11-13",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "203011": [
+  "U18",
+  "ICE BREAKER \"C\" TOURNAMENT - U18",
+  "2026-11-13",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "203034": [
+  "U11",
+  "MORGAN RIELLY U11 TOURNAMENT",
+  "2026-11-13",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "203110": [
+  "Open",
+  "REMEMBRANCE DAY CLASSIC",
+  "2026-11-11",
+  "2026-11-15",
+  "Lower Mainland"
+ ],
+ "203138": [
+  "U15",
+  "U15 JAMBOREE",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203158": [
+  "U13",
+  "U13 JAMBOREE",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203171": [
+  "Open",
+  "JOE MORELLATO MEMORIAL SCHOLARSHIP TOURNAMENT",
+  "2026-12-04",
+  "2026-12-14",
+  "Lower Mainland"
+ ],
+ "203173": [
+  "Open",
+  "JIM FRYER MEMORIAL SCHOLARSHIP TOURNAMENT",
+  "2027-01-30",
+  "2027-01-30",
+  "Lower Mainland"
+ ],
+ "203307": [
+  "Open",
+  "SUPERHEARTS",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203308": [
+  "U18",
+  "ABBOTSFORD U18 REC TOURNAMENT",
+  "2026-11-20",
+  "2026-11-22",
+  "Lower Mainland"
+ ],
+ "203423": [
+  "U9",
+  "BRIAN BRITTON MEMORIAL U9 TOURNAMENT",
+  "2026-12-04",
+  "2026-12-06",
+  "Lower Mainland"
+ ],
+ "203444": [
+  "U11",
+  "GIRLS WITH GOALS - U11C - POOL A",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203447": [
+  "U11",
+  "GIRLS WITH GOALS - U11C - POOL B",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203450": [
+  "U13",
+  "GIRLS WITH GOALS - U13C - POOL A",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203460": [
+  "U13",
+  "GIRLS WITH GOALS - U13C - POOL B",
+  "2026-11-27",
+  "2026-11-29",
+  "Lower Mainland"
+ ],
+ "203626": [
+  "U18",
+  "FRASER VALLEY U18 C SCHOLARSHIP TOURNAMENT",
+  "2027-01-04",
+  "2027-01-10",
+  "Lower Mainland"
+ ],
+ "203665": [
+  "U9",
+  "Candy Cane Tournament - U9",
+  "2026-12-19",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "203666": [
+  "U7",
+  "Candy Cane Tournament - U7",
+  "2026-12-19",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "203667": [
+  "U13",
+  "Winter Classic - U13",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "203668": [
+  "U15",
+  "Winter Classic - U15",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "203735": [
+  "U13",
+  "ABBOTSFORD U13 REP TOURNAMENT",
+  "2026-12-04",
+  "2026-12-06",
+  "Lower Mainland"
+ ],
+ "203835": [
+  "U17",
+  "PAT QUINN CLASSIC - U17 FLIGHT ONE",
+  "2026-12-28",
+  "2026-12-31",
+  "Lower Mainland"
+ ],
+ "203836": [
+  "U17",
+  "PAT QUINN CLASSIC - U17 FLIGHT TWO",
+  "2026-12-28",
+  "2026-12-31",
+  "Lower Mainland"
+ ],
+ "203837": [
+  "U15",
+  "PAT QUINN CLASSIC - U15",
+  "2026-12-28",
+  "2026-12-31",
+  "Lower Mainland"
+ ],
+ "203838": [
+  "U13",
+  "PAT QUINN CLASSIC - U13 FLIGHT ONE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "203839": [
+  "U13",
+  "PAT QUINN CLASSIC - U13 FLIGHT TWO",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "203840": [
+  "U13",
+  "PAT QUINN CLASSIC - U13 FEMALE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "203841": [
+  "U11",
+  "PAT QUINN CLASSIC - U11 FEMALE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "203845": [
+  "U11",
+  "HOPE WILDCATS U11 TOURNAMENT",
+  "2026-12-11",
+  "2026-12-13",
+  "Lower Mainland"
+ ],
+ "204157": [
+  "U13",
+  "2026 HERB HOUSE U13A MEMORIAL TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204158": [
+  "U18",
+  "2026 HERB HOUSE U18 C MEMORIAL TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204159": [
+  "U11",
+  "U11 C SUNSHINE COAST WINTER CLASSIC",
+  "2026-12-11",
+  "2026-12-13",
+  "Lower Mainland"
+ ],
+ "204160": [
+  "U11",
+  "U11 C FEMALE SUNSHINE COAST WINTER CLASSIC",
+  "2026-12-11",
+  "2026-12-13",
+  "Lower Mainland"
+ ],
+ "204164": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 1",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204165": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 2",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204166": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 3",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204167": [
+  "U18",
+  "U18 REP MOUNTAIN MAYHEM - TIER 4",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204265": [
+  "U9",
+  "CANDY CANE TOURNAMENT - U9",
+  "2026-12-19",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "204280": [
+  "U7",
+  "CANDY CANE TOURNAMENT - U7",
+  "2026-12-19",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "204281": [
+  "U11",
+  "TRI CITIES FEMALE REP CLASSIC - U11 A",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204282": [
+  "U13",
+  "TRI CITIES FEMALE REP CLASSIC - U13 A",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204283": [
+  "U15",
+  "TRI CITIES FEMALE REP CLASSIC - U15 A",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204285": [
+  "U18",
+  "TRI CITIES FEMALE REP CLASSIC - U18 A",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204287": [
+  "U7",
+  "WINTER BREAK TOURNAMENT - U7",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204289": [
+  "U9",
+  "WINTER BREAK TOURNAMENT - U9 MAJOR",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204290": [
+  "U9",
+  "WINTER BREAK TOURNAMENT - U9 MINOR",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204324": [
+  "U11",
+  "U11A ALL-STAR CELEBRATION",
+  "2026-12-21",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "204342": [
+  "Open",
+  "WINTER CLASSIC",
+  "2026-12-27",
+  "2026-12-29",
+  "Lower Mainland"
+ ],
+ "204343": [
+  "U9",
+  "NORTH DELTA U9 WINTER CLASSIC - MINOR",
+  "2026-12-19",
+  "2026-12-21",
+  "Lower Mainland"
+ ],
+ "204346": [
+  "U9",
+  "NORTH DELTA U9 WINTER CLASSIC - MAJOR",
+  "2026-12-19",
+  "2026-12-21",
+  "Lower Mainland"
+ ],
+ "204368": [
+  "U13",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U13 AAA",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204423": [
+  "U15",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U15 - TIER 1",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204424": [
+  "U15",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U15 - TIER 2",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204429": [
+  "U15",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U15 - TIER 3",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204431": [
+  "U18",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U18 - TIER 1",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204437": [
+  "U18",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U18 - TIER 2",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204441": [
+  "U18",
+  "RICHMOND INTERNATIONAL ICE HOCKEY TOURNAMENT - U18 - TIER 3",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204443": [
+  "U7",
+  "FEMALE HOLIDAY CLASSIC - U7",
+  "2026-12-19",
+  "2026-12-21",
+  "Lower Mainland"
+ ],
+ "204444": [
+  "U9",
+  "FEMALE HOLIDAY CLASSIC - U9 - FULL ICE",
+  "2026-12-19",
+  "2026-12-21",
+  "Lower Mainland"
+ ],
+ "204445": [
+  "U9",
+  "FEMALE HOLIDAY CLASSIC - U9 - HALF ICE",
+  "2026-12-19",
+  "2026-12-21",
+  "Lower Mainland"
+ ],
+ "204457": [
+  "U13",
+  "PIRATES CUP TOURNAMENT - U13 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204458": [
+  "U15",
+  "PIRATES CUP TOURNAMENT - U15 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204460": [
+  "U18",
+  "PIRATES CUP TOURNAMENT - U18 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204462": [
+  "U15",
+  "ICE CRUSHER TOURNAMENT - U15 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204471": [
+  "U11",
+  "ABBOTSFORD U11 REP TOURNAMENT",
+  "2026-12-18",
+  "2026-12-20",
+  "Lower Mainland"
+ ],
+ "204473": [
+  "U13",
+  "WINTER CLASSIC - U13 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204477": [
+  "U15",
+  "WINTER CLASSIC - U15 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204479": [
+  "U7",
+  "ABBOTSFORD U7 MAJOR/MINOR TOURNAMENT",
+  "2026-12-21",
+  "2026-12-23",
+  "Lower Mainland"
+ ],
+ "204480": [
+  "U9",
+  "ABBOTSFORD U9 MAJOR TOURNAMENT",
+  "2026-12-21",
+  "2026-12-23",
+  "Lower Mainland"
+ ],
+ "204485": [
+  "U13",
+  "U13A ALL STAR CELEBRATION",
+  "2026-12-22",
+  "2026-12-23",
+  "Lower Mainland"
+ ],
+ "204499": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204503": [
+  "U7",
+  "TNT TOURNAMENT - U7 C",
+  "2026-12-18",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "204507": [
+  "U9",
+  "TNT TOURNAMENT - U9 C",
+  "2026-12-18",
+  "2026-12-22",
+  "Lower Mainland"
+ ],
+ "204517": [
+  "U21",
+  "MISTLETOE CLASSIC - U21",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204519": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204521": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE CHARITY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204537": [
+  "Open",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204542": [
+  "Open",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204548": [
+  "Open",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204554": [
+  "Open",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204555": [
+  "Open",
+  "ANGELS ON ICE",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204557": [
+  "U11",
+  "ABBOTSFORD U11 REC TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204559": [
+  "U13",
+  "ABBOTSFORD U13 REC TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204560": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204561": [
+  "U13",
+  "ICE CRUSHER TOURNAMENT - U13 C",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204564": [
+  "U15",
+  "U15A ALL STAR CELEBRATION",
+  "2027-01-02",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204576": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204577": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204578": [
+  "Open",
+  "VANCOUVER MINOR 19TH ANNUAL CANUCK PLACE HOCKEY TOURNAMENT",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204580": [
+  "Open",
+  "WINTER CLASSIC - POOL A",
+  "2026-12-27",
+  "2026-12-29",
+  "Lower Mainland"
+ ],
+ "204584": [
+  "Open",
+  "WINTER CLASSIC - POOL B",
+  "2026-12-27",
+  "2026-12-29",
+  "Lower Mainland"
+ ],
+ "204589": [
+  "U18",
+  "U18 \"C' FROZEN FACEOFF",
+  "2026-12-27",
+  "2026-12-29",
+  "Lower Mainland"
+ ],
+ "204590": [
+  "Open",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204591": [
+  "Open",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204592": [
+  "Open",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204594": [
+  "Open",
+  "FOR THE LOVE OF THE GAME Tournament",
+  "2026-12-30",
+  "2026-12-31",
+  "Lower Mainland"
+ ],
+ "204635": [
+  "Open",
+  "WINTER ROUND UP",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204667": [
+  "U9",
+  "MISTLETOE CLASSIC - U9",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204668": [
+  "U7",
+  "MISTLETOE CLASSIC - U7",
+  "2026-12-27",
+  "2026-12-30",
+  "Lower Mainland"
+ ],
+ "204700": [
+  "U11",
+  "NORTH DELTA U11A WINTER CLASSIC - GROUP 1",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204701": [
+  "U11",
+  "NORTH DELTA U11A WINTER CLASSIC - GROUP 2",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204703": [
+  "U13",
+  "HOLIDAY BASH \"C\" TOURNAMENT - U13 C",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204704": [
+  "U18",
+  "HOLIDAY BASH \"C\" TOURNAMENT - U18 C",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "204726": [
+  "Open",
+  "HOLIDAY BASH \"C\" TOURNAMENT",
+  "2027-01-01",
+  "2027-01-03",
+  "Lower Mainland"
+ ],
+ "nc-198536": [
+  "U9",
+  "WLMHA U9 PUCKAPALOOZA TOURNAMENT",
+  "2027-02-19",
+  "2027-02-21",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198537": [
+  "U11",
+  "WLMHA U11 FEBURARY FACEOFF TOURNAMENT",
+  "2027-02-05",
+  "2027-02-07",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198538": [
+  "U13",
+  "WLMHA U13 FALL FREEZE TOURNAMENT",
+  "2026-11-06",
+  "2026-11-08",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198539": [
+  "U15",
+  "WLMHA U15 JANUARY FACE OFF TOURNAMENT",
+  "2027-01-22",
+  "2027-01-24",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198540": [
+  "U18",
+  "WLMHA U18 FROSTBITE FACEOFF TOURNAMENT",
+  "2027-02-12",
+  "2027-02-14",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198541": [
+  "U11",
+  "WLMHA U11 DEV NOVEMBER KNOCK OUT TOURNAMENT",
+  "2026-11-13",
+  "2026-11-15",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198542": [
+  "U13",
+  "WLMHA U13T2/3 TOURNAMENT",
+  "2026-12-04",
+  "2026-12-06",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198543": [
+  "U15",
+  "WLMHA U15T2/3 TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Northern BC & Cariboo"
+ ],
+ "nc-198544": [
+  "U18",
+  "WLMHA U18T2/3 TOURNAMENT",
+  "2026-11-27",
+  "2026-11-29",
+  "Northern BC & Cariboo"
+ ],
+ "nc-200659": [
+  "U13",
+  "Greater Vernon U13 Tier 2 Fall Classic",
+  "2026-10-09",
+  "2026-10-11",
+  "Okanagan & Interior"
+ ],
+ "nc-200713": [
+  "U13",
+  "Showdown at the Lake U13",
+  "2026-10-09",
+  "2026-10-12",
+  "Okanagan & Interior"
+ ],
+ "nc-200714": [
+  "U15",
+  "Showdown at the Lake U15 A",
+  "2026-10-09",
+  "2026-10-12",
+  "Okanagan & Interior"
+ ],
+ "nc-200715": [
+  "U15",
+  "Showdown at the Lake U15 AA",
+  "2026-10-09",
+  "2026-10-12",
+  "Okanagan & Interior"
+ ],
+ "nc-200716": [
+  "U18",
+  "Showdown at the Lake U18",
+  "2026-10-09",
+  "2026-10-12",
+  "Okanagan & Interior"
+ ],
+ "nc-200718": [
+  "Open",
+  "Battle at Boucherie",
+  "2026-10-09",
+  "2026-10-12",
+  "Okanagan & Interior"
+ ],
+ "nc-200997": [
+  "U15",
+  "Summerland U15 Rec Tournament",
+  "2026-10-16",
+  "2026-10-18",
+  "Okanagan & Interior"
+ ],
+ "nc-201095": [
+  "U18",
+  "PMHA U18 Tier 3 Tournament",
+  "2026-10-16",
+  "2026-10-18",
+  "Okanagan & Interior"
+ ],
+ "nc-201152": [
+  "U18",
+  "Quesnel U-18 Rep Tournament",
+  "2026-10-16",
+  "2026-10-18",
+  "Northern BC & Cariboo"
+ ],
+ "nc-201169": [
+  "U11",
+  "Greater Vernon U11 Dev C Harvest Classic",
+  "2026-10-16",
+  "2026-10-18",
+  "Okanagan & Interior"
+ ],
+ "nc-201172": [
+  "U11",
+  "Greater Vernon U11 Dev A Harvest Classic",
+  "2026-10-16",
+  "2026-10-18",
+  "Okanagan & Interior"
+ ],
+ "nc-201350": [
+  "U15",
+  "Battle in the Valley U15 Tier 3",
+  "2026-10-16",
+  "2026-10-18",
+  "Okanagan & Interior"
+ ],
+ "nc-201352": [
+  "U15",
+  "GREATER TRAIL U15 RECREATIONAL TOURNAMENT",
+  "2026-11-20",
+  "2026-11-22",
+  "Kootenays"
+ ],
+ "nc-201353": [
+  "U15",
+  "GREATER TRAIL U15A TOURNAMENT",
+  "2026-11-27",
+  "2026-11-29",
+  "Kootenays"
+ ],
+ "nc-201354": [
+  "U11",
+  "GREATER TRAIL U11A TOURNAMENT",
+  "2026-12-04",
+  "2026-12-06",
+  "Kootenays"
+ ],
+ "nc-201355": [
+  "U18",
+  "GREATER TRAIL U18A TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Kootenays"
+ ],
+ "nc-201356": [
+  "U13",
+  "GREATER TRAIL U13A TOURNAMENT",
+  "2027-01-15",
+  "2027-01-17",
+  "Kootenays"
+ ],
+ "nc-201357": [
+  "U13",
+  "GREATER TRAIL U13 RECREATIONAL TOURNAMENT",
+  "2027-01-22",
+  "2027-01-24",
+  "Kootenays"
+ ],
+ "nc-201358": [
+  "U18",
+  "GREATER TRAIL U18 RECREATIONAL TOURNAMENT",
+  "2027-01-29",
+  "2027-01-31",
+  "Kootenays"
+ ],
+ "nc-201359": [
+  "U18",
+  "WEST KOOTENAY U18A WILDCATS TOURNAMENT",
+  "2027-02-05",
+  "2027-02-07",
+  "Kootenays"
+ ],
+ "nc-201360": [
+  "U11",
+  "GREATER TRAIL U11 RECREATIONAL TOURNAMENT",
+  "2027-02-12",
+  "2027-02-14",
+  "Kootenays"
+ ],
+ "nc-201759": [
+  "U13",
+  "Penticton U13 Rec Tournament",
+  "2026-10-23",
+  "2026-10-25",
+  "Okanagan & Interior"
+ ],
+ "nc-201869": [
+  "U13",
+  "NELSON U13A TOURNAMENT",
+  "2026-10-16",
+  "2026-10-18",
+  "Kootenays"
+ ],
+ "nc-201883": [
+  "U11",
+  "NELSON U11 RECREATIONAL TOURNAMENT",
+  "2026-11-13",
+  "2026-11-15",
+  "Kootenays"
+ ],
+ "nc-201884": [
+  "U13",
+  "NELSON U13 RECREATIONAL TOURNAMENT",
+  "2026-11-27",
+  "2026-11-29",
+  "Kootenays"
+ ],
+ "nc-201885": [
+  "U15",
+  "NELSON U15 RECREATIONAL TOURNAMENT",
+  "2026-12-11",
+  "2026-12-13",
+  "Kootenays"
+ ],
+ "nc-201887": [
+  "U7/U9",
+  "NELSON U7/U9 EVEREST CONBOY TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Kootenays"
+ ],
+ "nc-201923": [
+  "U18",
+  "Summerland U18 Rec Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-201941": [
+  "U13",
+  "Battle at Boucherie U13 A",
+  "2026-10-23",
+  "2026-10-25",
+  "Okanagan & Interior"
+ ],
+ "nc-201955": [
+  "U15",
+  "Battle in the Valley U15 Rec",
+  "2026-10-23",
+  "2026-10-25",
+  "Okanagan & Interior"
+ ],
+ "nc-202013": [
+  "U18",
+  "Winfield U18 Tier 3 Tournament",
+  "2026-10-23",
+  "2026-10-25",
+  "Okanagan & Interior"
+ ],
+ "nc-202019": [
+  "U15",
+  "Quesnel Minor Hockey U-15 Rep Tournament",
+  "2026-10-23",
+  "2026-10-25",
+  "Northern BC & Cariboo"
+ ],
+ "nc-202073": [
+  "U18",
+  "NOMHA U18 REC Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202194": [
+  "U13",
+  "NOMHA U13 T3 Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-202196": [
+  "U15",
+  "NOMHA U15 T3 Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-202197": [
+  "U11",
+  "NOMHA U11 DEV C Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-202199": [
+  "U13",
+  "Lumby U13 Rec Tournament",
+  "2026-10-23",
+  "2026-10-25",
+  "Okanagan & Interior"
+ ],
+ "nc-202207": [
+  "U18",
+  "Battle in the Valley U18 Tier 2",
+  "2026-10-30",
+  "2026-11-01",
+  "Okanagan & Interior"
+ ],
+ "nc-202208": [
+  "U15",
+  "Penticton U15 Tier 2 Tournament",
+  "2026-10-30",
+  "2026-11-01",
+  "Okanagan & Interior"
+ ],
+ "nc-202243": [
+  "U18",
+  "Battle at Boucherie U18 Rec Tournament",
+  "2026-10-30",
+  "2026-11-01",
+  "Okanagan & Interior"
+ ],
+ "nc-202494": [
+  "U18",
+  "Northern Showdown (Quesnel) U-18 Recreational Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Northern BC & Cariboo"
+ ],
+ "nc-202559": [
+  "U11",
+  "CASTLEGAR U11 RECREATIONAL TOURNAMENT",
+  "2026-11-27",
+  "2026-11-29",
+  "Kootenays"
+ ],
+ "nc-202563": [
+  "U15",
+  "Rumble in the Jungle U15 Tier 2 Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202621": [
+  "U15",
+  "West Kelowna U15 Tier 2 Tournament",
+  "2026-11-06",
+  "2026-11-09",
+  "Okanagan & Interior"
+ ],
+ "nc-202627": [
+  "U18",
+  "Revelstoke Grizzlies U18 AA Tournament Oct 29",
+  "2026-10-29",
+  "2026-11-01",
+  "Okanagan & Interior"
+ ],
+ "nc-202671": [
+  "U18",
+  "Penticton U18 Tier 2 Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-202688": [
+  "U13",
+  "Greater Vernon U13 A Female Fall Classic",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202699": [
+  "U13",
+  "Winfield U13 Tier 3 Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202730": [
+  "U13",
+  "Penticton U13 Tier 2 Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-202735": [
+  "U11",
+  "100 Mile House U11 Rec Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Northern BC & Cariboo"
+ ],
+ "nc-202737": [
+  "U15",
+  "West Kelowna U15 Tier 3 Tournament",
+  "2026-11-06",
+  "2026-11-09",
+  "Okanagan & Interior"
+ ],
+ "nc-202743": [
+  "U15",
+  "Greater Vernon U15 T2 Fall Classic",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-202765": [
+  "U13",
+  "Battle in the Valley U13 Tier 3",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202766": [
+  "U13",
+  "Battle in the Valley U13 Tier 4",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202768": [
+  "U18",
+  "Greater Vernon U18 Tier 2 Fall Classic",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-202815": [
+  "U15",
+  "Clearwater U15 Rec Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-202875": [
+  "U15",
+  "100 Mile U15 Rec Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Northern BC & Cariboo"
+ ],
+ "nc-202897": [
+  "U15",
+  "NOMHA U15 Rec Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-202901": [
+  "U15",
+  "Merritt U15 Rec Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-202903": [
+  "U11",
+  "Revelstoke U11 Rec Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-202908": [
+  "U13",
+  "South Okanagan U13 Rec Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-202968": [
+  "U11",
+  "South Ok U11 Female Rec Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-203005": [
+  "U15",
+  "Lumby U15 Rec Female Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-203007": [
+  "U15",
+  "Lumby U15 Recreation Tournament",
+  "2026-11-06",
+  "2026-11-08",
+  "Okanagan & Interior"
+ ],
+ "nc-203020": [
+  "U18",
+  "Salmon Arm U18 Rec Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-203021": [
+  "U13",
+  "Kelowna Shaun Crosby Memorial U13 Rec Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-203028": [
+  "U11",
+  "Greater Vernon U11 Female Festival",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203029": [
+  "U13",
+  "Greater Vernon U13 Female Festival",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203030": [
+  "U18",
+  "Greater Vernon U18 Female Festival",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203035": [
+  "U13",
+  "Greater Vernon U13 T1 Coca Cola Classic",
+  "2027-02-11",
+  "2027-02-14",
+  "Okanagan & Interior"
+ ],
+ "nc-203039": [
+  "U15",
+  "Greater Vernon U15 AA Kings Cup",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203103": [
+  "U11",
+  "Clearwater U11 Rec Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-203108": [
+  "U13",
+  "Summerland U13 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203131": [
+  "U15",
+  "PGMHA U15 Cougars Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Northern BC & Cariboo"
+ ],
+ "nc-203140": [
+  "U13",
+  "Revelstoke U13 Rec Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203141": [
+  "U13",
+  "Revelstoke U13 Tier 4 Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-203143": [
+  "U18",
+  "Greater Vernon U18 Rec Winter Showdown",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-203184": [
+  "U15",
+  "Battle in the Valley U15 Tier 2",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203194": [
+  "U11",
+  "Salmon Arm U11 Dev Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203195": [
+  "U11",
+  "Salmon Arm U11 Female Dev Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203207": [
+  "Open",
+  "Novas Winter Female Rep Series",
+  "2026-11-13",
+  "2026-11-15",
+  "Okanagan & Interior"
+ ],
+ "nc-203209": [
+  "U15",
+  "Winfield U15 T3 Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203231": [
+  "U13",
+  "Quesnel Rink Rumble U-13 Recreational Tournament",
+  "2026-11-13",
+  "2026-11-15",
+  "Northern BC & Cariboo"
+ ],
+ "nc-203309": [
+  "U11",
+  "West Kelowna U11 Dev 1 Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203310": [
+  "U11",
+  "West Kelowna U11 Dev 2 Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203383": [
+  "U18",
+  "Kelowna Owen Pavan Memorial U18 Rec Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203384": [
+  "U15",
+  "Revelstoke U15 Female Grizzlies Rec Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203406": [
+  "U11",
+  "Penticton U11 Rec Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203411": [
+  "U13",
+  "Merritt U13 Rec Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203435": [
+  "U15",
+  "Valemount Minor Hockey Association U15 Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Northern BC & Cariboo"
+ ],
+ "nc-203577": [
+  "U18",
+  "Clearwater U18 Rec Tournament",
+  "2026-11-20",
+  "2026-11-22",
+  "Okanagan & Interior"
+ ],
+ "nc-203582": [
+  "U11",
+  "Shu Showdown Salmon Arm U11 Rec Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Okanagan & Interior"
+ ],
+ "nc-203584": [
+  "U9",
+  "Greater Vernon U9 Winter Rush",
+  "2027-01-02",
+  "2027-01-03",
+  "Okanagan & Interior"
+ ],
+ "nc-203585": [
+  "U15",
+  "Greater Vernon U15 Rec Winter Classic",
+  "2027-01-08",
+  "2027-01-10",
+  "Okanagan & Interior"
+ ],
+ "nc-203586": [
+  "U11",
+  "Greater Vernon U11 No Guts No Glory",
+  "2027-01-15",
+  "2027-01-17",
+  "Okanagan & Interior"
+ ],
+ "nc-203587": [
+  "U13",
+  "Greater Vernon U13 Ice Crusher Classic",
+  "2027-01-22",
+  "2027-01-24",
+  "Okanagan & Interior"
+ ],
+ "nc-203631": [
+  "U15",
+  "Quesnel U-15 Recreation Tournament",
+  "2026-11-27",
+  "2026-11-29",
+  "Northern BC & Cariboo"
+ ],
+ "nc-203661": [
+  "U13",
+  "Clearwater U13 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203662": [
+  "U11",
+  "Showdown at the Lake Kelowna U11 Female Development Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203675": [
+  "U18",
+  "100 Mile U18 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Northern BC & Cariboo"
+ ],
+ "nc-203682": [
+  "U13",
+  "Penticton U13 Female Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203684": [
+  "U15",
+  "Penticton U15 Female Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203685": [
+  "U18",
+  "Penticton U18 Female Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203691": [
+  "U15",
+  "U15 AAA Warrior Ultimate Challenge Tournament",
+  "2026-12-03",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203702": [
+  "U18",
+  "Winfield U18 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203725": [
+  "U15",
+  "Cranbrook U15 Tier 4 Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Kootenays"
+ ],
+ "nc-203753": [
+  "U11",
+  "Merritt U11 Dev",
+  "2026-11-27",
+  "2026-11-28",
+  "Okanagan & Interior"
+ ],
+ "nc-203850": [
+  "U18",
+  "Merritt U18 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-203992": [
+  "U18",
+  "Battle in the Valley Kelowna U18 Tier 3 Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-203998": [
+  "U13",
+  "Penticton U13 Tier 3 Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204021": [
+  "U11",
+  "Lumby U11 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-204032": [
+  "U18",
+  "South Ok U18 Rec Tournament",
+  "2026-12-04",
+  "2026-12-06",
+  "Okanagan & Interior"
+ ],
+ "nc-204047": [
+  "U13",
+  "CASTLEGAR U13A TIER 3 TOURNAMENT",
+  "2027-02-05",
+  "2027-02-07",
+  "Kootenays"
+ ],
+ "nc-204048": [
+  "U13",
+  "CASTLEGAR U13 RECREATIONAL TOURNAMENT",
+  "2026-12-11",
+  "2026-12-13",
+  "Kootenays"
+ ],
+ "nc-204051": [
+  "U7/U9",
+  "CASTLEGAR U7/U9 TOURNAMENT",
+  "2027-01-15",
+  "2027-01-17",
+  "Kootenays"
+ ],
+ "nc-204052": [
+  "U11",
+  "CASTLEGAR U11 RECREATIONAL TOURNAMENT",
+  "2027-01-29",
+  "2027-01-31",
+  "Kootenays"
+ ],
+ "nc-204053": [
+  "U9",
+  "CASTLEGAR U9 FULL ICE TOURNAMENT",
+  "2027-03-12",
+  "2027-03-14",
+  "Kootenays"
+ ],
+ "nc-204075": [
+  "U9",
+  "Penticton U9 Reindeer Rumble Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Okanagan & Interior"
+ ],
+ "nc-204078": [
+  "U15",
+  "PGMHA U15-H1 Recreational Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204085": [
+  "U15",
+  "PGMHA U15-H2 Recreational Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204086": [
+  "U9",
+  "PGMHA U9 Tournament Schedule",
+  "2026-12-18",
+  "2026-12-20",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204096": [
+  "U13",
+  "Sicamous Nest Fest U13 Tier 4 Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204117": [
+  "U13",
+  "Logan Lake U13 Rec Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204136": [
+  "U11",
+  "Quesnel Minor Hockey U-11 Recreation Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204172": [
+  "Open",
+  "Shuswap Jingle-Brawl",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204173": [
+  "U9",
+  "Salmon Arm U9 Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Okanagan & Interior"
+ ],
+ "nc-204208": [
+  "U15",
+  "South Ok U15 Rep Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204236": [
+  "U11",
+  "Sicamous U11 Rec Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Okanagan & Interior"
+ ],
+ "nc-204269": [
+  "U9",
+  "Clearwater U9 Tournament",
+  "2026-12-12",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204272": [
+  "U11",
+  "Merritt U11 Rec Tournament",
+  "2026-12-11",
+  "2026-12-13",
+  "Okanagan & Interior"
+ ],
+ "nc-204274": [
+  "U9",
+  "Summerland U9 Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "Okanagan & Interior"
+ ],
+ "nc-204276": [
+  "U13",
+  "Penticton U13 Female A Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "Okanagan & Interior"
+ ],
+ "nc-204277": [
+  "U15",
+  "Penticton U15 Female A Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "Okanagan & Interior"
+ ],
+ "nc-204278": [
+  "U18",
+  "Penticton U18 Female A Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "Okanagan & Interior"
+ ],
+ "nc-204296": [
+  "U13",
+  "Lumby U13 T4 Monashee Classic",
+  "2026-12-18",
+  "2026-12-20",
+  "Okanagan & Interior"
+ ],
+ "nc-204302": [
+  "U13",
+  "NOMHA U13 Rec Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "Okanagan & Interior"
+ ],
+ "nc-204303": [
+  "U11",
+  "NOMHA U11 Rec Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Okanagan & Interior"
+ ],
+ "nc-204304": [
+  "U18",
+  "NOMHA U18 T3 Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "Okanagan & Interior"
+ ],
+ "nc-204330": [
+  "U18",
+  "PGMHA U18 Recreational Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204377": [
+  "U18",
+  "Quesnel U-18 Blades of Glory Tournament",
+  "2026-12-18",
+  "2026-12-20",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204464": [
+  "U11",
+  "Battle in the Valley U11 Rec Kelowna Tournament",
+  "2027-01-01",
+  "2027-01-03",
+  "Okanagan & Interior"
+ ],
+ "nc-204465": [
+  "U11",
+  "PGMHA U11 Development Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204520": [
+  "U13",
+  "PGMHA U13 T3 Cougars Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204524": [
+  "U13",
+  "SALMON ARM U13 RECREATION NEW YEARS CLASSIC TOURNAMENT",
+  "2027-01-01",
+  "2027-01-03",
+  "Okanagan & Interior"
+ ],
+ "nc-204562": [
+  "U9",
+  "PENTICTON U9 FEMALE RECREATION TOURNAMENT",
+  "2027-01-01",
+  "2027-01-03",
+  "Okanagan & Interior"
+ ],
+ "nc-204563": [
+  "U11",
+  "PENTICTON U11 FEMALE RECREATION TOURNAMENT",
+  "2027-01-01",
+  "2027-01-03",
+  "Okanagan & Interior"
+ ],
+ "nc-204566": [
+  "U15",
+  "PENTICTON U15 RECREATION TOURNAMENT",
+  "2027-02-05",
+  "2027-02-07",
+  "Okanagan & Interior"
+ ],
+ "nc-204569": [
+  "U13",
+  "PENTICTON U13 TIER 1 TOURNAMENT",
+  "2027-01-15",
+  "2027-01-17",
+  "Okanagan & Interior"
+ ],
+ "nc-204593": [
+  "U13",
+  "KELOWNA U13 TIER 2 BATTLE IN THE VALLEY TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Okanagan & Interior"
+ ],
+ "nc-204634": [
+  "U13",
+  "Quesnel Minor Hockey U-13 Rep Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204691": [
+  "U15",
+  "PENTICTON U15 TIER 3 FROSTBITE CLASSIC TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Okanagan & Interior"
+ ],
+ "nc-204711": [
+  "U15",
+  "Monashee Classic U15 T4 Tournament",
+  "2027-01-01",
+  "2027-01-03",
+  "Okanagan & Interior"
+ ],
+ "nc-204724": [
+  "U13",
+  "100 MILE HOUSE U13 RECREATION TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Northern BC & Cariboo"
+ ],
+ "nc-204725": [
+  "U11",
+  "SOUTH OKANAGAN U11 RECREATION TOURNAMENT",
+  "2027-01-08",
+  "2027-01-10",
+  "Okanagan & Interior"
+ ]
+}

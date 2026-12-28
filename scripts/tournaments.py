@@ -1,4 +1,4 @@
-"""Build an independent PCAHA tournament directory after the league site."""
+"""Build an province-wide BC tournament directory after the league site."""
 import json,re,datetime as dt
 from pathlib import Path
 from html import escape as esc
@@ -581,6 +581,12 @@ events = {
   "2027-01-03"
  ]
 }
+from bc_directory import FILE,SOURCES
+directory=json.loads(FILE.read_text())
+island=json.loads(FILE.with_name('island.json').read_text())
+for key,entry in directory.items():
+    if not key.startswith('nc-'):
+        events[key]=[events.get(key,entry)[0], *entry[1:4]]
 root=Path('public')
 zone=ZoneInfo('America/Vancouver')
 today=dt.datetime.now(zone).date().isoformat()
@@ -622,11 +628,13 @@ const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/
 if(!id){for(const card of document.querySelectorAll('article[data-age]')){
  const sid=card.querySelector('h3 a').pathname.split('/')[2],games=Object.values(pack[sid]||{});
  if(!games.length)continue;
+ card.dataset.search+=' '+games.map(g=>g.home+' '+g.away).join(' ');
+ card.querySelector('p').textContent=games.filter(g=>g.score).length+' finals / '+games.length+' games';
  const latest=games.filter(g=>g.date===day);
  if(latest.length){card.querySelector('p').textContent='Today · '+latest.filter(g=>g.score).length+' finals / '+latest.length+' games';card.dataset.search+=' '+latest.map(g=>g.home+' '+g.away).join(' ')}
 }filter();return}
 const all=JSON.parse(document.querySelector('#baseline').textContent), extra=pack[id]||{};
-for(const [key,g] of Object.entries(extra))if(!all[key]||(g.date===day&&(g.score||!all[key].score)))all[key]=g;
+for(const [key,g] of Object.entries(extra))if(!all[key]||g.score||!all[key].score)all[key]=g;
 const played=Object.entries(all);if(!played.length&&!pack._tables?.[id])return;
 const stats=new Map();
 for(const [gid,g] of played){
@@ -636,10 +644,10 @@ for(const [gid,g] of played){
 const official=pack._tables?.[id];
 if(official?.groups?.length){
  const old=document.querySelector('details');if(old)old.hidden=true;
- area.append(el('h2','PCAHA standings'),el('small','Official order · Checked '+new Date(official.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific · Scroll for all columns'));
+ area.append(el('h2','Official standings'),el('small','Official order · Checked '+new Date(official.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific · Scroll for all columns'));
  for(const group of official.groups){const wrap=el('div','');wrap.style.overflowX='auto';const table=el('table','');table.style.cssText='width:100%;text-align:center;background:white;border-spacing:0;font-size:14px;margin:12px 0';
  group.forEach((values,i)=>{const row=el('tr','');values.forEach((v,j)=>{const cell=el(i?'td':'th',v);cell.style.cssText='padding:9px;border-bottom:1px solid #d6e1f1;'+(j===1?'min-width:175px;text-align:left;':'')+(group[0][j]==='PTS'?'font-weight:800;color:#084fb2;background:#e8f2ff':'');row.append(cell)});table.append(row)});wrap.append(table);area.append(wrap)}
- if(official.groups.some(g=>g[0].includes('SP')))area.append(el('small','SP = sportsmanship points. Points and order follow PCAHA.'))
+ if(official.groups.some(g=>g[0].includes('SP')))area.append(el('small','SP = sportsmanship points. Points and order follow the organizer.'))
 }else if(stats.size){const old=document.querySelector('details');if(old)old.hidden=true;
  area.append(el('h2','Tournament standings'),el('small','Unofficial · Reported finals only. Sorted by wins, then team name. Pools, points and tiebreakers may differ.'));
  const wrap=el('div','');wrap.style.overflowX='auto';const table=el('table','');table.style.cssText='width:100%;text-align:left;background:white;border-spacing:8px;font-size:14px';
@@ -673,7 +681,7 @@ if(id==='204473'||id==='204477'){
  if(drawn.size)area.append(panel)
 }
 const missing=new Map();
-for(const [gid,g] of Object.entries(extra)){
+for(const [gid,g] of Object.entries(extra).sort((a,b)=>a[1].date.localeCompare(b[1].date))){
  if(drawn.has(gid))continue;
  const card=document.getElementById('game-'+gid);
  if(card){if(g.date<day&&!g.score)continue;
@@ -696,7 +704,7 @@ urls=[]
 def page(path,title,content):
     dest=root/path.strip('/');dest.mkdir(parents=True,exist_ok=True)
     url='https://rinkrank.net'+path;urls.append(url)
-    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank"><style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · Nightly import plus scheduled half-hour checks on listed tournament days from 7 AM to 11:59 PM. Reload for updates. Coverage can be partial. Check the <a href="https://games.pcaha.ca/schedules">PCAHA directory</a> for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
+    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank"><style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · Nightly import plus scheduled half-hour checks on listed tournament days from 7 AM to 11:59 PM. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
     (dest/'index.html').write_text(doc)
 def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
 def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
@@ -736,27 +744,40 @@ def records(rows):
         html+=f'<div class="row"><p>{display(team)}</p><strong>{c["W"]}–{c["L"]}–{c["T"]} · {c["gf"]}–{c["ga"]}</strong></div>'
     return html+'</details>'
 
+events.update({k:v[:4] for k,v in {**directory,**island}.items() if '-' in k})
+regions={k:('Vancouver Island' if k in island else directory[k][4] if k in directory else 'Lower Mainland') for k in events}
+ages={a for v in events.values() for a in v[0].split('/') if a.startswith('U') and a[1:].isdigit()}
 groups=['Happening now','Coming up','Completed']
 sections=[[],[],[]];attached=defaultdict(set)
 for sid,(age,name,a,b) in events.items():
     idx=0 if a<=today<=b else 1 if a>today else 2
     title=label(name);n=esc(title);path='/tournaments/'+sid+'/'
     date=nice(a)+' – '+nice(b);official='https://games.pcaha.ca/schedules/'+sid
+    region=regions[sid]
+    if age=='Open':age='Division unlisted'
+    if sid in island:
+        official=esc(island[sid][4])
+        card=f'<article data-region="{region}" data-age="{age}" data-search=""><small>{region} · {date}</small><h3><a href="{official}">{esc(name)}</a></h3><p>Event listing · Check with the host for scores</p><a href="{official}">Event information ↗</a></article>'
+        sections[idx].append((a,n,card))
+        continue
+    if sid.startswith('nc-'):official=SOURCES['nc']+'/'+sid[3:]
     rows=sorted(games[sid].items(),key=lambda pair:(pair[1]['date'],pair[0]))
     count=sum(r['score'] is not None for _,r in rows)
     names=sorted({r[k] for _,r in rows for k in ['away','home']})
     marks=''.join(badge(t,25) for t in [teams.get(norm(x)) for x in names][:5] if t)
     info=f'{count} finals · {len(rows)-count} other listings' if rows else 'View official schedule ↗'
-    card=f'<article data-age="{age}" data-search="{esc(" ".join(names))}"><small>{age} · {date} · #{sid}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-age="{age}" data-search="{esc(" ".join(names))}"><small>{age} · {date} · #{sid}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
+    card=f'<article data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
+    if not rows:
+        card=card.replace('</article>',f'<a href="{path}">Games &amp; results →</a></article>')
     sections[idx].append((a,n,card))
     share='https://api.whatsapp.com/send/?text='+quote(title+' · '+age+' · https://rinkrank.net'+path,safe='')
-    detail=f'<header><div class="tag">{age} · {date} · #{sid}</div><h1>{n}</h1><a href="{official}">Official PCAHA schedule ↗</a></header><nav><a class="button" href="{share}">Share on WhatsApp</a><a href="/tournaments/">All tournaments</a></nav>'
+    detail=f'<header><div class="tag">{esc(region)} · {age} · {date}</div><h1>{n}</h1><a href="{official}">Official schedule ↗</a></header><nav><a class="button" href="{share}">Share on WhatsApp</a><a href="/tournaments/">All tournaments</a></nav>'
     detail+='<div id="daily"></div><script type="application/json" id="baseline">'+json.dumps(dict(rows)).replace('<',r'\u003c')+'</script>'
     if sid in hosts:
         detail+=f'<p><a href="{esc(hosts[sid])}">Tournament organizer ↗</a></p>'
     detail+=records(rows)
     if rows:detail+='<p>First team listed is away. Estimates use neutral ice and league ratings for teams in the same category with at least five league games each. Ties are at the end of regulation.</p>'
-    if not rows:detail+=f'<p id="unlisted">Games for this schedule are not yet available on RinkRank. <a href="{official}">See games and results on PCAHA ↗</a></p>'
+    if not rows:detail+=f'<p id="unlisted">Games for this schedule are not yet available on RinkRank. <a href="{official}">See official games and results ↗</a></p>'
     for day in sorted({r['date'] for _,r in rows}):
         detail+='<h2>'+nice(day)+'</h2><div class="grid">'
         for gid,r in rows:
@@ -772,12 +793,12 @@ for sid,(age,name,a,b) in events.items():
         detail+='</div>'
     detail+='''<script>document.querySelectorAll(".odds").forEach(p=>{if(+p.dataset.start<=Date.now())p.hidden=true})</script>'''
     page(path,title+' · '+age+' · '+date,detail+LIVE)
-hub='''<header><div class="tag">PCAHA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted({v[0] for v in events.values()},key=lambda x:int(x[1:])))+'</select></nav><p id="empty" hidden>No matching schedules. Try another age or tournament name.</p>'
+hub='''<header><div class="tag">BRITISH COLUMBIA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted(ages,key=lambda x:int(x[1:])))+'</select><select aria-label="Region" id="region"><option value="">All BC regions</option>'+''.join('<option>'+esc(r)+'</option>' for r in sorted(set(regions.values())))+'</select></nav><p id="empty"  hidden>No matching schedules. Try another age or tournament name.</p>'
 for i,group in enumerate(groups):
     if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
-hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((age.value&&age.value!==c.dataset.age)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=filter</script>'''
-hub+='<h2>Elsewhere in BC</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Scores here currently cover PCAHA schedules only.</article>'
-page('/tournaments/','PCAHA hockey tournaments, schedules and scores',hub+LIVE)
+hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=filter</script>'''
+hub+='<h2>Official directories</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Score coverage depends on the organizer.</article>'
+page('/tournaments/','BC minor hockey tournaments, schedules and scores',hub+LIVE)
 for path,links in attached.items():
     p=root/path.strip('/')/'index.html'
     if p.exists():p.write_text(p.read_text().replace('</h1>','</h1><p>Tournaments · '+' · '.join(sorted(links))+'</p>',1))
