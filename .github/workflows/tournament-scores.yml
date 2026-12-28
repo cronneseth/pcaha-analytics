@@ -1,8 +1,13 @@
 name: Tournament scores
 on:
   workflow_dispatch:
+    inputs:
+      watch:
+        description: Continue at 13 and 43 minutes past each hour until the last evening check
+        type: boolean
+        default: false
   schedule:
-    - cron: '13,43 7-23 * * *'
+    - cron: '13,43 6-23 * * *'
       timezone: America/Vancouver
 permissions:
   contents: write
@@ -11,7 +16,9 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 325
+    outputs:
+      handoff: ${{ steps.scan.outputs.handoff }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -32,9 +39,13 @@ jobs:
           PY
       - if: steps.events.outputs.active == 'yes'
         run: pip install playwright==1.56.0 && python -m playwright install --only-shell chromium
-      - name: Read team scores only from public calendar
+      - name: Check tournament results on Vancouver half-hour slots
+        id: scan
+        env:
+          WATCH: ${{ github.event_name == 'schedule' || inputs.watch }}
         if: steps.events.outputs.active == 'yes'
         run: |
+          cat > "$RUNNER_TEMP/scan.sh" <<'SCAN'
           set -euo pipefail
           if [[ -n "$(git ls-remote --heads origin refs/heads/tournament-results)" ]]; then
             git fetch --depth=1 origin refs/heads/tournament-results
@@ -152,6 +163,7 @@ jobs:
               browser.close()
           if restricted or not found:raise RuntimeError('No verified tournament coverage')
           print(len(found),'schedules,',finals,'finals. Missing IDs:',sorted(set(active)-found))
+          results['_checkedAt']=stampnow
           json.dump(results,open('results.json','w'),sort_keys=True,ensure_ascii=False)
           PY
           git config user.name 'github-actions[bot]'
@@ -165,3 +177,61 @@ jobs:
           fi
           commit=$(git commit-tree "$tree" "${parent[@]}" -m 'Refresh public tournament results')
           git push origin "$commit:refs/heads/tournament-results"
+          SCAN
+          export TZ=America/Vancouver
+          export PYTHONUNBUFFERED=1
+          start=$(date +%s)
+          deadline=$(( start + 18000 ))
+          day=$(date +%F)
+          failed=0
+          next=$start
+          if [[ "$WATCH" == true ]]; then
+            slot=$(( ((start - 780) / 1800 + 1) * 1800 + 780 ))
+            if (( slot - start < 300 )); then next=$slot; fi
+          fi
+          while [[ $(date +%F) == "$day" ]]; do
+            if [[ "$WATCH" == true ]]; then
+              hour=$(date +%-H)
+              if (( hour < 6 )); then break; fi
+              if (( hour == 6 )); then next=$(date -d 'today 07:13' +%s); fi
+              if (( next >= deadline )); then
+                if [[ $(date -d "@$next" +%F) == "$day" ]]; then
+                  # Allow a minute to provision the next runner before the next slot.
+                  delay=$(( next - $(date +%s) - 60 ))
+                  if (( delay > 0 )); then sleep "$delay"; fi
+                  echo 'handoff=yes' >> "$GITHUB_OUTPUT"
+                fi
+                break
+              fi
+              delay=$(( next - $(date +%s) ))
+              if (( delay > 0 )); then
+                echo "Next tournament check $(date -d "@$next" '+%F %R %Z')"
+                sleep "$delay"
+              fi
+              [[ $(date +%F) == "$day" ]] || break
+            fi
+            echo "Check started $(date -Iseconds)"
+            if timeout -k 15s 9m bash "$RUNNER_TEMP/scan.sh"; then
+              echo "Published or verified $(date -Iseconds)" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo '::error::Check failed. Keeping previous results and continuing at the next slot.'
+              failed=1
+            fi
+            [[ "$WATCH" == true ]] || break
+            now=$(date +%s)
+            next=$(( ((now - 780) / 1800 + 1) * 1800 + 780 ))
+            [[ $(date -d "@$next" +%F) == "$day" ]] || break
+          done
+          exit "$failed"
+  handoff:
+    needs: refresh
+    if: always() && !cancelled() && needs.refresh.outputs.handoff == 'yes' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Continue today's tournament checks on a fresh runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tournament-scores.yml --repo "$GITHUB_REPOSITORY" --ref main -f watch=true
