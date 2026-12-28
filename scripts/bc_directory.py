@@ -46,7 +46,9 @@ def region(name):
 
 
 def directory(page, source):
-    page.goto(SOURCES[source], wait_until="domcontentloaded")
+    response=page.goto(SOURCES[source], wait_until="domcontentloaded")
+    print(source,'HTTP',response.status if response else None)
+    if response and response.status>=400:raise ValueError(response.status)
     page.wait_for_selector("a.schedule-link")
     first = page.locator('a[aria-label="Go to first page"]')
 
@@ -105,14 +107,27 @@ def directory(page, source):
 if __name__ == "__main__":
     from playwright.sync_api import sync_playwright
 
+    previous=json.loads(FILE.read_text())
     data = {}
+    ok=0
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for source in SOURCES:
             page = browser.new_page(timezone_id="America/Vancouver", locale="en-CA")
-            data.update(directory(page, source))
-            print(source, len(data))
+            cached={k:v for k,v in previous.items() if k.startswith("nc-")== (source=="nc")}
+            page.on("response",lambda r:print(source,"response",r.status,r.request.resource_type) if r.status>=400 else None)
+            try:
+                batch=directory(page,source)
+                if len(batch)<len(cached)*.9:raise ValueError("Incomplete data")
+                ok+=1
+            except Exception as exc:
+                print("::warning::Keeping previous schedules",source,type(exc).__name__,page.title()[:80])
+                batch=cached
+            data.update(batch)
+            print(source,len(batch))
+            page.close()
         browser.close()
+    if not ok:raise ValueError("No directory refreshed")
     if FILE.exists() and len(data) < 0.9 * len(json.loads(FILE.read_text())):
         raise ValueError("Unexpected directory shrinkage")
     FILE.write_text(
