@@ -657,15 +657,33 @@ if(host?.draw?.length){
  host.table.forEach((vals,i)=>{const tr=el('tr','');vals.slice(0,8).forEach(x=>tr.append(el(i?'td':'th',x)));t.append(tr)});wrap.append(t);d.append(wrap);
  for(const r of host.scores)d.append(el('p',r[1]+' · '+r[5]+' vs '+r[6]));box.append(d);
 }
+const drawn=new Set();
+if(id==='204473'||id==='204477'){
+ const age=id==='204473'?'U13':'U15';
+ const panel=el('section','');panel.append(el('h2','Winter Classic · Dec 30'));
+ const src=el('a','Coquitlam’s published draw ↗');src.href='https://coquitlamminorhockey.org/wp-content/uploads/sites/29/2026/12/TOURNAMENT-WORKBOOK_26-27_WINTER-CLASSIC-U13C-Schedule.pdf'.replace('U13C',age+'C');panel.append(src);
+ const grid=el('div','','grid');panel.append(grid);
+ for(const [num,round,seed] of [[5049,'Semifinal 1','2nd vs 3rd'],[5050,'Semifinal 2','1st vs 4th'],[5051,'Gold medal','Semifinal winners'],[5052,'Bronze medal','Semifinal losers']]){
+ const gid=age+'T'+num,g=extra[gid]||all[gid];if(!g||g.date!=='2026-12-30')continue;
+ const c=el('article','');grid.append(c);drawn.add(gid);const card=document.getElementById('game-'+gid);if(card)card.hidden=true;
+ c.append(el('small',round+' · '+g.time+' · '+gid),el('h3',seed));
+ for(const [i,n] of [g.away,g.home].entries()){if(n==='TBD')continue;const line=el('div','','row');line.append(el('p',n),el('b',g.score?g.score[i]:''));c.append(line)}
+ c.append(el('small',g.arena));
+ }
+ if(drawn.size)area.append(panel)
+}
 const missing=new Map();
 for(const [gid,g] of Object.entries(extra)){
+ if(drawn.has(gid))continue;
  const card=document.getElementById('game-'+gid);
  if(card){if(g.date<day&&!g.score)continue;
+ if((g.away==='TBD'||g.home==='TBD')&&!g.score)continue;
  const labels=card.querySelectorAll('.row p');if(card.dataset.away!==g.away||card.dataset.home!==g.home){labels[0].textContent=g.away;labels[1].textContent=g.home;card.querySelector('.odds')?.remove()}
  if(g.score){card.querySelector('small').textContent=g.time+' · '+gid;card.querySelectorAll('b').forEach((b,i)=>b.textContent=g.score[i]);card.querySelector('.odds')?.remove()}continue}
  if(host && g.date==='2026-12-29' && g.home==='TBD' && g.away==='TBD')continue;
  if(!missing.has(g.date))missing.set(g.date,[]);missing.get(g.date).push([gid,g]);
 }
+for(const grid of document.querySelectorAll('main > .grid')){if(grid.children.length&&grid.querySelectorAll('article:not([hidden])').length===0){grid.hidden=true;if(grid.previousElementSibling?.tagName==='H2')grid.previousElementSibling.hidden=true}}
 if(missing.size){document.querySelector('#unlisted')?.remove();for(const date of [...missing.keys()].sort()){
  const grid=el('div','','grid');const pending=missing.get(date).some(([,g])=>g.away==='TBD'||g.home==='TBD');area.append(el('h2',date+(pending?' · Matchups pending':' · Games')),grid);
  for(const [gid,g] of missing.get(date)){const c=el('article','');grid.append(c);c.append(el('small',(!g.score&&g.time.startsWith('FINAL')?'Score pending':g.time)+' · '+gid));[g.away,g.home].forEach((team,i)=>{const r=el('div','','row');r.append(el('p',team),el('b',g.score?g.score[i]:''));c.append(r)});c.append(el('small',g.arena))}
