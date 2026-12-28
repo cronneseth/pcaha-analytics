@@ -59,6 +59,9 @@ def extract(rows):
         ):
             continue
         a, b = row["startDate"][:10], row["endDate"][:10]
+        # Mackenzie MHA confirms January 9–10. The original approval has the wrong end year.
+        if sid == "4516" and (a, b) == ("2027-01-09", "2026-01-10"):
+            b = "2027-01-10"
         if not "2026-12-29" <= a <= "2027-06-30":
             continue
         if not a <= b <= "2027-06-30":
@@ -90,6 +93,10 @@ def extract(rows):
             ages = ["U7", "U9", "U11", "U13", "U15", "U18"]
         age = "/".join(dict.fromkeys(ages)) or "Open"
         url = link(row.get("website") or "")
+        if sid == "4516":
+            url = (
+                "https://mackenzieminorhockey.ca/tournaments/tournament-schedules-info/"
+            )
         if sid in ("4009", "4010"):
             url = "https://richmondjetsmha.com/tournaments/"
         out["bc-" + sid] = [age, title, a, b, url, region]
