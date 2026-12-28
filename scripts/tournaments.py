@@ -646,21 +646,34 @@ if(official?.groups?.length){
  const row=(list,tag)=>{const tr=el('tr','');list.forEach(v=>tr.append(el(tag,v)));table.append(tr)};
  row(['Team','GP','W','L','T','GF','GA'],'th');for(const [name,v] of [...stats].sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0])))row([name,...v],'td');wrap.append(table);area.append(wrap)
 }
+const host=pack._host?.[id];
+if(host?.draw?.length){
+ const box=el('section','');area.append(box);
+ box.append(el('h2',(id==='204580'?'Rocky Point':'Belcarra')+' · Medal round'),el('small','Port Moody · Dec 29 · Home team first · Checked '+new Date(host.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific'));
+ const grid=el('div','','grid');box.append(grid);
+ for(const r of host.draw){const c=el('article','');grid.append(c);c.append(el('small',r[7].replace('SF','Semifinal ')+' · '+r[2]+' · Rink '+r[4]),el('h3',r[5]+' vs '+r[6]))}
+ const d=el('details','');d.append(el('summary','Organizer round robin standings & results'));
+ const wrap=el('div','');wrap.style.overflowX='auto';const t=el('table','');t.style.cssText='width:100%;background:white;border-spacing:10px;text-align:left';
+ host.table.forEach((vals,i)=>{const tr=el('tr','');vals.slice(0,8).forEach(x=>tr.append(el(i?'td':'th',x)));t.append(tr)});wrap.append(t);d.append(wrap);
+ for(const r of host.scores)d.append(el('p',r[1]+' · '+r[5]+' vs '+r[6]));box.append(d);
+}
 const missing=new Map();
 for(const [gid,g] of Object.entries(extra)){
  const card=document.getElementById('game-'+gid);
- if(card){if(g.date!==day)continue;
+ if(card){if(g.date<day&&!g.score)continue;
  const labels=card.querySelectorAll('.row p');if(card.dataset.away!==g.away||card.dataset.home!==g.home){labels[0].textContent=g.away;labels[1].textContent=g.home;card.querySelector('.odds')?.remove()}
  if(g.score){card.querySelector('small').textContent=g.time+' · '+gid;card.querySelectorAll('b').forEach((b,i)=>b.textContent=g.score[i]);card.querySelector('.odds')?.remove()}continue}
+ if(host && g.date==='2026-12-29' && g.home==='TBD' && g.away==='TBD')continue;
  if(!missing.has(g.date))missing.set(g.date,[]);missing.get(g.date).push([gid,g]);
 }
 if(missing.size){document.querySelector('#unlisted')?.remove();for(const date of [...missing.keys()].sort()){
- const grid=el('div','','grid');area.append(el('h2',date+' · Games'),grid);
+ const grid=el('div','','grid');const pending=missing.get(date).some(([,g])=>g.away==='TBD'||g.home==='TBD');area.append(el('h2',date+(pending?' · Matchups pending':' · Games')),grid);
  for(const [gid,g] of missing.get(date)){const c=el('article','');grid.append(c);c.append(el('small',(!g.score&&g.time.startsWith('FINAL')?'Score pending':g.time)+' · '+gid));[g.away,g.home].forEach((team,i)=>{const r=el('div','','row');r.append(el('p',team),el('b',g.score?g.score[i]:''));c.append(r)});c.append(el('small',g.arena))}
 }}
 })().catch(()=>{const x=document.querySelector('#daily');if(x)x.textContent='In-day feed unavailable. Check the official schedule for the latest results.'});
 </script>'''
 
+hosts={"203838":"https://patquinnclassic.com/scores-standings/","203839":"https://patquinnclassic.com/scores-standings/","203840":"https://patquinnclassic.com/scores-standings/","203841":"https://patquinnclassic.com/scores-standings/","204157":"https://www.nwmha.ca/U13A-tournament.cfm","204158":"https://www.nwmha.ca/U18C-tournament.cfm","204164":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204165":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204166":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204167":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204287":"https://www.surreyminorhockey.com/tournaments","204289":"https://www.surreyminorhockey.com/tournaments","204290":"https://www.surreyminorhockey.com/tournaments","204342":"https://nvmha.com/winter-classic/","204368":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204423":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204424":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204429":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204431":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204437":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204441":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204457":"https://www.pocominorhockey.com/piratescup/","204458":"https://www.pocominorhockey.com/piratescup/","204460":"https://www.pocominorhockey.com/piratescup/","204462":"https://events.teamsnap.com/events/51575/results","204473":"https://coquitlamminorhockey.org/tournaments/schedule/","204477":"https://coquitlamminorhockey.org/tournaments/schedule/","204517":"https://www.aldergroveminorhockey.ca/tournaments","204537":"https://www.lgiha.com/angels-on-ice/","204542":"https://www.lgiha.com/angels-on-ice/","204548":"https://www.lgiha.com/angels-on-ice/","204554":"https://www.lgiha.com/angels-on-ice/","204555":"https://www.lgiha.com/angels-on-ice/","204557":"https://abbotsfordminorhockey.ca/u11-u13-rec-tournament/","204559":"https://abbotsfordminorhockey.ca/u11-u13-rec-tournament/","204561":"https://events.teamsnap.com/events/51575/results","204580":"https://tourneys.pmaha.com/u11/schedule-results/","204584":"https://tourneys.pmaha.com/u11/schedule-results/","204589":"https://www.langleyminorhockey.ca/u18tournament","204590":"https://ridgemeadowshockey.com/winter_round_up/","204591":"https://ridgemeadowshockey.com/winter_round_up/","204592":"https://ridgemeadowshockey.com/winter_round_up/","204635":"https://ridgemeadowshockey.com/winter_round_up/","204667":"https://www.aldergroveminorhockey.ca/tournaments","204668":"https://www.aldergroveminorhockey.ca/tournaments"}
 urls=[]
 def page(path,title,content):
     dest=root/path.strip('/');dest.mkdir(parents=True,exist_ok=True)
@@ -721,6 +734,8 @@ for sid,(age,name,a,b) in events.items():
     share='https://api.whatsapp.com/send/?text='+quote(title+' · '+age+' · https://rinkrank.net'+path,safe='')
     detail=f'<header><div class="tag">{age} · {date} · #{sid}</div><h1>{n}</h1><a href="{official}">Official PCAHA schedule ↗</a></header><nav><a class="button" href="{share}">Share on WhatsApp</a><a href="/tournaments/">All tournaments</a></nav>'
     detail+='<div id="daily"></div><script type="application/json" id="baseline">'+json.dumps(dict(rows)).replace('<',r'\u003c')+'</script>'
+    if sid in hosts:
+        detail+=f'<p><a href="{esc(hosts[sid])}">Tournament organizer ↗</a></p>'
     detail+=records(rows)
     if rows:detail+='<p>First team listed is away. Estimates use neutral ice and league ratings for teams in the same category with at least five league games each. Ties are at the end of regulation.</p>'
     if not rows:detail+=f'<p id="unlisted">Games for this schedule are not yet available on RinkRank. <a href="{official}">See games and results on PCAHA ↗</a></p>'
