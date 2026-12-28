@@ -53,6 +53,7 @@ def scan(page, sid, entry, results, today):
     page.wait_for_selector(".week-date.current", timeout=8000)
     dates = page.locator(".week-date").evaluate_all("els=>els.map(e=>e.title)")
     games = results.get(sid, {}).copy()
+    observed = set()
     dates.sort(
         key=lambda title: dt.datetime.strptime(title, "%A %b %d, %Y").date().isoformat()
         != today
@@ -85,6 +86,8 @@ def scan(page, sid, entry, results, today):
             if rows == nxt:
                 break
             rows = nxt
+        if rows and any(r[0] == sid.split("-")[-1] and len(r[4]) == 2 for r in rows):
+            observed.add(day)
         add_games(rows, sid, day, games)
         if games:
             results[sid] = games
@@ -106,29 +109,43 @@ def scan(page, sid, entry, results, today):
         results.setdefault("_tables", {})[sid] = dict(
             checked=int(time.time()), groups=groups
         )
-    return len(games)
+    return (
+        len(games)
+        if observed and (not entry[2] <= today <= entry[3] or today in observed)
+        else 0
+    )
 
 
-def refresh(results, today):
+def refresh(results, today, found=()):
     from playwright.sync_api import sync_playwright
 
     events = json.loads(FILE.read_text())
     checked = results.setdefault("_regionalChecks", {})
     pending = []
+    verified = set()
+    attempts = results.setdefault("_attempted", {})
     for sid, e in events.items():
         if sid.startswith("nc-") and not NC_ENABLED:
             continue
         active = e[2] <= today <= e[3]
-        if not sid.startswith("nc-") and (
-            active or (results.get(sid) and sid not in checked)
-        ):
+        if sid in found:
             continue
+        if (
+            not active
+            and not sid.startswith("nc-")
+            and results.get(sid)
+            and sid not in checked
+            and e[3] < today
+        ):
+            # Reconcile recent score corrections once after the event.
+            if (dt.date.fromisoformat(today) - dt.date.fromisoformat(e[3])).days > 3:
+                continue
         if not active and checked.get(sid, "") > e[3]:
             continue
         if not active and checked.get(sid) == today:
             continue
         pending.append(
-            (0 if active else 1 if e[2] > today else 2, checked.get(sid, ""), e[2], sid)
+            (0 if active else 1 if e[2] > today else 2, attempts.get(sid, 0), e[2], sid)
         )
     start = time.monotonic()
     with sync_playwright() as p:
@@ -146,9 +163,13 @@ def refresh(results, today):
         for idx, (priority, _, _, sid) in enumerate(sorted(pending)):
             if blocked or (priority and (time.monotonic() - start > 120 or idx >= 18)):
                 break
+            attempts[sid] = int(time.time())
             try:
                 count = scan(page, sid, events[sid], results, today)
                 if count:
+                    results.setdefault("_scoreChecks", {})[sid] = int(time.time())
+                    if any(g["date"] == today for g in results[sid].values()):
+                        verified.add(sid)
                     checked[sid] = today
                     print("BC schedule", sid, count, "games")
             except PermissionError:
@@ -160,3 +181,4 @@ def refresh(results, today):
         "Regional schedules with games",
         sum(bool(results.get(k)) for k in events if k.startswith("nc-")),
     )
+    return verified

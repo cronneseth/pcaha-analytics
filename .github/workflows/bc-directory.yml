@@ -2,7 +2,8 @@ name: BC tournament directory
 on:
   workflow_dispatch:
   schedule:
-    - cron: '21 11 * * *'
+    - cron: '21 4,10,16,22 * * *'
+      timezone: America/Vancouver
 permissions:
   contents: write
 concurrency: bc-directory

@@ -53,6 +53,11 @@ jobs:
         run: |
           cat > "$RUNNER_TEMP/scan.sh" <<'SCAN'
           set -euo pipefail
+          # A monitor can span several hours. Refresh data only, never running code.
+          if git fetch --depth=1 --no-write-fetch-head origin +refs/heads/main:refs/remotes/origin/main; then
+            git show origin/main:scripts/bc_schedules.json > schedules.tmp
+            python3 -m json.tool schedules.tmp >/dev/null && mv schedules.tmp scripts/bc_schedules.json
+          fi
           if [[ -n "$(git ls-remote --heads origin refs/heads/tournament-results)" ]]; then
             git fetch --depth=1 origin refs/heads/tournament-results
             git show FETCH_HEAD:results.json > results.json
@@ -71,7 +76,10 @@ jobs:
           import sys
           sys.path.insert(0,'scripts')
           from bc_scores import refresh
+          for key,entry in json.load(open('scripts/bc_schedules.json')).items():
+              if key.isdigit() and entry[2]<=day<=entry[3]:active[key]=entry[3]
           today=day
+          restricted=[]
           if active:
               try:
                   with sync_playwright() as p:
@@ -113,7 +121,7 @@ jobs:
                                   if sid not in active or active[sid]<day or len(names)!=2 or not all(names):continue
                                   gid=header.split('·')[0].strip()
                                   if not re.fullmatch('[A-Za-z0-9_-]{2,32}',gid):continue
-                                  found.add(sid)
+                                  if day==today:found.add(sid)
                                   record=results.setdefault(sid,{})
                                   if re.search('CANCEL|POSTPON|SUSPEND',time,re.I):
                                       record.pop(gid,None);continue
@@ -126,6 +134,7 @@ jobs:
                               if not nxt.count() or nxt.evaluate("a=>a.parentElement.classList.contains('disabled')"):break
                               nxt.click()
                           else:raise RuntimeError('Page limit')
+                      for key in found:results.setdefault('_scoreChecks',{})[key]=stampnow
                       if future:results['_scheduleCheck']=stampnow
                       day=today
                       from playwright.sync_api import TimeoutError as PageTimeout
@@ -134,7 +143,7 @@ jobs:
                           if sid not in changed and stampnow-tables.get(sid,{}).get('checked',0)<10800:continue
                           try:
                               response=page.goto('https://games.pcaha.ca/schedules/'+sid,wait_until='domcontentloaded',timeout=16000)
-                              if response and response.status in (401,403,429):raise RuntimeError('Access restricted')
+                              if response and response.status in (401,403,429):restricted.append(response.status);raise RuntimeError('Access restricted')
                               page.wait_for_function("() => [...document.querySelectorAll('table')].some(t=>t.rows.length>1 && t.rows[0].innerText.includes('PTS')) || document.body.innerText.includes('no standings')",timeout=6500)
                               page.wait_for_timeout(900)
                               raw=page.evaluate("()=>[...document.querySelectorAll('table')].filter(t=>t.rows[0]?.innerText.includes('PTS')).map(t=>[...t.rows].map(r=>[...r.cells].map(c=>c.innerText.trim())))")
@@ -180,10 +189,10 @@ jobs:
                   results=json.load(open('results.json'))
                   found.clear()
           try:
-              refresh(results,today)
+              if not restricted:found.update(refresh(results,today,found))
           except Exception as exc:
               print('::warning::Regional update failed',type(exc).__name__)
-          if active and not found and not any(v[2]<=today<=v[3] and results.get(k) for k,v in directory.items() if k.startswith('nc-')):
+          if active and not found:
               raise RuntimeError('No verified active schedules')
           results['_checkedAt']=stampnow
           json.dump(results,open('results.json','w'),sort_keys=True,ensure_ascii=False)
