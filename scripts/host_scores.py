@@ -14,7 +14,7 @@ SOURCES = {
     "https://hockeynanaimo.com/tournaments/": "Nanaimo",
     "https://www.cvmha.ca/cvmha/Tournaments": "Cowichan Valley",
     "https://www.westkelownaminorhockey.com/wkmha/Tournaments": "West Kelowna",
-    "https://nomha.com/information/tournaments/": "North Okanagan",
+    "https://nomha.com/tournaments/": "North Okanagan",
     "https://www.pentictonminorhockey.com/tournaments": "Penticton",
     "https://www.summerlandminorhockey.org/summerlandminorhockeyassociation/Tournaments": "Summerland",
     "https://rhafemaleclassic.ca/": "bc-3955",
@@ -23,7 +23,7 @@ SOURCES = {
     "https://www.langleyminorhockey.ca/u15-eagles-classic": "bc-4291",
     "https://burnabywildcats.ca/family-day-weekend-tournament/": "bc-4392",
     "https://mmhahockey.ca/tournaments": "Mission",
-    "https://www.semiahmooravens.ca/tournaments": "Semiahmoo",
+    "https://semiahmooravens.ca/tournaments": "Semiahmoo",
 }
 FILE = Path(__file__).with_name("island.json")
 
