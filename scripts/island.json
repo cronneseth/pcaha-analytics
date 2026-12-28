@@ -1,4 +1,2021 @@
 {
+ "bc-3880": [
+  "U11",
+  "Kelowna · U11 Dev A Battle In The Valley",
+  "2027-01-15",
+  "2027-01-17",
+  "https://kelownaminorhockey.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-3881": [
+  "U11",
+  "Kelowna · U11 Dev B & C Battle In The Valley",
+  "2027-01-22",
+  "2027-01-24",
+  "https://kelownaminorhockey.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-3882": [
+  "U13",
+  "Kelowna · U13 T1 Battle In The Valley",
+  "2027-02-05",
+  "2027-02-07",
+  "https://kelownaminorhockey.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-3883": [
+  "U9",
+  "Kelowna · U9 Battle In The Valley (Dev, Lutz, Evans, Female)",
+  "2027-02-12",
+  "2027-02-15",
+  "https://kelownaminorhockey.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-3884": [
+  "U11/U13/U15/U18",
+  "Kelowna · Alley'S Angels Female Rec",
+  "2027-03-12",
+  "2027-03-14",
+  "https://kelownaminorhockey.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-3892": [
+  "U11",
+  "West Kelowna Minor Hockey U11 Recreation Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3893": [
+  "U13",
+  "West Kelowna Minor Hockey U13 Recreation Tournament",
+  "2027-02-12",
+  "2027-02-16",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3894": [
+  "U7/U9",
+  "West Kelowna Minor Hockey U7/U9 Rising Stars",
+  "2027-03-12",
+  "2027-03-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3895": [
+  "U15",
+  "West Kelowna Minor Hockey U15 Recreation Tournament",
+  "2027-03-19",
+  "2027-03-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3902": [
+  "U11",
+  "Coquitlam · U11A Pup Tournament",
+  "2027-02-11",
+  "2027-02-15",
+  "https://coquitlamminorhockey.org/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-3916": [
+  "U13",
+  "Kamloops · U13 Tier 3 River City Showdown",
+  "2027-01-01",
+  "2027-01-03",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3917": [
+  "U11/U13",
+  "Kamloops · U11 Female Development / U13 FEMALE A - RIVER CITY SHOWDOWN",
+  "2027-01-08",
+  "2027-01-10",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3918": [
+  "U15/U18",
+  "Kamloops · U15/ 18 Female A- River City Showdown",
+  "2027-01-15",
+  "2027-01-17",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3919": [
+  "U15",
+  "Kamloops · U15 Tier 2,3 RIVER CITY SHOWDOWN",
+  "2027-01-22",
+  "2027-01-24",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3920": [
+  "U11",
+  "Kamloops · U11 Recreation BATTLE OF THE BISCUIT",
+  "2027-01-29",
+  "2027-01-31",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3921": [
+  "U13",
+  "Kamloops · U13 Recreation BATTLE OF THE BISCUIT",
+  "2027-02-05",
+  "2027-02-07",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3922": [
+  "U15",
+  "Kamloops · U15 Recreation BATTLE OF THE BISCUIT",
+  "2027-02-12",
+  "2027-02-14",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3923": [
+  "U7/U9",
+  "Kamloops · U7/U9 Recreation NITRO BLAST",
+  "2027-03-05",
+  "2027-03-07",
+  "https://kamloopsminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3924": [
+  "U11/U13/U15/U18",
+  "Surrey Female Ice Hockey Association · Wickfest 2027",
+  "2027-01-28",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-3926": [
+  "U7/U9/U11/U13/U15/U18/U21",
+  "TriCities Female Ice Hockey Association · TriCities Female Ice Classic",
+  "2027-03-11",
+  "2027-03-14",
+  "https://www.tricitiesfemaleicehockey.ca/",
+  "Lower Mainland"
+ ],
+ "bc-3927": [
+  "U18",
+  "McBride U18 Recreation Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-3928": [
+  "U15",
+  "McBride U15 Female Recreation",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-3933": [
+  "U9",
+  "100 Mile and District · 100 Mile U9 Rec Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://100mileminorhockey.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-3944": [
+  "U13",
+  "Salmon Arm · U13 T2 Legends of the Lake",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3945": [
+  "U7",
+  "Salmon Arm · Hockeysaurus Classic U7 integrated",
+  "2027-01-30",
+  "2027-01-30",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3946": [
+  "U7",
+  "Salmon Arm · Hockeysaurus Classic U7 Female",
+  "2027-01-30",
+  "2027-01-30",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3947": [
+  "U11",
+  "Salmon Arm · Shuswap Winterfest U11 Fem Rec Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3948": [
+  "U13",
+  "Salmon Arm · Shuswap Winterfest U13 Fem Rec Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3949": [
+  "U15",
+  "Salmon Arm · Shuswap Winterfest U15 Fem Rec Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3950": [
+  "U18",
+  "Salmon Arm · Shuswap Winterfest U18 Fem Rec Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3951": [
+  "U15",
+  "Salmon Arm · U15 Rec Shootout at OK Corral",
+  "2027-03-05",
+  "2027-03-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3955": [
+  "U18",
+  "Rink Hockey Academy (RHA) Kelowna · RHA Female Classic",
+  "2027-01-28",
+  "2027-01-31",
+  "https://rhafemaleclassic.ca",
+  "Okanagan & Interior"
+ ],
+ "bc-3956": [
+  "U7",
+  "Penticton · U7 Tournament",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.pentictonminorhockey.com/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3959": [
+  "U11",
+  "Penticton · U11 Development Tournament (A and C)",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.pentictonminorhockey.com/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3965": [
+  "U18",
+  "Penticton · U18 Recreation Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.pentictonminorhockey.com/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-3972": [
+  "U7/U9/U11/U13/U15/U18",
+  "Terrace · Northwest District Female Jamboree",
+  "2027-01-02",
+  "2027-01-02",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-3981": [
+  "U11",
+  "Quesnel & District · U11 Tier 2/3",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-3985": [
+  "U7/U9/U11/U13",
+  "Cranbrook · Female Jamboree",
+  "2027-03-13",
+  "2027-03-13",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-3987": [
+  "U9/U11/U13/U15",
+  "North Shore Winter Club · NSWC Female Faceoff Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4004": [
+  "U7/U9/U11/U13/U15/U18",
+  "Chilliwack · U7 - U18 Female Winter Classic",
+  "2027-01-21",
+  "2027-01-24",
+  "https://chilliwackminorhockey.websites5.rampinteractive.com/content/tournament-home-page",
+  "Lower Mainland"
+ ],
+ "bc-4009": [
+  "U7/U9",
+  "Richmond Jets · Family Day U7-U9 Tournament",
+  "2027-02-13",
+  "2027-02-15",
+  "https://richmondjetsmha.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4010": [
+  "U11/U13",
+  "Richmond Jets · Spring Classic",
+  "2027-03-13",
+  "2027-03-15",
+  "https://richmondjetsmha.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4012": [
+  "U11/U13/U15/U18/U21",
+  "Richmond Ravens Female Hockey Association · Richmond Ice Classic",
+  "2027-03-25",
+  "2027-03-28",
+  "https://richmondravenshockey.ca/tournaments/richmond-ice-classic-recreational/",
+  "Lower Mainland"
+ ],
+ "bc-4013": [
+  "U9",
+  "South Okanagan · U9 Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4018": [
+  "U11",
+  "South Okanagan · Atom Fiesta",
+  "2027-03-12",
+  "2027-03-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4019": [
+  "U13",
+  "South Okanagan · U13 Rep Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4026": [
+  "U7",
+  "Merritt & District · U7 Jamboree",
+  "2027-01-09",
+  "2027-01-09",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4027": [
+  "U9",
+  "Merritt & District · U9 Recreational Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://merrittminorhockey.teamsnapsites.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-4032": [
+  "U11",
+  "Clearwater and District · U11 Recreation Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4034": [
+  "U13",
+  "Clearwater and District · U13 Recreation Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4035": [
+  "U15",
+  "Clearwater and District · U15 Recreation Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4037": [
+  "U18",
+  "Clearwater and District · U18 Recreation Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4053": [
+  "U18",
+  "Prince George · U18 Rep Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://pgmha.com/tournaments/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4054": [
+  "U11",
+  "Prince George · NCD U11 Dev Playoffs",
+  "2027-03-05",
+  "2027-03-07",
+  "https://pgmha.com/tournaments/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4059": [
+  "U13",
+  "Prince George · U13 Recreational Annual Tournament",
+  "2027-01-30",
+  "2027-01-31",
+  "https://pgmha.com/tournaments/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4060": [
+  "U11",
+  "Prince George · U11 Recreational Annual Shane Davis Tournament",
+  "2027-03-12",
+  "2027-03-14",
+  "https://pgmha.com/tournaments/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4082": [
+  "U15",
+  "Salmon Arm · U15 Female A Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4098": [
+  "U15",
+  "Smithers · U15 Rec",
+  "2027-01-09",
+  "2027-01-10",
+  "https://page.spordle.com/smithers-minor-hockey",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4099": [
+  "U9",
+  "Smithers · U9 Tournament",
+  "2027-01-16",
+  "2027-01-17",
+  "https://page.spordle.com/smithers-minor-hockey",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4100": [
+  "U13",
+  "Smithers · U13 Rec",
+  "2027-02-06",
+  "2027-02-07",
+  "https://page.spordle.com/smithers-minor-hockey",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4101": [
+  "U18",
+  "Smithers · U18 Rec",
+  "2027-02-13",
+  "2027-02-14",
+  "https://page.spordle.com/smithers-minor-hockey",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4102": [
+  "U11",
+  "Smithers · U11 Development",
+  "2027-02-27",
+  "2027-02-28",
+  "https://page.spordle.com/smithers-minor-hockey",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4106": [
+  "U18",
+  "Grand Forks U18 Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4107": [
+  "U15",
+  "Grand Forks U15 Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4116": [
+  "U7/U9",
+  "Port Moody Amateur Hockey Association · Wade MacLeod Memorial Tournament",
+  "2027-03-12",
+  "2027-03-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4117": [
+  "U11",
+  "Cloverdale · U11 Paul Bennett",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4118": [
+  "U7/U9",
+  "Cloverdale · U7 & U9 Friendship Tournament",
+  "2027-03-12",
+  "2027-03-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4119": [
+  "U21",
+  "Cloverdale · U21 Wrap Up Party",
+  "2027-03-19",
+  "2027-03-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4123": [
+  "U11",
+  "Cranbrook · U11 A (Tier 1 Bc)",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4124": [
+  "U11",
+  "Cranbrook · U11B T2/3",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4136": [
+  "U18",
+  "Ridge-Meadows · Jim Lindsay Memorial",
+  "2027-01-28",
+  "2027-02-01",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4138": [
+  "U18",
+  "Valemount U18 Wildcats",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4145": [
+  "U7",
+  "North Okanagan · NOMHA U7 Fun Days Tournament",
+  "2027-01-09",
+  "2027-01-10",
+  "https://nomha.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-4148": [
+  "U9",
+  "North Okanagan · NOMHA U9 T1 Tournament",
+  "2027-01-30",
+  "2027-01-31",
+  "https://nomha.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-4149": [
+  "U9",
+  "North Okanagan · NOMHA U9 T2/T3 Tournament",
+  "2027-02-06",
+  "2027-02-07",
+  "https://nomha.com/tournaments/",
+  "Okanagan & Interior"
+ ],
+ "bc-4175": [
+  "U13/U15",
+  "Surrey · SMHA Memorial Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4185": [
+  "U7/U9",
+  "Greater Trail · U7/U9 GTMHA Wind Up Tournament",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4204": [
+  "U9",
+  "Abbotsford U9 Minor Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.abbotsfordminorhockey.ca",
+  "Lower Mainland"
+ ],
+ "bc-4205": [
+  "U15",
+  "Abbotsford U15 Rep Dallas Saunders Memorial Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.abbotsfordminorhockey.ca",
+  "Lower Mainland"
+ ],
+ "bc-4208": [
+  "U7",
+  "Revelstoke Battle in the Den U7 Tournament",
+  "2027-01-09",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4209": [
+  "U9",
+  "Revelstoke Battle in the Den U9 Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4210": [
+  "U11",
+  "Revelstoke Battle in the Den U11 Dev Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4215": [
+  "U18",
+  "Cranbrook · U18 Tier 4",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4217": [
+  "U11",
+  "Summerland · Spring Blast",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.summerlandminorhockey.org/summerlandminorhockeyassociation/Tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4221": [
+  "U7/U9",
+  "Vancouver Thunderbird · 2026 Family Day Winter Classic",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.vancouvertbirds.ca/",
+  "Lower Mainland"
+ ],
+ "bc-4225": [
+  "U7",
+  "Logan Lake U7 Fun Day",
+  "2027-02-27",
+  "2027-02-27",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4226": [
+  "U9",
+  "Logan Lake U9 Tournament",
+  "2027-01-30",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4229": [
+  "U15",
+  "Logan Lake U15 Tier 4 Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4230": [
+  "U18",
+  "Logan Lake U18 Tournament",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4247": [
+  "U13",
+  "Peninsula · Winter Classic Eagle Cup U13 Tournament (tier 2/3)",
+  "2027-01-01",
+  "2027-01-03",
+  "https://pmha.bc.ca/tournaments/",
+  "Vancouver Island"
+ ],
+ "bc-4259": [
+  "U7/U9",
+  "Chilliwack · U7 & U9 Family Day Faceoff",
+  "2027-02-12",
+  "2027-02-15",
+  "https://chilliwackminorhockey.websites5.rampinteractive.com/content/tournament-home-page",
+  "Lower Mainland"
+ ],
+ "bc-4260": [
+  "U7",
+  "Sicamous & District · U7 Jr Eagles Tournament",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4261": [
+  "U9",
+  "Sicamous & District · U9 Jr Eagles Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4263": [
+  "U11",
+  "Sicamous & District · U11DEV Jr Eagles Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4264": [
+  "U13",
+  "Sicamous & District · U13 Jr Eagles Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4269": [
+  "U11",
+  "Mission Stars U11A Winter Classic",
+  "2027-01-15",
+  "2027-01-17",
+  "https://mmhahockey.ca/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4270": [
+  "U7/U9",
+  "Mission · Nana G's Spring Fling",
+  "2027-03-19",
+  "2027-03-23",
+  "https://mmhahockey.ca/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4273": [
+  "U9",
+  "Semiahmoo · March Madness",
+  "2027-03-05",
+  "2027-03-07",
+  "https://www.semiahmooravens.ca",
+  "Lower Mainland"
+ ],
+ "bc-4279": [
+  "U15",
+  "Winfield & District U15 Rec",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4280": [
+  "U9",
+  "Winfield & District U9 Rec",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4281": [
+  "U11",
+  "Winfield & District U11 Rec",
+  "2027-03-05",
+  "2027-03-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4282": [
+  "U13",
+  "Winfield & District U13 Rec",
+  "2027-03-12",
+  "2027-03-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4283": [
+  "U7",
+  "Winfield & District U7 Rec",
+  "2027-02-12",
+  "2027-02-13",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4286": [
+  "U11",
+  "Powell River · U11 Recreation Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://powellriverminorhockey.com/tournaments/",
+  "Vancouver Island"
+ ],
+ "bc-4291": [
+  "U15",
+  "Langley · U15 C Eagles Classic",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.langleyminorhockey.ca/u15-eagles-classic",
+  "Lower Mainland"
+ ],
+ "bc-4292": [
+  "U13",
+  "Alberni Valley · U13 T3 Turkey Cup",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.avmha.com/tournaments/",
+  "Vancouver Island"
+ ],
+ "bc-4303": [
+  "U11",
+  "North Delta U11 Spring Classic",
+  "2027-03-19",
+  "2027-03-21",
+  "https://ndhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4304": [
+  "U13",
+  "North Delta U13 Spring Classic",
+  "2027-03-13",
+  "2027-03-15",
+  "https://ndhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4305": [
+  "U15",
+  "North Delta U15 Spring Classic",
+  "2027-03-20",
+  "2027-03-22",
+  "https://ndhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4306": [
+  "U18",
+  "North Delta U18 Spring Classic",
+  "2027-03-13",
+  "2027-03-15",
+  "https://ndhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4329": [
+  "U15",
+  "Chase U15 Recreational Tournament",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4330": [
+  "U7",
+  "Chase U7 Jamboree",
+  "2027-01-09",
+  "2027-01-09",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4331": [
+  "U11",
+  "Chase U11 Recreational Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4332": [
+  "U9",
+  "Chase U9 Recreational Tournament",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4335": [
+  "U18",
+  "Shawnigan Lake School · Robertson Invitational",
+  "2027-01-07",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Vancouver Island"
+ ],
+ "bc-4359": [
+  "U7",
+  "Hope and District · Hope Wildcats U7 Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.hopeminorhockey.ca",
+  "Lower Mainland"
+ ],
+ "bc-4362": [
+  "U9",
+  "Hope and District · Hope Wildcats U9 Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.hopeminorhockey.ca/",
+  "Lower Mainland"
+ ],
+ "bc-4365": [
+  "U7",
+  "Lumby & District · Monashee Classic U7 Recreational Integrated",
+  "2027-03-07",
+  "2027-03-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4366": [
+  "U9",
+  "Lumby & District · Monashee Classic U9 Recreational Integrated",
+  "2027-01-23",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4369": [
+  "U18",
+  "Lumby & District · Monashee Classic U18 Recreational Integrated",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4372": [
+  "U7",
+  "Summerland · March Mayhem Classic",
+  "2027-03-12",
+  "2027-03-14",
+  "https://www.summerlandminorhockey.org/summerlandminorhockeyassociation/Tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4373": [
+  "U13",
+  "Revelstoke Battle in the Den U13 Female Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4374": [
+  "U11/U13/U15",
+  "Burnaby · Spring Blast",
+  "2027-03-11",
+  "2027-03-14",
+  "https://burnabyminor.com/spring-blast-tournament/",
+  "Lower Mainland"
+ ],
+ "bc-4375": [
+  "U13",
+  "Valemount U13",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4376": [
+  "U13",
+  "Merritt & District · U13 Tier 4 Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://merrittminorhockey.teamsnapsites.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-4382": [
+  "U7",
+  "Sunshine Coast · U7 MINOR Sunshine Coast Winter Classic",
+  "2027-01-15",
+  "2027-01-17",
+  "https://scminorhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4383": [
+  "U9",
+  "Sunshine Coast · U9 MINOR Sunshine Coast Winter Classic",
+  "2027-01-15",
+  "2027-01-17",
+  "https://scminorhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4384": [
+  "U9",
+  "Sunshine Coast · U9 Female Sunshine Coast Winter Classic",
+  "2027-01-15",
+  "2027-01-17",
+  "https://scminorhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4385": [
+  "U13",
+  "Sunshine Coast · U13A Sunshine Coast Winter Classic",
+  "2027-02-12",
+  "2027-02-15",
+  "https://scminorhockey.com/tournaments/",
+  "Lower Mainland"
+ ],
+ "bc-4390": [
+  "U11",
+  "New Westminster · 2027 Bobby Love U11 C Memorial Tournament",
+  "2027-03-13",
+  "2027-03-16",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4391": [
+  "U13",
+  "New Westminster · 2027 Al Hughes U13 C Memorial Tournament",
+  "2027-03-13",
+  "2027-03-16",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Lower Mainland"
+ ],
+ "bc-4392": [
+  "U7/U9",
+  "Burnaby Female Ice Hockey Association · Burnaby Takedown Tournament",
+  "2027-02-13",
+  "2027-02-15",
+  "https://burnabywildcats.ca/family-day-weekend-tournament/",
+  "Lower Mainland"
+ ],
+ "bc-4399": [
+  "U15",
+  "Prince Rupert · PRMHA U15 Winter Tournament",
+  "2027-01-02",
+  "2027-01-03",
+  "https://page.spordle.com/prince-rupert",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4400": [
+  "U7",
+  "Prince Rupert · PRMHA U7B Winter Tournament",
+  "2027-01-23",
+  "2027-01-24",
+  "https://page.spordle.com/prince-rupert",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4401": [
+  "U11",
+  "Prince Rupert · PRMHA U11 Development Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://page.spordle.com/prince-rupert",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4408": [
+  "U15",
+  "Golden & District · U15 - Tier 4 / Tier 3 AB",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.goldenminorhockey.com/hometournaments",
+  "Kootenays"
+ ],
+ "bc-4409": [
+  "U13/U15",
+  "Golden & District · U13/15 Female",
+  "2027-01-30",
+  "2027-01-31",
+  "https://www.goldenminorhockey.com/hometournaments",
+  "Kootenays"
+ ],
+ "bc-4410": [
+  "U13",
+  "Golden & District · U13 Tier 4/Tier 3AB",
+  "2027-02-06",
+  "2027-02-07",
+  "https://www.goldenminorhockey.com/hometournaments",
+  "Kootenays"
+ ],
+ "bc-4411": [
+  "U7",
+  "Golden & District · U7",
+  "2027-02-13",
+  "2027-02-14",
+  "https://www.goldenminorhockey.com/hometournaments",
+  "Kootenays"
+ ],
+ "bc-4412": [
+  "U9",
+  "Golden & District · U9",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.goldenminorhockey.com/hometournaments",
+  "Kootenays"
+ ],
+ "bc-4413": [
+  "U7",
+  "Burnaby Winter Club · BWC Winter Classic Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://burnabywinterclub.com/minor-hockey/camps/",
+  "Lower Mainland"
+ ],
+ "bc-4414": [
+  "U9",
+  "Burnaby Winter Club · BWC Winter Classic Tournament",
+  "2027-02-12",
+  "2027-02-15",
+  "https://burnabywinterclub.com/minor-hockey/camps/",
+  "Lower Mainland"
+ ],
+ "bc-4415": [
+  "U9",
+  "Chetwynd & District · Chetwynd U9 Lonestar Sporting Goods Giants",
+  "2027-02-06",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4416": [
+  "U7",
+  "Chetwynd & District · Chetwynd U7 Hi-Sky Enterprises Giants",
+  "2027-01-30",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4417": [
+  "U11",
+  "Chetwynd & District · Chetwynd U11 Pine River Holdings Giants",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4418": [
+  "U13",
+  "Chetwynd & District · Chetwynd U13 Peace Valley Industries Giants",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4424": [
+  "U9",
+  "Fernie U9 Split Squad",
+  "2027-02-27",
+  "2027-02-28",
+  "https://www.fernieminorhockey.net/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4428": [
+  "U18",
+  "Windermere Valley · Fear the Yeti!",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.windermerevalleyminorhockey.com/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4429": [
+  "U18",
+  "Windermere Valley · Fear the Yeti!",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.windermerevalleyminorhockey.com/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4430": [
+  "U7",
+  "Windermere Valley · Fear the Yeti!",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.windermerevalleyminorhockey.com/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4431": [
+  "U9",
+  "Windermere Valley · Fear the Yeti!",
+  "2027-02-06",
+  "2027-02-07",
+  "https://www.windermerevalleyminorhockey.com/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4432": [
+  "U13",
+  "Princeton and District · Winter Showdown",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4434": [
+  "U7",
+  "Valemount · U7 Valemount Wildcats",
+  "2027-02-06",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4435": [
+  "U11",
+  "Valemount Minor Hockey U11 Hockey Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4437": [
+  "U9",
+  "Cranbrook · Up March Meltdown",
+  "2027-03-05",
+  "2027-03-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4438": [
+  "U7",
+  "Dawson Creek · DCMHA U7 tournament",
+  "2027-01-23",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4439": [
+  "U9",
+  "Dawson Creek · DCMHA U9 Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4440": [
+  "U11",
+  "Creston Valley · U11 Home Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4446": [
+  "U9",
+  "Valemount U9 Tournament",
+  "2027-01-09",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4451": [
+  "U9",
+  "Taylor Minor Hockey Association U9",
+  "2027-01-01",
+  "2027-01-03",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4453": [
+  "U7/U9/U11/U13/U15/U18",
+  "Greater Trail · Girls Ignite",
+  "2027-04-10",
+  "2027-04-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4457": [
+  "U11",
+  "Princeton and District · U11 Winter Showdown",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4458": [
+  "U11",
+  "Kimberley U11 Winter Classic",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4460": [
+  "U18",
+  "Vanderhoof & District · Vanderhoof U18 Tier 3,4 Rep Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4464": [
+  "U11",
+  "Terrace · U11 Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4465": [
+  "U9",
+  "Terrace · U9 Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4466": [
+  "U7",
+  "Terrace · U7 Tournament",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4468": [
+  "U11",
+  "Kimberley · KMH U11 Nitros",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4469": [
+  "U15",
+  "Elk Valley Raiders U15 Tournament",
+  "2027-01-16",
+  "2027-01-17",
+  "https://sites.google.com/evmha.ca/evmha/home",
+  "Kootenays"
+ ],
+ "bc-4471": [
+  "U15",
+  "Windermere Valley · Fear the Yeti!",
+  "2027-02-20",
+  "2027-02-21",
+  "https://www.windermerevalleyminorhockey.com/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4474": [
+  "U15",
+  "Taylor U15 Rec tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4475": [
+  "U15",
+  "Lillooet and District · Lillooet U15 Pistons Recreational Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://lillooetminorhockey.com/",
+  "Okanagan & Interior"
+ ],
+ "bc-4479": [
+  "U15",
+  "Cranbrook · U15 Rec",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4480": [
+  "U9",
+  "Clearview · U9 Clearview Colts",
+  "2027-01-30",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4482": [
+  "U9",
+  "Vanderhoof & District · Vanderhoof Minor Hockey U9 Tournament",
+  "2027-03-13",
+  "2027-03-13",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4483": [
+  "U7",
+  "Vanderhoof & District · Vanderhoof Minor Hockey U7 Tournament",
+  "2027-02-21",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4485": [
+  "U11",
+  "Tumbler Ridge · U11 Home Tournament 2026-2027",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4489": [
+  "U7",
+  "Houston · U7 Houston Tournament",
+  "2027-01-09",
+  "2027-01-09",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4490": [
+  "U11",
+  "Houston · U11 Houston Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4491": [
+  "U15",
+  "Houston · U15 Tier 4 Houston Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4492": [
+  "U13",
+  "Houston · U13 Rec Playoffs",
+  "2027-03-05",
+  "2027-03-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4495": [
+  "U18",
+  "Hazelton U18 Home Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://page.spordle.com/hazelton-minor-hockey-association",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4496": [
+  "U13",
+  "Hazelton U13 Home Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://page.spordle.com/hazelton-minor-hockey-association",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4497": [
+  "U11",
+  "Hazelton U11 Home Tournament",
+  "2027-02-19",
+  "2027-02-21",
+  "https://page.spordle.com/hazelton-minor-hockey-association",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4499": [
+  "U9",
+  "Nanaimo · Female Nanaimo Coastal Classic",
+  "2027-03-13",
+  "2027-03-15",
+  "https://hockeynanaimo.com/tournaments/",
+  "Vancouver Island"
+ ],
+ "bc-4501": [
+  "U11",
+  "Elk Valley U11 - Tier 5 & House",
+  "2027-01-30",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4504": [
+  "U13",
+  "Elk Valley · Rally in the Valley",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4505": [
+  "U13",
+  "Fort St. James · Fort St James U13 Shas Yaz Stars",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4507": [
+  "U11",
+  "McBride U11 Rec",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4508": [
+  "U7/U9/U11",
+  "Vanderhoof & District · Female Jamboree - U7/U9/U11",
+  "2027-01-16",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4511": [
+  "U9",
+  "Fort St. James · Fort St James U9 Pilot Petroleum Stars",
+  "2027-02-06",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4512": [
+  "U11",
+  "Fort St. James · Fort St James U11 Tanizul Timber Stars",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4513": [
+  "U7/U9",
+  "Elk Valley · Danglefest",
+  "2027-02-13",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4517": [
+  "U15",
+  "Mackenzie U15 Knights Hockey Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "https://mackenzieminorhockey.ca/tournaments/tournament-schedules-info/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4518": [
+  "U18",
+  "Mackenzie U18 Knights Hockey Tournament",
+  "2027-01-22",
+  "2027-01-24",
+  "https://mackenzieminorhockey.ca/tournaments/tournament-schedules-info/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4519": [
+  "U13",
+  "Mackenzie U13 Knights Hockey Tournament",
+  "2027-02-20",
+  "2027-02-21",
+  "https://mackenzieminorhockey.ca/tournaments/tournament-schedules-info/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4520": [
+  "U11",
+  "Victoria Racquet Club · VRC U11 A Family Day Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Vancouver Island"
+ ],
+ "bc-4521": [
+  "U18",
+  "Lillooet and District · U18 5th Annual All Start Tournament",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4524": [
+  "U15",
+  "Fraser Lake u15 Tournament",
+  "2027-01-29",
+  "2027-01-31",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4529": [
+  "U13",
+  "Taylor Tornados U13 Home Tournament",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4531": [
+  "U15",
+  "Golden & District · U15 - Body Contact (Lower Levels)",
+  "2027-01-09",
+  "2027-01-10",
+  "https://www.goldenminorhockey.com/hometournaments",
+  "Kootenays"
+ ],
+ "bc-4533": [
+  "U18",
+  "Elk Valley · Unleash the Wild U18",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4534": [
+  "U7",
+  "Clearview · U7 tournament",
+  "2027-02-27",
+  "2027-02-27",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4535": [
+  "U13",
+  "Tumbler Ridge · TRMHA u13 Tournament",
+  "2027-02-05",
+  "2027-02-07",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4537": [
+  "U7",
+  "South Okanagan · U7 Recreation",
+  "2027-02-13",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Okanagan & Interior"
+ ],
+ "bc-4538": [
+  "U18",
+  "Pacific Coast Hockey Academy (PCHA) · PCHA U17 Winter Classic",
+  "2027-01-28",
+  "2027-01-31",
+  "https://www.pcha.ca/events/annual-winter-classic-tournament/76560",
+  "Vancouver Island"
+ ],
+ "bc-4539": [
+  "U13",
+  "Windermere Valley · U13A Fear the Yeti!",
+  "2027-01-08",
+  "2027-01-10",
+  "https://www.windermerevalleyminorhockey.com/tournaments/",
+  "Kootenays"
+ ],
+ "bc-4540": [
+  "U9/U11/U13/U7",
+  "Kitimat Female Jamboree",
+  "2027-01-23",
+  "2027-01-23",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4543": [
+  "U11",
+  "McBride · U11 Female Recreation",
+  "2027-04-02",
+  "2027-04-04",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4549": [
+  "U7",
+  "Fraser Lake u7 Tournament",
+  "2027-02-06",
+  "2027-02-06",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4550": [
+  "U9",
+  "Fraser Lake U9 Tournament",
+  "2027-02-20",
+  "2027-02-20",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4551": [
+  "U11",
+  "Fraser Lake U11 Tournament",
+  "2027-02-12",
+  "2027-02-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4552": [
+  "U9",
+  "Windermere Valley · U9 Full Ice Tournament",
+  "2027-02-26",
+  "2027-02-28",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4554": [
+  "U11",
+  "Elk Valley Valkyrie Spring Thaw Showdown",
+  "2027-03-12",
+  "2027-03-14",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4556": [
+  "U13/U18",
+  "Terrace · U13 & U18 Recreational Tournament",
+  "2027-02-19",
+  "2027-02-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4557": [
+  "U7",
+  "Kitimat Minor Hockey U7 tournament",
+  "2027-01-16",
+  "2027-01-16",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4560": [
+  "U7",
+  "Mackenzie U7 Knights Hockey Tournament",
+  "2027-02-06",
+  "2027-02-06",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4561": [
+  "U9",
+  "Mackenzie U9 Knights Hockey Tournament",
+  "2027-02-06",
+  "2027-02-06",
+  "https://mackenzieminorhockey.ca/tournaments/tournament-schedules-info/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4567": [
+  "U11",
+  "Smithers · U11 Female Development Tournament",
+  "2027-03-06",
+  "2027-03-07",
+  "https://page.spordle.com/smithers-minor-hockey",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4568": [
+  "U9",
+  "Kimberley · U9 Jamboree",
+  "2027-02-06",
+  "2027-02-06",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Kootenays"
+ ],
+ "bc-4569": [
+  "U7",
+  "Burns Lake · BLMHA U7 Tournament",
+  "2027-01-16",
+  "2027-01-16",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4571": [
+  "U7/U9/U11/U13/U15/U18",
+  "Prince George · PGMHA U7-U18 Girls' Jamboree",
+  "2027-02-12",
+  "2027-02-14",
+  "https://pgmha.com/tournaments/",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4572": [
+  "U7",
+  "100 Mile & District · 100 Mile U7 Fun Day Mini Tournament",
+  "2027-02-21",
+  "2027-02-21",
+  "https://100mileminorhockey.com",
+  "Okanagan & Interior"
+ ],
+ "bc-4575": [
+  "U11/U13/U15/U18",
+  "Peace River District · All Female Jamboree 4 on 4",
+  "2027-01-17",
+  "2027-01-17",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "bc-4576": [
+  "U15",
+  "McBride Grizzlies U15 Recreation",
+  "2027-03-19",
+  "2027-03-21",
+  "https://www.bchockey.net/member-info/tournaments",
+  "Northern BC & Cariboo"
+ ],
+ "vi-007711f7d8cf": [
+  "U11",
+  "Kerry Park U11 Development A/B",
+  "2026-11-14",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-0228032f87a2": [
+  "U11",
+  "Juan de Fuca U11 Recreational",
+  "2027-03-19",
+  "2027-03-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-02aa0f9b8d25": [
+  "U11",
+  "Juan de Fuca U11 Development A/B",
+  "2027-02-12",
+  "2027-02-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-07628170df12": [
+  "U8/U9",
+  "Campbell River U8/U9 U9 Jamboree",
+  "2027-01-02",
+  "2027-01-03",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-109ef0f8cfd3": [
+  "U18",
+  "Powell River U18 Recreational",
+  "2026-11-20",
+  "2026-11-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-1bc6523fc6aa": [
+  "U8/U9",
+  "Oceanside U8/U9 U8/U9 Jamboree",
+  "2026-12-21",
+  "2026-12-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-1be5b990a4fa": [
+  "U15",
+  "Capital Region Female FEMALE U15 C",
+  "2026-11-13",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-1de25526d089": [
+  "U13",
+  "Sooke U13 Recreational",
+  "2026-10-09",
+  "2026-10-12",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-212b0894c497": [
+  "U21",
+  "Juan de Fuca U21 Recreational",
+  "2027-01-01",
+  "2027-01-03",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-21a11e5cacbd": [
+  "U18",
+  "Lake Cowichan U18 Recreational",
+  "2026-10-23",
+  "2026-10-25",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-225ce9850457": [
+  "U13",
+  "Victoria Racquet Club U13 Tier 1, 2",
+  "2026-11-13",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-2284ffedcaf1": [
+  "U11",
+  "Comox Valley U11 Development B",
+  "2027-03-12",
+  "2027-03-14",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-2410642bc3a6": [
+  "U18",
+  "Cowichan Valley U18 Recreational",
+  "2027-02-13",
+  "2027-02-15",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-2649715b8fbd": [
+  "U11",
+  "Oceanside U11 Recreational",
+  "2026-12-27",
+  "2026-12-29",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-273ed4d907d1": [
+  "U11",
+  "Triport U11 Recreational",
+  "2027-02-19",
+  "2027-02-21",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-276606cfb4a3": [
+  "U13",
+  "Nanaimo U13 Recreational",
+  "2027-02-12",
+  "2027-02-14",
+  "https://hockeynanaimo.com/tournaments/"
+ ],
+ "vi-28a617b692ca": [
+  "U11",
+  "Alberni Valley U11 Development B",
+  "2026-12-27",
+  "2026-12-29",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-2b0eb2a0ffe4": [
+  "U15",
+  "Sooke U15 Tier 3",
+  "2027-03-19",
+  "2027-03-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-2b17c0cc1755": [
+  "U11",
+  "Peninsula U11 Recreational",
+  "2026-11-13",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-2c0f319a42a8": [
+  "U8/U9",
+  "Lake Cowichan U8/U9 U9 Jamboree",
+  "2027-01-22",
+  "2027-01-24",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-2d4a21b9ff39": [
+  "U15",
+  "Powell River U15 Tier 3",
+  "2026-11-13",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-31048535d64d": [
+  "U11",
+  "Comox Valley U11 Development A/B",
+  "2026-11-13",
+  "2026-11-15",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-34985527b999": [
+  "U18",
+  "Alberni Valley U18 Recreational",
+  "2027-01-22",
+  "2027-01-24",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-36adca6c7f4f": [
+  "U11",
+  "Sooke U11 Recreational",
+  "2026-10-09",
+  "2026-10-12",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-39a4484615c6": [
+  "U11",
+  "Lake Cowichan U11 Recreational",
+  "2027-01-01",
+  "2027-01-03",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-3e206cbacfd3": [
+  "U13",
+  "Powell River U13 Tier 3",
+  "2026-10-23",
+  "2026-10-25",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-3e3be261a3c6": [
+  "U15",
+  "Juan de Fuca U15 Recreational",
+  "2026-10-09",
+  "2026-10-12",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-3e45fe01c0ee": [
+  "U11/U13/U18",
+  "Lake Cowichan FEMALE U11/U13/U18 C",
+  "2027-02-19",
+  "2027-02-21",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-427da8e4c9cb": [
+  "U8/U9",
+  "Powell River U8/U9 U9 Jamboree",
+  "2027-02-19",
+  "2027-02-21",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-43b22615583b": [
+  "U11/U13/U15",
+  "Oceanside FEMALE U11/U13/U15 C",
+  "2027-02-13",
+  "2027-02-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-45f55955d801": [
+  "U6/U7",
+  "Nanaimo U6/U7 Jamboree",
+  "2027-03-20",
+  "2027-03-21",
+  "https://hockeynanaimo.com/tournaments/"
+ ],
  "vi-4987e8c86ffd": [
   "U6/U7",
   "Comox Valley U6/U7 Jamboree",
@@ -6,19 +2023,404 @@
   "2026-10-10",
   "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
  ],
- "vi-d84fba5a752d": [
-  "U6/U7",
-  "Sooke U6/U7 Jamboree",
+ "vi-4ad2b900c409": [
+  "U18",
+  "Powell River U18 Tier 3",
+  "2026-10-23",
+  "2026-10-25",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-4b59cda69c8c": [
+  "U11",
+  "Comox Valley U11 Recreational",
+  "2026-12-28",
+  "2026-12-30",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-4c6f77895e1b": [
+  "U11",
+  "Powell River U11 Recreational",
+  "2026-11-27",
+  "2026-11-29",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-4cb8ed59a01f": [
+  "U8/U9",
+  "Lake Cowichan U8/U9 U8 Jamboree",
+  "2026-12-19",
+  "2026-12-20",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-4d7498da95fa": [
+  "U7/U9",
+  "Capital Region Female FEMALE U7/U9",
+  "2026-12-30",
+  "2026-12-31",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-4d8b10b8d836": [
+  "U15",
+  "Cowichan Valley U15 Recreational",
+  "2027-01-02",
+  "2027-01-03",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-4daf52bcb5fd": [
+  "U11",
+  "Campbell River U11 Development A/B",
+  "2027-02-13",
+  "2027-02-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-52f9384e3a9c": [
+  "U8/U9",
+  "Victoria U8/U9 Jamboree",
+  "2026-12-28",
+  "2026-12-30",
+  "https://victoriaminorhockey.ca/tournaments/"
+ ],
+ "vi-539c35573d57": [
+  "U15",
+  "Alberni Valley U15 Recreational",
+  "2027-02-12",
+  "2027-02-15",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-5747ac75b949": [
+  "U18",
+  "Oceanside U18 Recreational",
+  "2026-11-14",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-5938ff4696c0": [
+  "U11",
+  "Victoria Racquet Club U11 Recreational",
+  "2026-10-10",
+  "2026-10-12",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-597e751608fb": [
+  "U13",
+  "Capital Region Female FEMALE U13 C",
+  "2027-03-13",
+  "2027-03-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-618eeb142cd3": [
+  "U15",
+  "Alberni Valley U15 Tier 3",
+  "2026-12-18",
+  "2026-12-21",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-62ef9b14c925": [
+  "U11",
+  "Cowichan Valley U11 Recreational",
+  "2026-12-27",
+  "2026-12-28",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-638770b023c6": [
+  "U8/U9",
+  "Cowichan Valley U8/U9 U8 Jamboree",
+  "2026-12-29",
+  "2026-12-30",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-6426dfc965a8": [
+  "U11",
+  "Cowichan Valley U11 Development A/B",
+  "2026-10-10",
+  "2026-10-12",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-65d4c45e0fc2": [
+  "U18",
+  "Sooke U18 Tier 3",
+  "2027-03-19",
+  "2027-03-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-68b44acdb122": [
+  "U8/U9",
+  "Triport U8/U9 U9 Jamboree",
+  "2026-11-28",
+  "2026-11-29",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-699b93888d0e": [
+  "U8/U9",
+  "Victoria Racquet Club U8/U9 U9 Jamboree",
+  "2027-03-12",
+  "2027-03-14",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-6c30f8a2586e": [
+  "U8/U9",
+  "Sooke U8/U9 U8/U9",
   "2026-12-19",
   "2026-12-22",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-ff981d98ecd7": [
-  "U6/U7",
-  "Victoria U6/U7 Jamboree",
+ "vi-6d28173843ac": [
+  "U21",
+  "Alberni Valley U21 Recreational",
+  "2026-11-06",
+  "2026-11-08",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-6db923fff10b": [
+  "U8/U9",
+  "Nanaimo U8/U9 Jamboree",
+  "2027-03-20",
+  "2027-03-21",
+  "https://hockeynanaimo.com/tournaments/"
+ ],
+ "vi-6f557e80c6d4": [
+  "U15",
+  "Kerry Park U15 Tier 2/Tier 3",
+  "2026-12-26",
   "2026-12-28",
-  "2026-12-30",
-  "https://victoriaminorhockey.ca/tournaments/"
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-70dcd278be06": [
+  "U8/U9",
+  "Juan de Fuca U8/U9 U8/U9",
+  "2026-12-18",
+  "2026-12-21",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-70f4d67fce1e": [
+  "U18",
+  "Comox Valley U18 Recreational",
+  "2027-02-13",
+  "2027-02-15",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-713c7dfb311e": [
+  "U18",
+  "Comox Valley U18 Tier 1",
+  "2026-10-10",
+  "2026-10-12",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-766064477d76": [
+  "U15",
+  "Oceanside U15 Recreational",
+  "2027-03-15",
+  "2027-03-17",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-782c44fc7974": [
+  "U8/U9",
+  "Alberni Valley U8/U9 U8/U9 Jamboree",
+  "2027-01-15",
+  "2027-01-17",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-7a2e3e8239ff": [
+  "U18",
+  "Capital Region Female FEMALE U18 C",
+  "2027-02-12",
+  "2027-02-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-7a9243c2cc3a": [
+  "U9/U11/U13/U15/U18",
+  "Campbell River FEMALE U9/11/13/15/18 C",
+  "2027-03-18",
+  "2027-03-21",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-7e1ee29ec0d8": [
+  "U15",
+  "Campbell River U15 Recreational",
+  "2026-11-20",
+  "2026-11-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-7f6561a8b0c9": [
+  "U6/U7",
+  "Campbell River U6/U7 U7 Jamboree",
+  "2027-03-06",
+  "2027-03-07",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-8539277457de": [
+  "U11/U13/U15/U18",
+  "Nanaimo FEMALE U11/11Dev/13/15/18 C",
+  "2027-03-13",
+  "2027-03-15",
+  "https://hockeynanaimo.com/tournaments/"
+ ],
+ "vi-87c05536509d": [
+  "U8/U9",
+  "Powell River U8/U9 U8 Jamboree",
+  "2027-01-15",
+  "2027-01-17",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-8996cc69b0b2": [
+  "U8/U9",
+  "Cowichan Valley U8/U9 U9 Jamboree",
+  "2027-03-13",
+  "2027-03-14",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-901bd606aa33": [
+  "U11/U13/U15",
+  "Comox Valley FEMALE Lightning U11/11Dev/13/15",
+  "2027-01-02",
+  "2027-01-03",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-90d2c8fca5f1": [
+  "U18",
+  "Kerry Park U18 Tier 3",
+  "2026-12-12",
+  "2026-12-23",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-913258a71b5c": [
+  "U11",
+  "Oceanside U11 Development B",
+  "2026-12-27",
+  "2026-12-29",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-9447eb0464c9": [
+  "U13",
+  "Triport U13 Recreational",
+  "2026-11-06",
+  "2026-11-08",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-94a44fad3be7": [
+  "U13",
+  "Powell River U13 Recreational",
+  "2027-01-08",
+  "2027-01-10",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-96f5da74c9ae": [
+  "U11",
+  "Powell River U11 Development B",
+  "2026-11-13",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-96facfba8c39": [
+  "U8/U9",
+  "Kerry Park U8/U9 U8/U9 Jamboree",
+  "2027-02-13",
+  "2027-02-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-9732a62f4af5": [
+  "U13",
+  "Oceanside U13 Tier 3",
+  "2026-10-10",
+  "2026-10-12",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-980089e7908f": [
+  "U15",
+  "Lake Cowichan U15 Recreational",
+  "2026-11-13",
+  "2026-11-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-a23e9496f367": [
+  "U13",
+  "Alberni Valley U13 Tier 3",
+  "2026-10-09",
+  "2026-10-12",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-a44de88a05ac": [
+  "U6/U7",
+  "Juan de Fuca U6/U7 U6/U7 Jamboree",
+  "2027-03-13",
+  "2027-03-15",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-a99cdd92faf9": [
+  "U18",
+  "Alberni Valley U18 Tier 3",
+  "2027-01-01",
+  "2027-01-03",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-ab4241083c3a": [
+  "U15",
+  "Powell River U15 Recreational",
+  "2027-01-22",
+  "2027-01-23",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-ae5cc9effe1b": [
+  "U13",
+  "Juan de Fuca U13 Recreational",
+  "2027-03-19",
+  "2027-03-22",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-aff5bccbc3c4": [
+  "U15",
+  "Comox Valley U15 Tier 2",
+  "2027-03-05",
+  "2027-03-07",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-b54ddf9ffdcb": [
+  "U13",
+  "Campbell River U13 Recreational",
+  "2026-12-27",
+  "2026-12-29",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-b584a31a7827": [
+  "U15",
+  "Oceanside U15 Tier 3",
+  "2026-10-09",
+  "2026-10-11",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-b783186c83da": [
+  "U21",
+  "Cowichan Valley U21 Recreational",
+  "2026-11-14",
+  "2026-11-15",
+  "https://www.cvmha.ca/cvmha/Tournaments"
+ ],
+ "vi-b90e111e3d32": [
+  "U13",
+  "Lake Cowichan U13 Recreational",
+  "2026-12-04",
+  "2026-12-06",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-b9c6414410b2": [
+  "U11",
+  "Nanaimo U11 Recreational",
+  "2026-11-06",
+  "2026-11-08",
+  "https://hockeynanaimo.com/tournaments/"
+ ],
+ "vi-bb9f10ac3f43": [
+  "U13",
+  "Kerry Park U13 Tier 2",
+  "2026-10-10",
+  "2026-10-12",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-c0cc06f050e9": [
+  "U6/U7",
+  "Kerry Park U6/U7 U7 Jamboree",
+  "2027-02-13",
+  "2027-02-15",
+  "https://viaha.org/resources/tournaments"
  ],
  "vi-c464be2630bc": [
   "U6/U7",
@@ -34,145 +2436,26 @@
   "2027-01-03",
   "https://www.cvmha.ca/cvmha/Tournaments"
  ],
- "vi-ed9ac4af1bcc": [
-  "U6/U7",
-  "Powell River U6/U7 U7 Jamboree",
-  "2027-01-15",
-  "2027-01-17",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-f1a9012ab7bd": [
-  "U6/U7",
-  "Triport U6/U7 U7 Jamboree",
-  "2027-01-30",
-  "2027-01-30",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-c0cc06f050e9": [
-  "U6/U7",
-  "Kerry Park U6/U7 U7 Jamboree",
-  "2027-02-13",
-  "2027-02-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-7f6561a8b0c9": [
-  "U6/U7",
-  "Campbell River U6/U7 U7 Jamboree",
-  "2027-03-06",
-  "2027-03-07",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-a44de88a05ac": [
-  "U6/U7",
-  "Juan de Fuca U6/U7 U6/U7 Jamboree",
-  "2027-03-13",
-  "2027-03-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-45f55955d801": [
-  "U6/U7",
-  "Nanaimo U6/U7 Jamboree",
-  "2027-03-20",
-  "2027-03-21",
-  "https://hockeynanaimo.com/tournaments/"
- ],
- "vi-68b44acdb122": [
-  "U8/U9",
-  "Triport U8/U9 U9 Jamboree",
-  "2026-11-28",
-  "2026-11-29",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-70dcd278be06": [
-  "U8/U9",
-  "Juan de Fuca U8/U9 U8/U9",
-  "2026-12-18",
-  "2026-12-21",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-4cb8ed59a01f": [
-  "U8/U9",
-  "Lake Cowichan U8/U9 U8 Jamboree",
-  "2026-12-19",
-  "2026-12-20",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-6c30f8a2586e": [
-  "U8/U9",
-  "Sooke U8/U9 U8/U9",
-  "2026-12-19",
-  "2026-12-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-1bc6523fc6aa": [
-  "U8/U9",
-  "Oceanside U8/U9 U8/U9 Jamboree",
-  "2026-12-21",
-  "2026-12-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-52f9384e3a9c": [
-  "U8/U9",
-  "Victoria U8/U9 Jamboree",
+ "vi-c804e5c978d4": [
+  "U13",
+  "Comox Valley U13 Rep · Confirm tier with host",
   "2026-12-28",
   "2026-12-30",
-  "https://victoriaminorhockey.ca/tournaments/"
- ],
- "vi-638770b023c6": [
-  "U8/U9",
-  "Cowichan Valley U8/U9 U8 Jamboree",
-  "2026-12-29",
-  "2026-12-30",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-07628170df12": [
-  "U8/U9",
-  "Campbell River U8/U9 U9 Jamboree",
-  "2027-01-02",
-  "2027-01-03",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-782c44fc7974": [
-  "U8/U9",
-  "Alberni Valley U8/U9 U8/U9 Jamboree",
-  "2027-01-15",
-  "2027-01-17",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-87c05536509d": [
-  "U8/U9",
-  "Powell River U8/U9 U8 Jamboree",
-  "2027-01-15",
-  "2027-01-17",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-2c0f319a42a8": [
-  "U8/U9",
-  "Lake Cowichan U8/U9 U9 Jamboree",
-  "2027-01-22",
-  "2027-01-24",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-e7989149de60": [
-  "U8/U9",
-  "Comox Valley U8/U9 U8 Jamboree",
-  "2027-02-12",
-  "2027-02-13",
   "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
  ],
- "vi-96facfba8c39": [
-  "U8/U9",
-  "Kerry Park U8/U9 U8/U9 Jamboree",
-  "2027-02-13",
-  "2027-02-15",
+ "vi-c81341c67a43": [
+  "U13/U15/U18",
+  "Capital Region Female FEMALE U13/U15/U18 A",
+  "2026-10-09",
+  "2026-10-12",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-427da8e4c9cb": [
-  "U8/U9",
-  "Powell River U8/U9 U9 Jamboree",
-  "2027-02-19",
-  "2027-02-21",
-  "https://viaha.org/resources/tournaments"
+ "vi-ca1bbcf84897": [
+  "U15",
+  "Nanaimo U15 Recreational",
+  "2026-12-19",
+  "2026-12-21",
+  "https://hockeynanaimo.com/tournaments/"
  ],
  "vi-ca4062cafa3c": [
   "U8/U9",
@@ -181,326 +2464,11 @@
   "2027-02-15",
   "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
  ],
- "vi-8996cc69b0b2": [
-  "U8/U9",
-  "Cowichan Valley U8/U9 U9 Jamboree",
-  "2027-03-13",
-  "2027-03-14",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-699b93888d0e": [
-  "U8/U9",
-  "Victoria Racquet Club U8/U9 U9 Jamboree",
-  "2027-03-12",
-  "2027-03-14",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-6db923fff10b": [
-  "U8/U9",
-  "Nanaimo U8/U9 Jamboree",
-  "2027-03-20",
-  "2027-03-21",
-  "https://hockeynanaimo.com/tournaments/"
- ],
- "vi-f6ca6daa0a29": [
-  "U8/U9",
-  "Peninsula U8/U9 U9 Jamboree",
-  "2027-03-20",
-  "2027-03-21",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-36adca6c7f4f": [
-  "U11",
-  "Sooke U11 Recreational",
-  "2026-10-09",
-  "2026-10-12",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-6426dfc965a8": [
-  "U11",
-  "Cowichan Valley U11 Development A/B",
-  "2026-10-10",
-  "2026-10-12",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-5938ff4696c0": [
-  "U11",
-  "Victoria Racquet Club U11 Recreational",
-  "2026-10-10",
-  "2026-10-12",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-b9c6414410b2": [
-  "U11",
-  "Nanaimo U11 Recreational",
-  "2026-11-06",
-  "2026-11-08",
-  "https://hockeynanaimo.com/tournaments/"
- ],
- "vi-31048535d64d": [
-  "U11",
-  "Comox Valley U11 Development A/B",
-  "2026-11-13",
-  "2026-11-15",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-96f5da74c9ae": [
-  "U11",
-  "Powell River U11 Development B",
-  "2026-11-13",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-2b17c0cc1755": [
-  "U11",
-  "Peninsula U11 Recreational",
-  "2026-11-13",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-007711f7d8cf": [
-  "U11",
-  "Kerry Park U11 Development A/B",
-  "2026-11-14",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-4c6f77895e1b": [
-  "U11",
-  "Powell River U11 Recreational",
-  "2026-11-27",
-  "2026-11-29",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-e0a39b89f049": [
-  "U11",
-  "Campbell River U11 Recreational",
-  "2026-12-04",
-  "2026-12-06",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-28a617b692ca": [
-  "U11",
-  "Alberni Valley U11 Development B",
-  "2026-12-27",
-  "2026-12-29",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-62ef9b14c925": [
-  "U11",
-  "Cowichan Valley U11 Recreational",
-  "2026-12-27",
-  "2026-12-28",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-2649715b8fbd": [
-  "U11",
-  "Oceanside U11 Recreational",
-  "2026-12-27",
-  "2026-12-29",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-913258a71b5c": [
-  "U11",
-  "Oceanside U11 Development B",
-  "2026-12-27",
-  "2026-12-29",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-4b59cda69c8c": [
-  "U11",
-  "Comox Valley U11 Recreational",
-  "2026-12-28",
-  "2026-12-30",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-39a4484615c6": [
-  "U11",
-  "Lake Cowichan U11 Recreational",
-  "2027-01-01",
-  "2027-01-03",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-02aa0f9b8d25": [
-  "U11",
-  "Juan de Fuca U11 Development A/B",
-  "2027-02-12",
-  "2027-02-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-4daf52bcb5fd": [
-  "U11",
-  "Campbell River U11 Development A/B",
-  "2027-02-13",
-  "2027-02-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-273ed4d907d1": [
-  "U11",
-  "Triport U11 Recreational",
-  "2027-02-19",
-  "2027-02-21",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-eb07b20633eb": [
-  "U11",
-  "Alberni Valley U11 Recreational",
-  "2027-03-11",
-  "2027-03-14",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-2284ffedcaf1": [
-  "U11",
-  "Comox Valley U11 Development B",
-  "2027-03-12",
-  "2027-03-14",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-0228032f87a2": [
-  "U11",
-  "Juan de Fuca U11 Recreational",
-  "2027-03-19",
-  "2027-03-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-1de25526d089": [
-  "U13",
-  "Sooke U13 Recreational",
-  "2026-10-09",
-  "2026-10-12",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-a23e9496f367": [
-  "U13",
-  "Alberni Valley U13 Tier 3",
-  "2026-10-09",
-  "2026-10-12",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-bb9f10ac3f43": [
-  "U13",
-  "Kerry Park U13 Tier 2",
-  "2026-10-10",
-  "2026-10-12",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-9732a62f4af5": [
-  "U13",
-  "Oceanside U13 Tier 3",
-  "2026-10-10",
-  "2026-10-12",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-3e206cbacfd3": [
-  "U13",
-  "Powell River U13 Tier 3",
-  "2026-10-23",
-  "2026-10-25",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-9447eb0464c9": [
-  "U13",
-  "Triport U13 Recreational",
-  "2026-11-06",
-  "2026-11-08",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-225ce9850457": [
-  "U13",
-  "Victoria Racquet Club U13 Tier 1, 2",
-  "2026-11-13",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-f3cbc7ae9a7a": [
-  "U13",
-  "Comox Valley U13 Recreational",
-  "2026-12-18",
-  "2026-12-20",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-b90e111e3d32": [
-  "U13",
-  "Lake Cowichan U13 Recreational",
-  "2026-12-04",
-  "2026-12-06",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-d37fd9deaefb": [
-  "U13",
-  "Cowichan Valley U13 Ethan Stone Memorial",
-  "2026-12-27",
-  "2026-12-28",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-b54ddf9ffdcb": [
-  "U13",
-  "Campbell River U13 Recreational",
-  "2026-12-27",
-  "2026-12-29",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-c804e5c978d4": [
-  "U13",
-  "Comox Valley U13 Rep · Confirm tier with host",
-  "2026-12-28",
-  "2026-12-30",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-d779aea0c3b2": [
-  "U13",
-  "Juan de Fuca U13 Recreational",
-  "2026-12-30",
-  "2026-12-31",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-94a44fad3be7": [
-  "U13",
-  "Powell River U13 Recreational",
+ "vi-cc4ec22f1f4d": [
+  "U18",
+  "Triport U18 Recreational",
   "2027-01-08",
   "2027-01-10",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-276606cfb4a3": [
-  "U13",
-  "Nanaimo U13 Recreational",
-  "2027-02-12",
-  "2027-02-14",
-  "https://hockeynanaimo.com/tournaments/"
- ],
- "vi-d192c59595db": [
-  "U13",
-  "Peninsula U13 Recreational",
-  "2027-02-12",
-  "2027-02-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-ee5c5a2fd594": [
-  "U13",
-  "Oceanside U13 Recreational",
-  "2027-03-13",
-  "2027-03-14",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-da31df146ab5": [
-  "U13",
-  "Alberni Valley U13 Recreational",
-  "2027-03-19",
-  "2027-03-21",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-ae5cc9effe1b": [
-  "U13",
-  "Juan de Fuca U13 Recreational",
-  "2027-03-19",
-  "2027-03-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-3e3be261a3c6": [
-  "U15",
-  "Juan de Fuca U15 Recreational",
-  "2026-10-09",
-  "2026-10-12",
   "https://viaha.org/resources/tournaments"
  ],
  "vi-ce492002590c": [
@@ -510,54 +2478,19 @@
   "2026-10-11",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-b584a31a7827": [
-  "U15",
-  "Oceanside U15 Tier 3",
-  "2026-10-09",
-  "2026-10-11",
+ "vi-d192c59595db": [
+  "U13",
+  "Peninsula U13 Recreational",
+  "2027-02-12",
+  "2027-02-15",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-2d4a21b9ff39": [
-  "U15",
-  "Powell River U15 Tier 3",
-  "2026-11-13",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-980089e7908f": [
-  "U15",
-  "Lake Cowichan U15 Recreational",
-  "2026-11-13",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-7e1ee29ec0d8": [
-  "U15",
-  "Campbell River U15 Recreational",
-  "2026-11-20",
-  "2026-11-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-618eeb142cd3": [
-  "U15",
-  "Alberni Valley U15 Tier 3",
-  "2026-12-18",
-  "2026-12-21",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-ca1bbcf84897": [
-  "U15",
-  "Nanaimo U15 Recreational",
-  "2026-12-19",
-  "2026-12-21",
-  "https://hockeynanaimo.com/tournaments/"
- ],
- "vi-6f557e80c6d4": [
-  "U15",
-  "Kerry Park U15 Tier 2/Tier 3",
-  "2026-12-26",
+ "vi-d37fd9deaefb": [
+  "U13",
+  "Cowichan Valley U13 Ethan Stone Memorial",
+  "2026-12-27",
   "2026-12-28",
-  "https://viaha.org/resources/tournaments"
+  "https://www.cvmha.ca/cvmha/Tournaments"
  ],
  "vi-d5dd50a69338": [
   "U15",
@@ -566,151 +2499,25 @@
   "2027-01-04",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-4d8b10b8d836": [
-  "U15",
-  "Cowichan Valley U15 Recreational",
-  "2027-01-02",
-  "2027-01-03",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-ab4241083c3a": [
-  "U15",
-  "Powell River U15 Recreational",
-  "2027-01-22",
-  "2027-01-23",
+ "vi-d779aea0c3b2": [
+  "U13",
+  "Juan de Fuca U13 Recreational",
+  "2026-12-30",
+  "2026-12-31",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-539c35573d57": [
-  "U15",
-  "Alberni Valley U15 Recreational",
-  "2027-02-12",
-  "2027-02-15",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-aff5bccbc3c4": [
-  "U15",
-  "Comox Valley U15 Tier 2",
-  "2027-03-05",
-  "2027-03-07",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-e6e01d2a8cdd": [
-  "U15",
-  "Comox Valley U15 Recreational",
-  "2027-03-12",
-  "2027-03-14",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-766064477d76": [
-  "U15",
-  "Oceanside U15 Recreational",
-  "2027-03-15",
-  "2027-03-17",
+ "vi-d84fba5a752d": [
+  "U6/U7",
+  "Sooke U6/U7 Jamboree",
+  "2026-12-19",
+  "2026-12-22",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-2b0eb2a0ffe4": [
-  "U15",
-  "Sooke U15 Tier 3",
+ "vi-da31df146ab5": [
+  "U13",
+  "Alberni Valley U13 Recreational",
   "2027-03-19",
-  "2027-03-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-713c7dfb311e": [
-  "U18",
-  "Comox Valley U18 Tier 1",
-  "2026-10-10",
-  "2026-10-12",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-4ad2b900c409": [
-  "U18",
-  "Powell River U18 Tier 3",
-  "2026-10-23",
-  "2026-10-25",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-21a11e5cacbd": [
-  "U18",
-  "Lake Cowichan U18 Recreational",
-  "2026-10-23",
-  "2026-10-25",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-5747ac75b949": [
-  "U18",
-  "Oceanside U18 Recreational",
-  "2026-11-14",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-109ef0f8cfd3": [
-  "U18",
-  "Powell River U18 Recreational",
-  "2026-11-20",
-  "2026-11-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-90d2c8fca5f1": [
-  "U18",
-  "Kerry Park U18 Tier 3",
-  "2026-12-12",
-  "2026-12-23",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-ff9b2edeeb9d": [
-  "U18",
-  "Juan de Fuca U18 Recreational",
-  "2026-12-26",
-  "2026-12-29",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-a99cdd92faf9": [
-  "U18",
-  "Alberni Valley U18 Tier 3",
-  "2027-01-01",
-  "2027-01-03",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-cc4ec22f1f4d": [
-  "U18",
-  "Triport U18 Recreational",
-  "2027-01-08",
-  "2027-01-10",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-34985527b999": [
-  "U18",
-  "Alberni Valley U18 Recreational",
-  "2027-01-22",
-  "2027-01-24",
-  "https://www.avmha.com/tournaments/"
- ],
- "vi-2410642bc3a6": [
-  "U18",
-  "Cowichan Valley U18 Recreational",
-  "2027-02-13",
-  "2027-02-15",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-70f4d67fce1e": [
-  "U18",
-  "Comox Valley U18 Recreational",
-  "2027-02-13",
-  "2027-02-15",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
- "vi-65d4c45e0fc2": [
-  "U18",
-  "Sooke U18 Tier 3",
-  "2027-03-19",
-  "2027-03-22",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-6d28173843ac": [
-  "U21",
-  "Alberni Valley U21 Recreational",
-  "2026-11-06",
-  "2026-11-08",
+  "2027-03-21",
   "https://www.avmha.com/tournaments/"
  ],
  "vi-da7c67e8f853": [
@@ -720,48 +2527,6 @@
   "2026-11-15",
   "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
  ],
- "vi-b783186c83da": [
-  "U21",
-  "Cowichan Valley U21 Recreational",
-  "2026-11-14",
-  "2026-11-15",
-  "https://www.cvmha.ca/cvmha/Tournaments"
- ],
- "vi-212b0894c497": [
-  "U21",
-  "Juan de Fuca U21 Recreational",
-  "2027-01-01",
-  "2027-01-03",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-c81341c67a43": [
-  "U13/U15/U18",
-  "Capital Region Female FEMALE U13/U15/U18 A",
-  "2026-10-09",
-  "2026-10-12",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-1be5b990a4fa": [
-  "U15",
-  "Capital Region Female FEMALE U15 C",
-  "2026-11-13",
-  "2026-11-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-4d7498da95fa": [
-  "U7/U9",
-  "Capital Region Female FEMALE U7/U9",
-  "2026-12-30",
-  "2026-12-31",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-901bd606aa33": [
-  "U11/U13/U15",
-  "Comox Valley FEMALE Lightning U11/11Dev/13/15",
-  "2027-01-02",
-  "2027-01-03",
-  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
- ],
  "vi-dbc92174384f": [
   "U9/U11/U13",
   "Powell River FEMALE U9/U11/U13 C",
@@ -769,46 +2534,81 @@
   "2027-02-15",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-7a2e3e8239ff": [
-  "U18",
-  "Capital Region Female FEMALE U18 C",
+ "vi-e0a39b89f049": [
+  "U11",
+  "Campbell River U11 Recreational",
+  "2026-12-04",
+  "2026-12-06",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-e6e01d2a8cdd": [
+  "U15",
+  "Comox Valley U15 Recreational",
+  "2027-03-12",
+  "2027-03-14",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-e7989149de60": [
+  "U8/U9",
+  "Comox Valley U8/U9 U8 Jamboree",
   "2027-02-12",
-  "2027-02-15",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-43b22615583b": [
-  "U11/U13/U15",
-  "Oceanside FEMALE U11/U13/U15 C",
   "2027-02-13",
-  "2027-02-15",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-eb07b20633eb": [
+  "U11",
+  "Alberni Valley U11 Recreational",
+  "2027-03-11",
+  "2027-03-14",
+  "https://www.avmha.com/tournaments/"
+ ],
+ "vi-ed9ac4af1bcc": [
+  "U6/U7",
+  "Powell River U6/U7 U7 Jamboree",
+  "2027-01-15",
+  "2027-01-17",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-3e45fe01c0ee": [
-  "U11/U13/U18",
-  "Lake Cowichan FEMALE U11/U13/U18 C",
-  "2027-02-19",
-  "2027-02-21",
-  "https://viaha.org/resources/tournaments"
- ],
- "vi-8539277457de": [
-  "U11/U13/U15/U18",
-  "Nanaimo FEMALE U11/11Dev/13/15/18 C",
-  "2027-03-13",
-  "2027-03-15",
-  "https://hockeynanaimo.com/tournaments/"
- ],
- "vi-597e751608fb": [
+ "vi-ee5c5a2fd594": [
   "U13",
-  "Capital Region Female FEMALE U13 C",
+  "Oceanside U13 Recreational",
   "2027-03-13",
-  "2027-03-15",
+  "2027-03-14",
   "https://viaha.org/resources/tournaments"
  ],
- "vi-7a9243c2cc3a": [
-  "U9/U11/U13/U15/U18",
-  "Campbell River FEMALE U9/11/13/15/18 C",
-  "2027-03-18",
+ "vi-f1a9012ab7bd": [
+  "U6/U7",
+  "Triport U6/U7 U7 Jamboree",
+  "2027-01-30",
+  "2027-01-30",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-f3cbc7ae9a7a": [
+  "U13",
+  "Comox Valley U13 Recreational",
+  "2026-12-18",
+  "2026-12-20",
+  "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/"
+ ],
+ "vi-f6ca6daa0a29": [
+  "U8/U9",
+  "Peninsula U8/U9 U9 Jamboree",
+  "2027-03-20",
   "2027-03-21",
+  "https://viaha.org/resources/tournaments"
+ ],
+ "vi-ff981d98ecd7": [
+  "U6/U7",
+  "Victoria U6/U7 Jamboree",
+  "2026-12-28",
+  "2026-12-30",
+  "https://victoriaminorhockey.ca/tournaments/"
+ ],
+ "vi-ff9b2edeeb9d": [
+  "U18",
+  "Juan de Fuca U18 Recreational",
+  "2026-12-26",
+  "2026-12-29",
   "https://viaha.org/resources/tournaments"
  ],
  "vi-whiteout": [

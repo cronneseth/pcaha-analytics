@@ -746,7 +746,7 @@ def records(rows):
     return html+'</details>'
 
 events.update({k:v[:4] for k,v in {**directory,**island}.items() if '-' in k})
-regions={k:('Vancouver Island' if k in island else directory[k][4] if k in directory else 'Lower Mainland') for k in events}
+regions={k:(island[k][5] if k.startswith('bc-') else 'Vancouver Island' if k in island else directory[k][4] if k in directory else 'Lower Mainland') for k in events}
 ages={a for v in events.values() for a in v[0].split('/') if a.startswith('U') and a[1:].isdigit()}
 groups=['Happening now','Coming up','Completed']
 sections=[[],[],[]];attached=defaultdict(set)
@@ -756,9 +756,12 @@ for sid,(age,name,a,b) in events.items():
     date=nice(a)+' – '+nice(b);official='https://games.pcaha.ca/schedules/'+sid
     region=regions[sid]
     if age=='Open':age='Division unlisted'
+    months=' '.join(sorted({a[:7],b[:7]}))
     if sid in island:
         official=esc(island[sid][4])
-        card=f'<article data-region="{region}" data-age="{age}" data-search=""><small>{region} · {date}</small><h3><a href="{official}">{esc(name)}</a></h3><p>Event listing · Check with the host for scores</p><a href="{official}">Event information ↗</a></article>'
+        source='BC Hockey directory' if 'www.bchockey.net/member-info/tournaments' in official else 'Host information' if sid.startswith('bc-') else 'Event information'
+        descriptor='BC Hockey listing' if sid.startswith('bc-') else 'Event listing'
+        card=f'<article data-month="{months}" data-region="{region}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{esc(name)}</a></h3><p>{descriptor} · Check with the host for scores</p><a href="{official}">{source} ↗</a></article>'
         sections[idx].append((a,n,card))
         continue
     if sid.startswith('nc-'):official=SOURCES['nc']+'/'+sid[3:]
@@ -767,9 +770,9 @@ for sid,(age,name,a,b) in events.items():
     names=sorted({r[k] for _,r in rows for k in ['away','home']})
     marks=''.join(badge(t,25) for t in [teams.get(norm(x)) for x in names][:5] if t)
     info=f'{count} finals · {len(rows)-count} other listings' if rows else 'View official schedule ↗'
-    card=f'<article data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
+    card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
     if sid.startswith('nc-') and not NC_ENABLED:
-        card=f'<article data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{n}</a></h3><p>Scores hosted by HiSports</p><a href="{official}">Official schedule &amp; results ↗</a></article>'
+        card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{n}</a></h3><p>Scores hosted by HiSports</p><a href="{official}">Official schedule &amp; results ↗</a></article>'
     elif not rows:
         card=card.replace('</article>',f'<a href="{path}">Games &amp; results →</a></article>')
     sections[idx].append((a,n,card))
@@ -796,10 +799,11 @@ for sid,(age,name,a,b) in events.items():
         detail+='</div>'
     detail+='''<script>document.querySelectorAll(".odds").forEach(p=>{if(+p.dataset.start<=Date.now())p.hidden=true})</script>'''
     page(path,title+' · '+age+' · '+date,detail+LIVE)
-hub='''<header><div class="tag">BRITISH COLUMBIA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted(ages,key=lambda x:int(x[1:])))+'</select><select aria-label="Region" id="region"><option value="">All BC regions</option>'+''.join('<option>'+esc(r)+'</option>' for r in sorted(set(regions.values())))+'</select></nav><p id="empty"  hidden>No matching schedules. Try another age or tournament name.</p>'
+month_options=''.join(f'<option value="{m}">'+dt.date.fromisoformat(m+'-01').strftime('%B %Y')+'</option>' for m in sorted({x[:7] for v in events.values() for x in v[2:4]}))
+hub='''<header><div class="tag">BRITISH COLUMBIA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted(ages,key=lambda x:int(x[1:])))+'</select><select aria-label="Region" id="region"><option value="">All BC regions</option>'+''.join('<option>'+esc(r)+'</option>' for r in sorted(set(regions.values())))+'</select><select id="month" aria-label="Month"><option value="">All months</option>'+month_options+'</select></nav><p id="empty"   hidden>No matching schedules. Try another age or tournament name.</p>'
 for i,group in enumerate(groups):
     if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
-hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=filter</script>'''
+hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=filter</script>'''
 hub+='<h2>Official directories</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Score coverage depends on the organizer.</article>'
 page('/tournaments/','BC minor hockey tournaments, schedules and scores',hub+LIVE)
 for path,links in attached.items():

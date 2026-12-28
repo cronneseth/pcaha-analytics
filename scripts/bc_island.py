@@ -81,6 +81,8 @@ if __name__ == "__main__":
     if len(events) < 100:
         raise ValueError("Incomplete VIAHA data")
     print("VIAHA listings", len(events))
-    Path(__file__).with_name("island.json").write_text(
-        json.dumps(events, indent=1, ensure_ascii=False) + "\n"
+    dest = Path(__file__).with_name("island.json")
+    events.update(
+        {k: v for k, v in json.loads(dest.read_text()).items() if k.startswith("bc-")}
     )
+    dest.write_text(json.dumps(events, indent=1, ensure_ascii=False) + "\n")

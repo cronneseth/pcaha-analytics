@@ -154,6 +154,13 @@ if __name__ == "__main__":
             print(source, len(batch))
             page.close()
         browser.close()
+    try:
+        from bc_approved import refresh
+
+        refresh()
+        ok += 1
+    except Exception as exc:
+        print("::warning::Keeping previous BC approvals", type(exc).__name__)
     if not ok:
         raise ValueError("No directory refreshed")
     if FILE.exists() and len(data) < 0.9 * len(json.loads(FILE.read_text())):
