@@ -99,6 +99,14 @@ def extract(rows):
             )
         if sid in ("4009", "4010"):
             url = "https://richmondjetsmha.com/tournaments/"
+        url = {
+            "3924": "https://www.wickfest.com/surrey2027",
+            "4390": "https://www.nwmha.ca/U11C-tournament.cfm",
+            "4391": "https://www.nwmha.ca/U13C-tournament.cfm",
+            "4010": "https://richmondjetsmha.com/tournaments/richmond-spring-classic/richmond-jets-spring-classic-home/",
+        }.get(sid, url)
+        if sid in ("3892", "3893", "3894", "3895"):
+            url = "https://www.westkelownaminorhockey.com/wkmha/Tournaments"
         out["bc-" + sid] = [age, title, a, b, url, region]
     return out
 

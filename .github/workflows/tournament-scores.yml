@@ -41,14 +41,19 @@ jobs:
           active={k:v[3] for k,v in events.items() if v[2]<=today<=v[3]}
           print(today,len(active),'scheduled pools')
           json.dump([today,active],open('active.json','w'))
-          if active or any(v[2]<=today<=v[3] for v in directory.values()) or os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch':print('active=yes',file=open(os.environ['GITHUB_OUTPUT'],'a'))
+          from host_scores import targets
+          live=bool(active or targets(today,True) or any(v[2]<=today<=v[3] for v in directory.values()))
+          morning=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).hour==7
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              if live or morning or os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch':print('active=yes',file=out)
+              print('live='+str(live).lower(),file=out)
           PY
       - if: steps.events.outputs.active == 'yes'
         run: pip install playwright==1.56.0 && python -m playwright install --only-shell chromium
       - name: Check tournament results on Vancouver half-hour slots
         id: scan
         env:
-          WATCH: ${{ github.event_name == 'schedule' || inputs.watch }}
+          WATCH: ${{ steps.events.outputs.live == 'true' && (github.event_name == 'schedule' || inputs.watch) }}
         if: steps.events.outputs.active == 'yes'
         run: |
           cat > "$RUNNER_TEMP/scan.sh" <<'SCAN'
@@ -192,8 +197,15 @@ jobs:
               if not restricted:found.update(refresh(results,today,found))
           except Exception as exc:
               print('::warning::Regional update failed',type(exc).__name__)
+          from host_scores import collect
+          try:
+              collect(results,today,discovery=True)
+          except Exception as exc:
+              print('::warning::Host discovery unavailable',type(exc).__name__)
           if active and not found:
-              raise RuntimeError('No verified active schedules')
+              print('::warning::PCAHA unavailable, retaining previous scores')
+              if not any(t>=stampnow for t in results.get('_scoreChecks',{}).values()):
+                  raise RuntimeError('No verified active schedules')
           results['_checkedAt']=stampnow
           json.dump(results,open('results.json','w'),sort_keys=True,ensure_ascii=False)
           PY
