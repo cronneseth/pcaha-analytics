@@ -2,7 +2,7 @@
 export const config = {path: '/upcoming-tournaments.xml'}
 export default async () => {
   try {
-    const res = await fetch('https://raw.githubusercontent.com/cronneseth/pcaha-analytics/tournament-index/upcoming.xml', {signal: AbortSignal.timeout(6000)})
+    const res = await fetch('https://raw.githubusercontent.com/cronneseth/pcaha-analytics/refs/heads/tournament-index/upcoming.xml', {signal: AbortSignal.timeout(6000)})
     if (!res.ok) throw Error()
     const xml = await res.text()
     if (!xml.includes('<urlset') || !xml.includes('<url>')) throw Error()
