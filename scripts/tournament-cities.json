@@ -1,0 +1,501 @@
+{
+ "200712": [
+  "Surrey"
+ ],
+ "200723": [
+  "Surrey"
+ ],
+ "200724": [
+  "Surrey"
+ ],
+ "200725": [
+  "Surrey"
+ ],
+ "201010": [
+  "Mission"
+ ],
+ "201017": [
+  "Coquitlam"
+ ],
+ "201104": [
+  "Abbotsford"
+ ],
+ "201107": [
+  "Abbotsford"
+ ],
+ "201108": [
+  "Coquitlam"
+ ],
+ "201110": [
+  "Coquitlam"
+ ],
+ "201112": [
+  "Coquitlam"
+ ],
+ "201133": [
+  "Richmond"
+ ],
+ "201143": [
+  "Richmond"
+ ],
+ "201145": [
+  "Richmond"
+ ],
+ "201150": [
+  "Richmond"
+ ],
+ "201157": [
+  "Richmond"
+ ],
+ "201160": [
+  "Richmond"
+ ],
+ "201219": [
+  "Delta"
+ ],
+ "201259": [
+  "Port Moody"
+ ],
+ "201303": [
+  "Coquitlam"
+ ],
+ "201304": [
+  "Coquitlam"
+ ],
+ "201313": [
+  "Port Moody"
+ ],
+ "201334": [
+  "North Vancouver"
+ ],
+ "201544": [
+  "Abbotsford"
+ ],
+ "201838": [
+  "Aldergrove"
+ ],
+ "201900": [
+  "Richmond"
+ ],
+ "201905": [
+  "Richmond"
+ ],
+ "201913": [
+  "Richmond"
+ ],
+ "201924": [
+  "Richmond"
+ ],
+ "201927": [
+  "Richmond"
+ ],
+ "201931": [
+  "Richmond"
+ ],
+ "202171": [
+  "Coquitlam",
+  "Langley",
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "202187": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "202198": [
+  "Abbotsford"
+ ],
+ "202241": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "202465": [
+  "Cloverdale",
+  "Surrey"
+ ],
+ "202567": [
+  "Delta"
+ ],
+ "202588": [
+  "Delta"
+ ],
+ "202607": [
+  "Port Moody"
+ ],
+ "202619": [
+  "Port Moody"
+ ],
+ "202675": [
+  "Langley"
+ ],
+ "202681": [
+  "Chilliwack"
+ ],
+ "202682": [
+  "Chilliwack"
+ ],
+ "202716": [
+  "Hope"
+ ],
+ "202728": [
+  "Mission"
+ ],
+ "202729": [
+  "Vancouver"
+ ],
+ "202755": [
+  "Coquitlam"
+ ],
+ "202764": [
+  "Gibsons",
+  "Sechelt"
+ ],
+ "202811": [
+  "Gibsons",
+  "Sechelt"
+ ],
+ "202835": [
+  "Burnaby",
+  "Delta"
+ ],
+ "202977": [
+  "Burnaby"
+ ],
+ "202978": [
+  "Burnaby"
+ ],
+ "202984": [
+  "Burnaby",
+  "Delta"
+ ],
+ "202985": [
+  "Burnaby"
+ ],
+ "202987": [
+  "Burnaby"
+ ],
+ "203008": [
+  "Richmond"
+ ],
+ "203009": [
+  "Richmond"
+ ],
+ "203010": [
+  "Richmond"
+ ],
+ "203011": [
+  "Richmond"
+ ],
+ "203034": [
+  "West Vancouver"
+ ],
+ "203110": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "203138": [
+  "Chilliwack"
+ ],
+ "203158": [
+  "Chilliwack"
+ ],
+ "203173": [
+  "North Vancouver"
+ ],
+ "203307": [
+  "Surrey"
+ ],
+ "203308": [
+  "Abbotsford"
+ ],
+ "203444": [
+  "Abbotsford"
+ ],
+ "203447": [
+  "Abbotsford"
+ ],
+ "203450": [
+  "Abbotsford"
+ ],
+ "203460": [
+  "Abbotsford"
+ ],
+ "203626": [
+  "Chilliwack",
+  "Coquitlam",
+  "Delta",
+  "Langley",
+  "Mission",
+  "Surrey"
+ ],
+ "203735": [
+  "Abbotsford"
+ ],
+ "203835": [
+  "Burnaby",
+  "Coquitlam"
+ ],
+ "203836": [
+  "Burnaby",
+  "Coquitlam"
+ ],
+ "203837": [
+  "Burnaby",
+  "Coquitlam"
+ ],
+ "203838": [
+  "Burnaby",
+  "Coquitlam"
+ ],
+ "203839": [
+  "Burnaby"
+ ],
+ "203840": [
+  "Burnaby"
+ ],
+ "203841": [
+  "Burnaby"
+ ],
+ "203845": [
+  "Hope"
+ ],
+ "204157": [
+  "New Westminster"
+ ],
+ "204158": [
+  "New Westminster"
+ ],
+ "204159": [
+  "Gibsons",
+  "Sechelt"
+ ],
+ "204160": [
+  "Gibsons",
+  "Sechelt"
+ ],
+ "204164": [
+  "Chilliwack"
+ ],
+ "204165": [
+  "Chilliwack"
+ ],
+ "204166": [
+  "Chilliwack"
+ ],
+ "204167": [
+  "Chilliwack"
+ ],
+ "204265": [
+  "Coquitlam"
+ ],
+ "204280": [
+  "Coquitlam"
+ ],
+ "204281": [
+  "Coquitlam",
+  "Port Coquitlam"
+ ],
+ "204282": [
+  "Coquitlam"
+ ],
+ "204283": [
+  "Coquitlam",
+  "Port Coquitlam"
+ ],
+ "204285": [
+  "Coquitlam",
+  "Port Coquitlam"
+ ],
+ "204287": [
+  "Surrey"
+ ],
+ "204289": [
+  "Surrey"
+ ],
+ "204290": [
+  "Surrey"
+ ],
+ "204324": [
+  "Langley"
+ ],
+ "204342": [
+  "North Vancouver"
+ ],
+ "204343": [
+  "Delta",
+  "North Delta"
+ ],
+ "204346": [
+  "Delta",
+  "North Delta"
+ ],
+ "204368": [
+  "Richmond"
+ ],
+ "204423": [
+  "Richmond"
+ ],
+ "204424": [
+  "Richmond"
+ ],
+ "204429": [
+  "Richmond"
+ ],
+ "204431": [
+  "Richmond"
+ ],
+ "204437": [
+  "Richmond"
+ ],
+ "204441": [
+  "Richmond"
+ ],
+ "204443": [
+  "Richmond"
+ ],
+ "204444": [
+  "Richmond"
+ ],
+ "204445": [
+  "Richmond"
+ ],
+ "204457": [
+  "Port Coquitlam"
+ ],
+ "204458": [
+  "Port Coquitlam"
+ ],
+ "204460": [
+  "Port Coquitlam"
+ ],
+ "204462": [
+  "Surrey"
+ ],
+ "204471": [
+  "Abbotsford"
+ ],
+ "204473": [
+  "Coquitlam"
+ ],
+ "204477": [
+  "Coquitlam"
+ ],
+ "204479": [
+  "Abbotsford"
+ ],
+ "204480": [
+  "Abbotsford"
+ ],
+ "204485": [
+  "Burnaby"
+ ],
+ "204499": [
+  "Burnaby"
+ ],
+ "204507": [
+  "North Vancouver"
+ ],
+ "204517": [
+  "Aldergrove"
+ ],
+ "204519": [
+  "Burnaby"
+ ],
+ "204521": [
+  "Burnaby"
+ ],
+ "204537": [
+  "Langley"
+ ],
+ "204542": [
+  "Langley"
+ ],
+ "204548": [
+  "Langley"
+ ],
+ "204554": [
+  "Langley"
+ ],
+ "204555": [
+  "Langley"
+ ],
+ "204557": [
+  "Abbotsford"
+ ],
+ "204559": [
+  "Abbotsford"
+ ],
+ "204560": [
+  "Burnaby"
+ ],
+ "204561": [
+  "Surrey"
+ ],
+ "204564": [
+  "Langley"
+ ],
+ "204576": [
+  "Burnaby"
+ ],
+ "204577": [
+  "Burnaby"
+ ],
+ "204578": [
+  "Burnaby"
+ ],
+ "204580": [
+  "Port Moody"
+ ],
+ "204584": [
+  "Port Moody"
+ ],
+ "204589": [
+  "Langley"
+ ],
+ "204590": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "204591": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "204592": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "204635": [
+  "Maple Ridge",
+  "Pitt Meadows"
+ ],
+ "204667": [
+  "Aldergrove",
+  "Langley"
+ ],
+ "204668": [
+  "Aldergrove"
+ ],
+ "204700": [
+  "Delta",
+  "North Delta"
+ ],
+ "204701": [
+  "Delta",
+  "North Delta"
+ ],
+ "204703": [
+  "Richmond"
+ ],
+ "204704": [
+  "Richmond"
+ ],
+ "204726": [
+  "Richmond"
+ ],
+ "204730": [
+  "Richmond"
+ ],
+ "204732": [
+  "Richmond"
+ ]
+}

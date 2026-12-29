@@ -105,3 +105,50 @@ FEATURE_CSS = """<style>
 .rr-tourney+main{margin-top:16px}
 @media(max-width:660px){.rr-tourney{padding:0 14px;margin-top:12px}.rr-tourney a{padding:13px;gap:10px}.rr-tourney b span{display:none}.rr-tourney b{padding:4px 8px;font-size:18px}.rr-tourney strong{font-size:17px}.rr-tourney svg{width:31px;height:31px}.rr-tourney small{font-size:12px}}
 </style>"""
+
+# Host names are a fallback only when the schedule has no rink city.
+CITIES = """North Vancouver|West Vancouver|Port Coquitlam|Fort St John|Prince George|Prince Rupert|Williams Lake|New Westminster|Port Moody|Maple Ridge|Campbell River|Powell River|Port Alberni|Salmon Arm|West Kelowna|White Rock|Dawson Creek|100 Mile House|Lake Cowichan|Vancouver|Victoria|Kelowna|Burnaby|Richmond|Coquitlam|Surrey|Delta|Langley|Abbotsford|Chilliwack|Nanaimo|Kamloops|Vernon|Penticton|Cranbrook|Smithers|Courtenay|Parksville|Terrace|Golden|Clearwater|Sicamous|Chetwynd|Vanderhoof|Houston|Revelstoke|Nelson|Castlegar|Trail|Fernie|Kimberley|Creston|Quesnel|Squamish|Whistler|Mission|Hope|Duncan|Sooke|Sidney|Langford|Kitimat|Merritt|Osoyoos|Summerland|Oliver|Grand Forks|Rossland|Invermere|Cranbrook|Sechelt|Gibsons|Comox|Colwood|Fort Nelson|Valemount|Mackenzie|Burns Lake|Tumbler Ridge""".split('|')
+
+
+def locations(name, rows):
+    cities = set()
+    for game in rows:
+        m = re.search(r' · ([A-Za-z .\x27-]+), BC$', game.get('arena') or '')
+        if m:
+            cities.add(m[1].strip().title())
+    if not cities:
+        match = re.match(r'(?:\d+(?:st|nd|rd|th) Annual )?('+'|'.join(CITIES)+r')\b', name, re.I)
+        if match:
+            cities.add(match[1].title())
+    return sorted(cities)
+
+
+def directory_links(kind, labels):
+    return ''.join(f'<a class="regionlink" href="{directory_path(kind,x)}">{escape(x)}</a>' for x in labels)
+
+
+def directory_path(kind, label):
+    return HUB+kind+'/'+re.sub('[^a-z0-9]+','-',label.lower()).strip('-')+'/'
+
+
+def browse(by_age, by_city):
+    return ('<nav aria-label="Browse by age">'+directory_links('age',by_age)+'</nav>'
+            '<details class="places"><summary>Browse by city or host community ('+str(len(by_city))+')</summary>'
+            '<nav>'+directory_links('city',sorted(by_city))+'</nav></details>')
+
+
+def directories(page, top, sections, groups, filters, live, kind, lookup):
+    for label, ids in lookup.items():
+        heading = label+(' Minor Hockey Tournaments in BC' if kind=='age' else ' Minor Hockey Tournaments')
+        intro = top.replace('BC Minor Hockey Tournaments',escape(heading),1)
+        if kind=='age':
+            intro = re.sub('<select aria-label="Age group".*?</select>', '<input type="hidden" id="age" value="">', intro)
+        note = ('Includes multi-division events that list '+label+'. Check the organizer’s schedule for your pool.'
+                if kind=='age' else 'Based on published rink locations or the host community. Confirm your arena before travelling.')
+        intro = intro.replace('Find a tournament, check a score or share your pool’s schedule.',escape(note))
+        for i, group in enumerate(groups):
+            cards = [row for row in sections[i] if re.search('data-sid="([^"]+)"',row[2])[1] in ids]
+            if cards:
+                intro+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(cards,reverse=i==2))+'</div></section>'
+        page(directory_path(kind,label), heading+' · 2026–27 Schedules & Scores',intro+filters+live,
+             f'Browse {len(ids)} tournament and pool listings for {heading}, 2026–27. Find dates, schedules, scores and organizer links.')

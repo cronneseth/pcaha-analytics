@@ -596,11 +596,13 @@ feed=json.loads(Path('scores/PCAHA-all.json').read_text())
 lookup=cal.get('tournaments',{})
 games=defaultdict(dict)
 teams={}
+candidates=defaultdict(list)
 def norm(s):return re.sub('[^A-Z0-9]','',re.sub(r' \(\d+\) (?=U\d)', '',s.upper()))
 for div in ['u11','u13','u15','u17','u18']:
     data=json.loads((root/'data'/(div+'.json')).read_text())
     for t in data['teams'].values():
         t['average']=data.get('avgGoals')
+        candidates[norm(t['n'])].append(t)
         if t.get('publicPath'):teams[norm(t['n'])]=t
 for gid,r in lookup.items():
     sid=r['id']
@@ -625,7 +627,7 @@ LIVE='''<script>
 const el=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x};
 const area=document.querySelector('#daily'),id=area?location.pathname.split('/')[2]:'';
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/900000),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});
+const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/900000),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{if(area)area.append(el('small','Live updates unavailable. Check the official schedule.'));return {}});
 const checkedText=sid=>{const ts=pack._scoreChecks?.[sid];return ts?'Checked '+new Date(ts*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific':''};
 if(!id){for(const card of document.querySelectorAll('article[data-age]')){
  const link=card.querySelector('h3 a'),sid=card.dataset.sid;
@@ -673,57 +675,53 @@ if(official?.groups?.length){
  const row=(list,tag)=>{const tr=el('tr','');list.forEach(v=>tr.append(el(tag,v)));table.append(tr)};
  row(['Team','GP','W','L','T','GF','GA'],'th');for(const [name,v] of [...stats].sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0])))row([name,...v],'td');wrap.append(table);area.append(wrap)
 }
+const drawn=new Set();
 const host=pack._host?.[id];
 if(host?.draw?.length){
  const box=el('section','');area.append(box);
- box.append(el('h2',(id==='204580'?'Rocky Point':'Belcarra')+' · Medal round'),el('small','Port Moody · Dec 29 · Home team first · Checked '+new Date(host.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific'));
+ box.append(el('h2',(id==='204580'?'Rocky Point':'Belcarra')+' · Medal round'),el('small','Port Moody · Dec 29 · Checked '+new Date(host.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific'));
  const grid=el('div','','grid');box.append(grid);
- for(const r of host.draw){const c=el('article','');grid.append(c);c.append(el('small',r[7].replace('SF','Semifinal ')+' · '+r[2]+' · Rink '+r[4]),el('h3',r[5]+' vs '+r[6]))}
+ for(const r of host.draw){const mapped=({204580:[1228,1229,1230,1231],204584:[1241,1242,1244,1245]})[id]?.[['SF1','SF2','Gold','Bronze'].indexOf(r[7])];if(mapped&&all['U11T'+mapped])continue;const c=el('article','');grid.append(c);c.append(el('small',r[7].replace('SF','Semifinal ')+' · '+r[2]+' · Rink '+r[4]),el('h3',r[5]+' vs '+r[6]))}
  const d=el('details','');d.append(el('summary','Organizer round robin standings & results'));
  const wrap=el('div','');wrap.style.overflowX='auto';const t=el('table','');t.style.cssText='width:100%;background:white;border-spacing:10px;text-align:left';
  host.table.forEach((vals,i)=>{const tr=el('tr','');vals.slice(0,8).forEach(x=>tr.append(el(i?'td':'th',x)));t.append(tr)});wrap.append(t);d.append(wrap);
  for(const r of host.scores)d.append(el('p',r[1]+' · '+r[5]+' vs '+r[6]));box.append(d);
 }
-const drawn=new Set();
 if(id==='204473'||id==='204477'){
  const age=id==='204473'?'U13':'U15';
  const panel=el('section','');panel.append(el('h2','Winter Classic · Dec 30'));
  const src=el('a','Coquitlam’s published draw ↗');src.href='https://coquitlamminorhockey.org/wp-content/uploads/sites/29/2026/12/TOURNAMENT-WORKBOOK_26-27_WINTER-CLASSIC-U13C-Schedule.pdf'.replace('U13C',age+'C');panel.append(src);
- const grid=el('div','','grid');panel.append(grid);
- for(const [num,round,seed] of [[5049,'Semifinal 1','2nd vs 3rd'],[5050,'Semifinal 2','1st vs 4th'],[5051,'Gold medal','Semifinal winners'],[5052,'Bronze medal','Semifinal losers']]){
- const gid=age+'T'+num,g=extra[gid]||all[gid];if(!g||g.date!=='2026-12-30')continue;
- const c=el('article','');grid.append(c);drawn.add(gid);const card=document.getElementById('game-'+gid);if(card)card.hidden=true;
- c.append(el('small',round+' · '+g.time+' · '+gid),el('h3',seed));
- for(const [i,n] of [g.away,g.home].entries()){if(n==='TBD')continue;const line=el('div','','row');line.append(el('p',n),el('b',g.score?g.score[i]:''));c.append(line)}
- c.append(el('small',g.arena));
- }
- if(drawn.size)area.append(panel)
+ area.append(panel)
 }
+drawPlayoffs(area,id,all,drawn,el)
 const missing=new Map();
 for(const [gid,g] of Object.entries(extra).sort((a,b)=>a[1].date.localeCompare(b[1].date))){
  if(drawn.has(gid))continue;
  const card=document.getElementById('game-'+gid);
  if(card){if(g.date<day&&!g.score)continue;
  if((g.away==='TBD'||g.home==='TBD')&&!g.score)continue;
- const labels=card.querySelectorAll('.row p');if(card.dataset.away!==g.away||card.dataset.home!==g.home){labels[0].textContent=g.away;labels[1].textContent=g.home;card.querySelector('.odds')?.remove()}
- if(g.score){card.querySelector('small').textContent=g.time+' · '+gid;card.querySelectorAll('b').forEach((b,i)=>b.textContent=g.score[i]);card.querySelector('.odds')?.remove()}continue}
+ const labels=card.querySelectorAll('.row p');if(card.dataset.away!==g.away||card.dataset.home!==g.home){labels[0].textContent=g.away;labels[1].textContent=g.home;}
+ if(g.score){card.querySelector('small').textContent=g.time+' · '+gid;card.querySelectorAll('b').forEach((b,i)=>b.textContent=g.score[i]);}continue}
  if(host && g.date==='2026-12-29' && g.home==='TBD' && g.away==='TBD')continue;
  if(!missing.has(g.date))missing.set(g.date,[]);missing.get(g.date).push([gid,g]);
 }
 for(const grid of document.querySelectorAll('main > .grid')){if(grid.children.length&&grid.querySelectorAll('article:not([hidden])').length===0){grid.hidden=true;if(grid.previousElementSibling?.tagName==='H2')grid.previousElementSibling.hidden=true}}
 if(missing.size){document.querySelector('#unlisted')?.remove();for(const date of [...missing.keys()].sort()){
  const grid=el('div','','grid');const pending=missing.get(date).some(([,g])=>g.away==='TBD'||g.home==='TBD');area.append(el('h2',date+(pending?' · Matchups pending':' · Games')),grid);
- for(const [gid,g] of missing.get(date)){const c=el('article','');grid.append(c);c.append(el('small',(!g.score&&g.time.startsWith('FINAL')?'Score pending':g.time)+' · '+gid));[g.away,g.home].forEach((team,i)=>{const r=el('div','','row');r.append(el('p',team),el('b',g.score?g.score[i]:''));c.append(r)});c.append(el('small',g.arena))}
+ for(const [gid,g] of missing.get(date)){const c=el('article','');c.id='game-'+gid;grid.append(c);c.append(el('small',(!g.score&&g.time.startsWith('FINAL')?'Score pending':g.time)+' · '+gid));[g.away,g.home].forEach((team,i)=>{const r=el('div','','row');r.append(el('p',team),el('b',g.score?g.score[i]:''));c.append(r)});c.append(el('small',g.arena))}
 }}
+projections(all).catch(()=>{});
 })().catch(()=>{const x=document.querySelector('#daily');if(x)x.textContent='In-day feed unavailable. Check the official schedule for the latest results.'});
 </script>'''
 
 hosts={"203838":"https://patquinnclassic.com/scores-standings/","203839":"https://patquinnclassic.com/scores-standings/","203840":"https://patquinnclassic.com/scores-standings/","203841":"https://patquinnclassic.com/scores-standings/","204157":"https://www.nwmha.ca/U13A-tournament.cfm","204158":"https://www.nwmha.ca/U18C-tournament.cfm","204164":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204165":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204166":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204167":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204287":"https://www.surreyminorhockey.com/tournaments","204289":"https://www.surreyminorhockey.com/tournaments","204290":"https://www.surreyminorhockey.com/tournaments","204342":"https://nvmha.com/winter-classic/","204368":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204423":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204424":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204429":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204431":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204437":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204441":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204457":"https://www.pocominorhockey.com/piratescup/","204458":"https://www.pocominorhockey.com/piratescup/","204460":"https://www.pocominorhockey.com/piratescup/","204462":"https://events.teamsnap.com/events/51575/results","204473":"https://coquitlamminorhockey.org/tournaments/schedule/","204477":"https://coquitlamminorhockey.org/tournaments/schedule/","204517":"https://www.aldergroveminorhockey.ca/tournaments","204537":"https://www.lgiha.com/angels-on-ice/","204542":"https://www.lgiha.com/angels-on-ice/","204548":"https://www.lgiha.com/angels-on-ice/","204554":"https://www.lgiha.com/angels-on-ice/","204555":"https://www.lgiha.com/angels-on-ice/","204557":"https://abbotsfordminorhockey.ca/u11-u13-rec-tournament/","204559":"https://abbotsfordminorhockey.ca/u11-u13-rec-tournament/","204561":"https://events.teamsnap.com/events/51575/results","204580":"https://tourneys.pmaha.com/u11/schedule-results/","204584":"https://tourneys.pmaha.com/u11/schedule-results/","204589":"https://www.langleyminorhockey.ca/u18tournament","204590":"https://ridgemeadowshockey.com/winter_round_up/","204591":"https://ridgemeadowshockey.com/winter_round_up/","204592":"https://ridgemeadowshockey.com/winter_round_up/","204635":"https://ridgemeadowshockey.com/winter_round_up/","204667":"https://www.aldergroveminorhockey.ca/tournaments","204668":"https://www.aldergroveminorhockey.ca/tournaments"}
+css+='''[hidden]{display:none!important}.places{margin:12px 0}.places summary{cursor:pointer;color:#1454aa;font-weight:750}.save{border:none;background:#eaf2ff;color:#164a97;padding:9px 12px;border-radius:12px;font:700 14px system-ui;cursor:pointer}article .save{float:right;margin:0 0 6px 6px}.save[aria-pressed=true]{background:#ffedb1;color:#604301}.bracket{display:grid;grid-template-columns:1fr 1fr;gap:26px}.bracket article{margin:12px 0;border-top:4px solid #1c66c4}.bracket>div+div article{border-color:#d69b20}.bracket .row{padding:8px 0;border-bottom:1px solid #edf2fa}.winner{color:#087159;font-weight:800}.projection{font-size:13px;color:#133a71;font-weight:700;background:#eff5ff;padding:10px;border-radius:10px;margin-top:10px}.projection div{height:7px;border-radius:7px;margin:6px 0}@media(max-width:640px){.bracket{grid-template-columns:1fr;gap:0}}'''
 urls=[]
 def page(path,title,content,description,region=None):
     dest=root/path.strip('/');dest.mkdir(parents=True,exist_ok=True)
     url='https://rinkrank.net'+path;urls.append(url)
-    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank">{tp.meta(path,title,description,region)}<style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · PCAHA score checks run every 30 minutes from 7:13 AM to 11:43 PM on tournament days. Selected organizers are checked on event days. External results open on the organizer’s site. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
+    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank">{tp.meta(path,title,description,region)}<style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav><nav id="saved" aria-label="Saved tournaments"></nav>{content}<footer>Pacific time · PCAHA score checks run every 30 minutes from 7:13 AM to 11:43 PM on tournament days. Selected organizers are checked on event days. External results open on the organizer’s site. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
+    doc=doc.replace(LIVE,'<script src="/tournament-tools.js"></script>'+LIVE)
     (dest/'index.html').write_text(doc)
 def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
 def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
@@ -731,24 +729,15 @@ def display(n):
     t=teams.get(norm(n));return badge(t,28)+'<a href="'+esc(t['publicPath'])+'">'+esc(short(t))+'</a>' if t else esc(label(n))
 
 from model import flatten_for,TIE_FACTOR
-from scipy.stats import skellam
-
-def forecast(r):
-    # Approximate neutral-ice regulation outcomes from rounded league ratings.
-    if r['score'] or r['date']<today:return ''
-    m=re.match(r'(\d+:\d+\s*[AP]M)',r['time'],re.I)
-    if not m:return ''
-    start=dt.datetime.strptime(r['date']+' '+m[1].replace(' ',''),'%Y-%m-%d %I:%M%p').replace(tzinfo=zone)
-    if start<=dt.datetime.now(zone):return ''
-    a,h=[teams.get(norm(r[k])) for k in ['away','home']]
-    if not a or not h or not a.get('c') or a['c']!=h['c'] or a['id']==h['id']:return ''
-    gp=min(a.get('lgp') or 0,h.get('lgp') or 0)
-    if gp<5 or not all(t.get(k) for t in (a,h) for k in ('off','def','average')):return ''
-    x=a['off']*h['def']/a['average'];y=h['off']*a['def']/h['average']
-    odds=[skellam.sf(0,x,y),skellam.pmf(0,x,y),skellam.cdf(-1,x,y)]
-    odds=[float(v)**(1/flatten_for(gp)) for v in odds];odds[1]*=TIE_FACTOR
-    away,tie,home=[round(100*v/sum(odds)) for v in odds]
-    return f'<p class="odds" data-start="{int(start.timestamp()*1000)}">Away {away}% · Tie {100-away-home}% · Home {home}%</p>'
+ratings={}
+for key,items in candidates.items():
+    if len(items)!=1:continue
+    t=items[0]
+    if (t.get('lgp') or 0)<5 or not all(t.get(k) for k in ('off','def','average','c','id')):continue
+    ratings[key]={k:t[k] for k in ('off','def','average','c','id')}
+    ratings[key]['power']=flatten_for(t['lgp'])
+(root/'tournament-ratings.json').write_text(json.dumps(dict(ratings=ratings,tie=TIE_FACTOR)))
+(root/'tournament-tools.js').write_text(Path(__file__).with_name('tournament-tools.js').read_text())
 
 def records(rows):
     totals=defaultdict(Counter)
@@ -776,6 +765,10 @@ def event_label(age,name,a,b):
     title=label(name) if name.isupper() else name
     title=re.sub(r'(\d)(Th|Rd|St|Nd)\b',lambda m:m[0].lower(),title)
     return title+(' · '+age if age.lower() not in title.lower() and age!='Open' else '')+' · '+tp.period(a,b)
+by_age={a:set() for a in sorted(ages,key=lambda x:int(x[1:]))}
+by_city=defaultdict(set)
+# Public rink cities from tournament-results, for events missing in the base calendar.
+rink_cities=json.loads(Path(__file__).with_name('tournament-cities.json').read_text())
 title_counts=Counter(event_label(*v) for v in events.values())
 for sid,(age,name,a,b) in events.items():
     idx=0 if a<=today<=b else 1 if a>today else 2
@@ -790,7 +783,11 @@ for sid,(age,name,a,b) in events.items():
     if age=='Open':age='Division unlisted'
     months=' '.join(sorted({a[:7],b[:7]}))
     summary=f'{title} · {age} hockey in {region}, {date}. '
-    more=tp.related(sid,events,regions)
+    levels=[x for x in age.split('/') if x in by_age]
+    places=tp.locations('',games[sid].values()) or rink_cities.get(sid) or tp.locations(name,[])
+    for x in levels:by_age[x].add(sid)
+    for x in places:by_city[x].add(sid)
+    more='<nav>'+tp.directory_links('city',places)+tp.directory_links('age',levels)+'</nav>'+tp.related(sid,events,regions)
     if sid in island:
         official=esc(island[sid][4])
         source='BC Hockey directory' if 'www.bchockey.net/member-info/tournaments' in official else 'Host information' if sid.startswith('bc-') else 'Event information'
@@ -825,7 +822,6 @@ for sid,(age,name,a,b) in events.items():
     if sid in hosts:
         detail+=f'<p><a href="{esc(hosts[sid])}">Tournament organizer ↗</a></p>'
     detail+=records(rows)
-    if rows:detail+='<p>First team listed is away. Estimates use neutral ice and league ratings for teams in the same category with at least five league games each. Ties are at the end of regulation.</p>'
     if not rows:detail+=f'<p id="unlisted">Games for this schedule are not yet available on RinkRank. <a href="{official}">See official games and results ↗</a></p>'
     for day in sorted({r['date'] for _,r in rows}):
         detail+='<h2>'+nice(day)+'</h2><div class="grid">'
@@ -838,20 +834,20 @@ for sid,(age,name,a,b) in events.items():
                 team=r[k];t=teams.get(norm(team))
                 if t and idx!=2:attached[t['publicPath']].add(f'<a href="{path}">{n} · {date}</a>')
                 detail+=f'<div class="row"><p>{display(team)}</p><b>{score[i] if score else ""}</b></div>'
-            detail+=forecast(r)+'<small>'+esc(r['arena'])+'</small></article>'
+            detail+='<small>'+esc(r['arena'])+'</small></article>'
         detail+='</div>'
-    detail+='''<script>document.querySelectorAll(".odds").forEach(p=>{if(+p.dataset.start<=Date.now())p.hidden=true})</script>'''
+    # Forecasts use the same merged schedule as standings.
     detail=detail.replace('<nav><a class="button"',f'<nav><a href="{tp.regional(region)}">{esc(region)} tournaments</a><a class="button"')
     page(path,page_title,detail+more+LIVE,summary+'See the official game schedule, results and standings when available.',region)
 coverage_options=''.join(f'<option value="{k}">{v}</option>' for k,v in coverage.items())
 month_options=''.join(f'<option value="{m}">'+dt.date.fromisoformat(m+'-01').strftime('%B %Y')+'</option>' for m in sorted({x[:7] for v in events.values() for x in v[2:4]}))
 css+='.regionlink{padding:7px 11px;border-radius:10px;background:#e2edff;font-size:14px}nav{margin:14px 0}article h2:first-child{margin-top:0}'
 hub='''<header><div class="tag">BRITISH COLUMBIA · 2026–27</div><h1>BC Minor Hockey Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted(ages,key=lambda x:int(x[1:])))+'</select><select aria-label="Region" id="region"><option value="">All BC regions</option>'+''.join('<option>'+esc(r)+'</option>' for r in sorted(set(regions.values())))+'</select><select id="month" aria-label="Month"><option value="">All months</option>'+month_options+'</select><select id="coverage" aria-label="Score coverage"><option value="">All coverage</option>'+coverage_options+'</select></nav><p id="empty"    hidden>No matching schedules. Try another age or tournament name.</p>'
-hub=hub.replace('</header>', '</header>'+tp.region_nav(),1)
+hub=hub.replace('</header>', '</header>'+tp.region_nav()+tp.browse(by_age,by_city),1)
 top=hub
 for i,group in enumerate(groups):
     if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
-filters='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month'),coverage=document.querySelector('#coverage');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((coverage.value&&coverage.value!==c.dataset.coverage)||(month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=coverage.onchange=filter</script>'''
+filters='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month'),coverage=document.querySelector('#coverage');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!(c.dataset.exclude||(coverage.value&&coverage.value!==c.dataset.coverage)||(month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=coverage.onchange=filter</script>'''
 hub+=filters
 hub+='<h2>Official directories</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Score coverage depends on the organizer.</article>'
 page('/tournaments/','BC Minor Hockey Tournaments | 2026–27 Schedules & Scores',hub+LIVE,'Find BC minor hockey tournaments by date, age and region. Browse upcoming events, game schedules, standings and results across British Columbia.')
@@ -864,9 +860,16 @@ for region in tp.REGIONS:
         matches=[x for x in sections[i] if 'data-region="'+esc(region)+'"' in x[2]]
         if matches:intro+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(matches,reverse=i==2))+'</div></section>'
     page(tp.regional(region),region_title+' · 2026–27',intro+filters+LIVE,'Browse 2026–27 minor hockey tournaments in '+region+'. Find dates, age divisions, schedules, results and official organizer links.',region)
+for kind,lookup in [('city',by_city),('age',by_age)]:
+    tp.directories(page,top,sections,groups,filters,LIVE,kind,lookup)
 for path,links in attached.items():
     p=root/path.strip('/')/'index.html'
     if p.exists():p.write_text(p.read_text().replace('</h1>','</h1><p>Tournaments · '+' · '.join(sorted(links))+'</p>',1))
+assert len(urls)==len(set(urls))
+(root/'tournament-sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+esc(url)+'</loc></url>' for url in urls)+'</urlset>')
+robots=root/'robots.txt'
+if robots.exists() and 'tournament-sitemap.xml' not in robots.read_text():
+    robots.write_text(robots.read_text().rstrip()+'\nSitemap: https://rinkrank.net/tournament-sitemap.xml\n')
 p=root/'sitemap.xml';p.write_text(p.read_text().replace('</urlset>',''.join('<url><loc>'+url+'</loc></url>' for url in urls)+'</urlset>'))
 p=root/'v2/index.html'
 link='<a href="/tournaments/">Tournaments</a>'
