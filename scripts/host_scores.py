@@ -55,6 +55,8 @@ class PublicPage(HTMLParser):
     def __init__(self):
         super().__init__()
         self.tables = []
+        self.headings = []
+        self.heading = False
         self.links = []
         self.anchor = None
         self.table = None
@@ -62,6 +64,7 @@ class PublicPage(HTMLParser):
         self.cell = None
 
     def handle_starttag(self, tag, attrs):
+        if tag in ("h1","h2","title"):self.heading=True
         if tag == "a":
             self.anchor = [dict(attrs).get("href") or "", ""]
         if tag == "table":
@@ -72,12 +75,14 @@ class PublicPage(HTMLParser):
             self.cell = ""
 
     def handle_data(self, s):
+        if self.heading:self.headings.append(s)
         if self.anchor is not None:
             self.anchor[1] += s
         if self.cell is not None:
             self.cell += s
 
     def handle_endtag(self, tag):
+        if tag in ("h1","h2","title"):self.heading=False
         if tag == "a" and self.anchor is not None:
             self.links.append(self.anchor)
             self.anchor = None

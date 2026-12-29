@@ -190,6 +190,7 @@ async def scan(browser, seed):
 
 async def run():
     from playwright.async_api import async_playwright
+    from organizer_feeds import approved, extract, read as read_table
 
     targets = defaultdict(list)
     for key, url in SOURCES.items():
@@ -198,6 +199,8 @@ async def run():
     previous = Path("previous/seen.json")
     seen = json.loads(previous.read_text()) if previous.exists() else {}
     report = []
+    connected = {}
+    table_cache = {}
     new = []
     sem = asyncio.Semaphore(5)
     locks = defaultdict(asyncio.Lock)
@@ -221,6 +224,21 @@ async def run():
                         and not EXCLUDE.search(latest)
                     ):
                         urls.append(latest)
+                    # Inspect approved public tournament pages only. All other links remain review-only.
+                    if status == 'checked' and event[2] <= (dt.date.fromisoformat(TODAY)+dt.timedelta(days=14)).isoformat():
+                        for candidate in dict.fromkeys([source]+urls):
+                            if not approved(key,candidate):continue
+                            path=urlsplit(candidate).path.lower()
+                            if not re.search(r'tournament|schedule|standings|results|scoreboard|jamboree|classic|showdown',path):continue
+                            if candidate not in table_cache:
+                                try:
+                                    table_cache[candidate]=await asyncio.to_thread(read_table,candidate)
+                                except Exception:
+                                    table_cache[candidate]=''
+                            if not table_cache[candidate]:break
+                            if extract(key,candidate,table_cache[candidate]):
+                                connected[key]=candidate
+                                break
                     for url in urls:
                         if url not in seen.get(key, []):
                             new.append((key, url))
@@ -232,6 +250,8 @@ async def run():
     counts = Counter(r[5] for r in report)
     out = Path("report")
     out.mkdir(exist_ok=True)
+    (out / "connected.json").write_text(json.dumps(dict(date=TODAY,sources=connected),sort_keys=True))
+    print("Verified compatible public draws",len(connected))
     (out / "seen.json").write_text(json.dumps(seen, sort_keys=True))
     with (out / "coverage.csv").open("w", encoding="utf-8-sig") as f:
         w = csv.writer(f)
@@ -256,7 +276,7 @@ async def run():
         f"## Tournament link check · {TODAY}",
         f"{len(report)} listings across {len(targets)} source pages. {len(new)} new candidate matches for review.",
         "",
-        "Candidates are unverified. No scores were imported by this check.",
+        "Only validated game tables are eligible for the score job. Other links require review.",
         "",
     ]
     summary.extend(f"- {k} — {v} listings" for k, v in counts.most_common())

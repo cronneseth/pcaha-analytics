@@ -92,6 +92,7 @@ function drawPlayoffs(area,id,all,drawn,el) {
     })
     card.append(el('small',g.arena))
     if(i===2 && advanceTeams(g).length)card.append(el('div','Champion · '+advanceTeams(g)[0],'winner'))
+    card.id='playoff-'+gid
     card.dataset.game=gid
   })
   panel.append(grid);area.append(panel)
@@ -126,10 +127,10 @@ async function projections(all) {
     const start=g.date+' '+String(hour).padStart(2,'0')+':'+m[2]
     if(start>clock.format(new Date()))upcoming.push({target,g,start})
   }
-  if(!upcoming.length)return
+  if(!upcoming.length)return previewSection(all,[],clock.format(new Date()))
   const {ratings,tie}=await fetch('/tournament-ratings.json').then(r=>r.json())
   const lookup=n=>ratings[n.toUpperCase().replace(/ \(\d+\) (?=U\d)/g,'').replace(/[^A-Z0-9]/g,'')]
-  let count=0
+  const picks=[]
   for(const {target,g,start} of upcoming){
     const a=lookup(g.away),b=lookup(g.home)
     if(!a||!b||a.id===b.id||a.c!==b.c)continue
@@ -141,13 +142,76 @@ async function projections(all) {
     const bar=document.createElement('div')
     bar.style.background='linear-gradient(90deg,#1458bb '+away+'%,#b9c6db '+away+'% '+(100-home)+'%,#08765d '+(100-home)+'%)'
     p.append('Regulation forecast',bar,'Away '+away+'% · Tie '+draw+'% · Home '+home+'%')
-    target.append(p);count++
+    if(![x,y,away,draw,home].every(Number.isFinite))continue
+    target.append(p)
+    picks.push({g,target,start,x,y,away,draw,home,total:x+y,gap:Math.abs(away-home)})
   }
-  if(count){
+  previewSection(all,picks,clock.format(new Date()))
+  if(picks.length){
     const note=document.createElement('p')
     note.textContent='Forecasts use neutral ice and at least five league games for each team in the same category. Away is listed first. Ties are at the end of regulation.'
     document.querySelector('#daily').prepend(note)
-    const expire=()=>document.querySelectorAll('.projection').forEach(p=>{if(p.dataset.start<=clock.format(new Date()))p.remove()})
+    let remaining=picks.length
+    const expire=()=>{
+      const now=clock.format(new Date()),active=picks.filter(r=>r.start>now)
+      if(active.length===remaining)return
+      remaining=active.length
+      document.querySelectorAll('.projection').forEach(p=>{if(p.dataset.start<=now)p.remove()})
+      previewSection(all,active,now)
+    }
     expire();setInterval(expire,30000)
   }
+}
+
+// A single forecast supplies both the game card and the written preview.
+const prettyTeam = name => name.replace(/\s+\(\d+\)\s+/g,' ').replace(/\b(?:MHA|IHA)\s+/gi,'')
+  .replace(/\b[A-Z]{3,}\b/g,w=>w==='TBD'?w:w[0]+w.slice(1).toLowerCase())
+const gameDate = g => new Date(g.date+'T12:00:00Z').toLocaleDateString('en-CA',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})+' · '+g.time
+function previewSection(all, games, now) {
+  const area=document.querySelector('#daily')
+  if(!area)return
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+  const finals=Object.values(all).filter(g=>g.score&&g.date<=now.slice(0,10))
+  const ranked=games.filter(v=>v.start>now).sort((a,b)=>a.gap-b.gap||a.start.localeCompare(b.start))
+  const box=el('section','','watch')
+  box.id='watch'
+  const picks=[]
+  if(ranked.length) {
+    const first=ranked[0]
+    picks.push([first.gap<=10?'Closest call':'Matchup to watch',first])
+    const rest=ranked.slice(1).filter(r=>![first.g.away,first.g.home].every(t=>[r.g.away,r.g.home].includes(t)))
+    const scoring=rest.filter(r=>r.gap<=25 && r.total>=5).sort((a,b)=>b.total-a.total||a.gap-b.gap)[0]
+    if(scoring)picks.push(['Scoring watch',scoring])
+    box.append(el('small','RINKRANK  /  TOURNAMENT PREVIEW'),el('h2','Games to watch'))
+    const intro=first.gap===0?'Our model gives both teams the same chance of a regulation win.':
+      first.gap<=10?'Only '+first.gap+' percentage point'+(first.gap===1?'':'s')+' separate'+(first.gap===1?'s':'')+' the win chances in our closest matchup.':
+      'Even in the closest rated game, '+prettyTeam(first.away>first.home?first.g.away:first.g.home)+' has the edge.'
+    box.append(el('p',intro+' Based on '+ranked.length+' upcoming game'+(ranked.length===1?'':'s')+' with comparable league ratings.'))
+    const grid=el('div','','grid')
+    for(const [label,r] of picks){
+      const g=r.g,card=el('a','','pick')
+      card.href='#'+encodeURIComponent(r.target.id)
+      const away=prettyTeam(g.away),home=prettyTeam(g.home)
+      const text=r===first?away+' '+r.away+'% · Tie '+r.draw+'% · '+home+' '+r.home+'%':
+        'The model projects '+r.total.toFixed(1)+' combined goals. '+prettyTeam(r.x>=r.y?g.away:g.home)+' is projected to score '+Math.max(r.x,r.y).toFixed(1)+' of them.'
+      card.append(el('small',label),el('h3',away+' vs '+home),el('p',text),el('strong',gameDate(g)+' →'))
+      if(g.arena)card.append(el('div',g.arena,'checktime'))
+      grid.append(card)
+    }
+    box.append(grid)
+  }else if(!finals.length){
+    const next=Object.values(all).filter(g=>!g.score&&g.date>=now.slice(0,10)&&!/TBD|TBA|unknown/i.test(g.away+g.home)&&/\d:\d\d\s*[AP]M/i.test(g.time)).sort((a,b)=>a.date.localeCompare(b.date))
+    if(next.length && next[0].date>now.slice(0,10)){
+      const g=next[0]
+      box.append(el('small','TOURNAMENT PREVIEW'),el('h2','On the schedule'),el('p',prettyTeam(g.away)+' vs '+prettyTeam(g.home)+' · '+gameDate(g)+(g.arena?' · '+g.arena:'')),el('small','No comparable league forecasts available for the remaining matchups.'))
+    }
+  }
+  if(finals.length){
+    const close=finals.filter(g=>Math.abs(g.score[0]-g.score[1])===1).length
+    const latest=finals.map(g=>g.date).sort().pop()
+    const game=finals.filter(g=>g.date===latest).sort((a,b)=>Math.abs(a.score[0]-a.score[1])-Math.abs(b.score[0]-b.score[1]))[0]
+    box.append(el('h2','Results so far'),el('p',finals.length+' reported final'+(finals.length===1?'':'s')+' · '+close+' decided by one goal. On '+latest+', '+prettyTeam(game.away)+' '+game.score[0]+' – '+game.score[1]+' '+prettyTeam(game.home)+'.'))
+  }
+  document.getElementById('watch')?.remove()
+  if(box.childElementCount)area.prepend(box)
 }

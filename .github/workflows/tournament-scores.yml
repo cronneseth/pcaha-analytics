@@ -11,6 +11,7 @@ on:
       timezone: America/Vancouver
 permissions:
   contents: write
+  actions: read
 concurrency: tournament-scores
 jobs:
   refresh:
@@ -24,6 +25,15 @@ jobs:
         with:
           sparse-checkout: scripts/
           sparse-checkout-cone-mode: false
+      - name: Load verified organizer feed inventory
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh run list -w score-links.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$latest" ]]; then
+            gh run download "$latest" -n tournament-link-report -D discovered
+          fi
       - name: Only collect on listed tournament days
         id: events
         run: |
@@ -42,8 +52,10 @@ jobs:
           print(today,len(active),'scheduled pools')
           json.dump([today,active],open('active.json','w'))
           from host_scores import targets
-          live=bool(active or targets(today,True) or any(v[2]<=today<=v[3] for v in directory.values()))
-          morning=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).hour==7
+          from organizer_feeds import inventory,EVENTS
+          connected=inventory(today)
+          live=bool(any(EVENTS[k][2]<=today for k in connected) or active or targets(today,True) or any(v[2]<=today<=v[3] for v in directory.values()))
+          morning=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).hour in (7,19)
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
               if live or morning or os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch':print('active=yes',file=out)
               print('live='+str(live).lower(),file=out)
@@ -202,6 +214,11 @@ jobs:
               collect(results,today,discovery=True)
           except Exception as exc:
               print('::warning::Host discovery unavailable',type(exc).__name__)
+          try:
+              from organizer_feeds import refresh as collect_verified
+              collect_verified(results,today)
+          except Exception as exc:
+              print('::warning::Verified organizer feeds unavailable',type(exc).__name__)
           if active and not found:
               print('::warning::PCAHA unavailable, retaining previous scores')
               if not any(t>=stampnow for t in results.get('_scoreChecks',{}).values()):
