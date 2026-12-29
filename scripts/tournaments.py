@@ -7,6 +7,7 @@ from collections import defaultdict,Counter
 from zoneinfo import ZoneInfo
 from crests import badge
 from share import short
+import tournament_pages as tp
 
 # Public PCAHA schedule IDs, divisions, labels and inclusive dates, Dec 27 directory.
 events = {
@@ -622,7 +623,7 @@ css='''*{box-sizing:border-box}body{margin:0;background:#f1f5fb;color:#10244b;fo
 LIVE='''<script>
 (async()=>{
 const el=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x};
-const id=location.pathname.split('/')[2],area=document.querySelector('#daily');
+const area=document.querySelector('#daily'),id=area?location.pathname.split('/')[2]:'';
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/900000),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});
 const checkedText=sid=>{const ts=pack._scoreChecks?.[sid];return ts?'Checked '+new Date(ts*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific':''};
@@ -639,7 +640,7 @@ if(!id){for(const card of document.querySelectorAll('article[data-age]')){
  const finals=games.filter(g=>g.score);
  if(finals.length){card.dataset.coverage='results';badge.textContent='Scores available'}
  else if(card.dataset.coverage!=='results'){card.dataset.coverage='schedule';badge.textContent='Schedule available'}
- if(link.origin!==location.origin&&finals.length){
+ if(card.dataset.host==='yes'&&finals.length){
    const d=el('details','');d.append(el('summary','View finals'));
    for(const g of finals.sort((a,b)=>b.date.localeCompare(a.date)))d.append(el('p',g.date+' · '+g.away+' '+g.score[0]+' – '+g.score[1]+' '+g.home));
    card.append(d)
@@ -719,10 +720,10 @@ if(missing.size){document.querySelector('#unlisted')?.remove();for(const date of
 
 hosts={"203838":"https://patquinnclassic.com/scores-standings/","203839":"https://patquinnclassic.com/scores-standings/","203840":"https://patquinnclassic.com/scores-standings/","203841":"https://patquinnclassic.com/scores-standings/","204157":"https://www.nwmha.ca/U13A-tournament.cfm","204158":"https://www.nwmha.ca/U18C-tournament.cfm","204164":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204165":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204166":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204167":"https://chilliwackminorhockey.msa4.rampinteractive.com/content/home-tournaments","204287":"https://www.surreyminorhockey.com/tournaments","204289":"https://www.surreyminorhockey.com/tournaments","204290":"https://www.surreyminorhockey.com/tournaments","204342":"https://nvmha.com/winter-classic/","204368":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204423":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204424":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204429":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204431":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204437":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204441":"https://richmondjetsmha.com/tournaments/ribmht/ribmht-home/","204457":"https://www.pocominorhockey.com/piratescup/","204458":"https://www.pocominorhockey.com/piratescup/","204460":"https://www.pocominorhockey.com/piratescup/","204462":"https://events.teamsnap.com/events/51575/results","204473":"https://coquitlamminorhockey.org/tournaments/schedule/","204477":"https://coquitlamminorhockey.org/tournaments/schedule/","204517":"https://www.aldergroveminorhockey.ca/tournaments","204537":"https://www.lgiha.com/angels-on-ice/","204542":"https://www.lgiha.com/angels-on-ice/","204548":"https://www.lgiha.com/angels-on-ice/","204554":"https://www.lgiha.com/angels-on-ice/","204555":"https://www.lgiha.com/angels-on-ice/","204557":"https://abbotsfordminorhockey.ca/u11-u13-rec-tournament/","204559":"https://abbotsfordminorhockey.ca/u11-u13-rec-tournament/","204561":"https://events.teamsnap.com/events/51575/results","204580":"https://tourneys.pmaha.com/u11/schedule-results/","204584":"https://tourneys.pmaha.com/u11/schedule-results/","204589":"https://www.langleyminorhockey.ca/u18tournament","204590":"https://ridgemeadowshockey.com/winter_round_up/","204591":"https://ridgemeadowshockey.com/winter_round_up/","204592":"https://ridgemeadowshockey.com/winter_round_up/","204635":"https://ridgemeadowshockey.com/winter_round_up/","204667":"https://www.aldergroveminorhockey.ca/tournaments","204668":"https://www.aldergroveminorhockey.ca/tournaments"}
 urls=[]
-def page(path,title,content):
+def page(path,title,content,description,region=None):
     dest=root/path.strip('/');dest.mkdir(parents=True,exist_ok=True)
     url='https://rinkrank.net'+path;urls.append(url)
-    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank"><style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · PCAHA score checks run every 30 minutes from 7:13 AM to 11:43 PM on tournament days. Selected organizers are checked on event days. External results open on the organizer’s site. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
+    doc=f'''<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | RinkRank</title><link rel="canonical" href="{url}"><meta property="og:title" content="{esc(title)} | RinkRank">{tp.meta(path,title,description,region)}<style>{css}</style><main><nav><a href="/"><img width="36" src="/v2/rink.svg" alt=""> RinkRank</a> / <a href="/tournaments/">Tournaments</a></nav>{content}<footer>Pacific time · PCAHA score checks run every 30 minutes from 7:13 AM to 11:43 PM on tournament days. Selected organizers are checked on event days. External results open on the organizer’s site. Reload for updates. Coverage can be partial. Check the official schedule for changes. Tournament games are excluded from league records and rankings.</footer></main></html>'''
     (dest/'index.html').write_text(doc)
 def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
 def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
@@ -771,18 +772,37 @@ def mark(card,sid,kind):
     return card.replace('<article ',f'<article data-sid="{esc(sid)}" data-coverage="{kind}" ',1).replace('<small>',f'<span class="coverage">{coverage[kind]}</span><small>',1)
 groups=['Happening now','Coming up','Completed']
 sections=[[],[],[]];attached=defaultdict(set)
+def event_label(age,name,a,b):
+    title=label(name) if name.isupper() else name
+    title=re.sub(r'(\d)(Th|Rd|St|Nd)\b',lambda m:m[0].lower(),title)
+    return title+(' · '+age if age.lower() not in title.lower() and age!='Open' else '')+' · '+tp.period(a,b)
+title_counts=Counter(event_label(*v) for v in events.values())
 for sid,(age,name,a,b) in events.items():
     idx=0 if a<=today<=b else 1 if a>today else 2
-    title=label(name);n=esc(title);path='/tournaments/'+sid+'/'
-    date=nice(a)+' – '+nice(b);official='https://games.pcaha.ca/schedules/'+sid
+    page_title=event_label(age,name,a,b)
+    title=label(name) if name.isupper() else name
+    if title_counts[page_title]>1:
+        title+=' · Schedule '+sid
+        page_title+=' · Schedule '+sid
+    n=esc(title);path='/tournaments/'+sid+'/'
+    date=tp.period(a,b);official='https://games.pcaha.ca/schedules/'+sid
     region=regions[sid]
     if age=='Open':age='Division unlisted'
     months=' '.join(sorted({a[:7],b[:7]}))
+    summary=f'{title} · {age} hockey in {region}, {date}. '
+    more=tp.related(sid,events,regions)
     if sid in island:
         official=esc(island[sid][4])
         source='BC Hockey directory' if 'www.bchockey.net/member-info/tournaments' in official else 'Host information' if sid.startswith('bc-') else 'Event information'
         descriptor='BC Hockey listing' if sid.startswith('bc-') else 'Event listing'
-        card=f'<article data-month="{months}" data-region="{region}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{esc(name)}</a></h3><p>{descriptor} · Check with the host for scores</p><a href="{official}">{source} ↗</a></article>'
+        card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{esc(name)}</a></h3><p>{descriptor} · Check with the host for scores</p><a href="{official}">{source} ↗</a></article>'
+        card=card.replace('<h3><a href="'+official+'">','<h3><a href="'+path+'">').replace('<article ', '<article data-host="yes" ')
+        guide=f'<header><div class="tag">{esc(region)} · {age}</div><h1>{esc(name)}</h1><p>{date}</p><a href="{official}">{source} ↗</a></header>'
+        guide+=f'<nav><a href="{tp.regional(region)}">{esc(region)} tournaments</a><a href="/tournaments/">All BC tournaments</a></nav>'
+        guide+='<div id="daily"></div><script type="application/json" id="baseline">{}</script>'
+        note='Search BC Hockey for sanction '+sid[3:]+'. ' if source=='BC Hockey directory' else ''
+        guide+=f'<article id="unlisted"><h2>Schedule and results</h2><p>{note}Check the <a href="{official}">{source.lower()}</a> for game times, rink assignments and results.</p></article>'
+        page(path,page_title,guide+more+LIVE,summary+'Find tournament dates, official information and other events in the region.',region)
         sections[idx].append((a,n,mark(card,sid,"listing")))
         continue
     if sid.startswith('nc-'):official=SOURCES['nc']+'/'+sid[3:]
@@ -794,6 +814,7 @@ for sid,(age,name,a,b) in events.items():
     card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
     if sid.startswith('nc-') and not NC_ENABLED:
         card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{n}</a></h3><p>Scores hosted by HiSports</p><a href="{official}">Official schedule &amp; results ↗</a></article>'
+        card=card.replace('<h3><a href="'+official+'">','<h3><a href="'+path+'">')
     elif not rows:
         card=card.replace('</article>',f'<a href="{path}">Games &amp; results →</a></article>')
     kind='external' if sid.startswith('nc-') and not NC_ENABLED else 'results' if count else 'schedule' if rows else 'waiting'
@@ -820,20 +841,37 @@ for sid,(age,name,a,b) in events.items():
             detail+=forecast(r)+'<small>'+esc(r['arena'])+'</small></article>'
         detail+='</div>'
     detail+='''<script>document.querySelectorAll(".odds").forEach(p=>{if(+p.dataset.start<=Date.now())p.hidden=true})</script>'''
-    page(path,title+' · '+age+' · '+date,detail+LIVE)
+    detail=detail.replace('<nav><a class="button"',f'<nav><a href="{tp.regional(region)}">{esc(region)} tournaments</a><a class="button"')
+    page(path,page_title,detail+more+LIVE,summary+'See the official game schedule, results and standings when available.',region)
 coverage_options=''.join(f'<option value="{k}">{v}</option>' for k,v in coverage.items())
 month_options=''.join(f'<option value="{m}">'+dt.date.fromisoformat(m+'-01').strftime('%B %Y')+'</option>' for m in sorted({x[:7] for v in events.values() for x in v[2:4]}))
-hub='''<header><div class="tag">BRITISH COLUMBIA · 2026–27</div><h1>Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted(ages,key=lambda x:int(x[1:])))+'</select><select aria-label="Region" id="region"><option value="">All BC regions</option>'+''.join('<option>'+esc(r)+'</option>' for r in sorted(set(regions.values())))+'</select><select id="month" aria-label="Month"><option value="">All months</option>'+month_options+'</select><select id="coverage" aria-label="Score coverage"><option value="">All coverage</option>'+coverage_options+'</select></nav><p id="empty"    hidden>No matching schedules. Try another age or tournament name.</p>'
+css+='.regionlink{padding:7px 11px;border-radius:10px;background:#e2edff;font-size:14px}nav{margin:14px 0}article h2:first-child{margin-top:0}'
+hub='''<header><div class="tag">BRITISH COLUMBIA · 2026–27</div><h1>BC Minor Hockey Tournaments</h1>Find a tournament, check a score or share your pool’s schedule.</header><nav><input id="query" type="search" aria-label="Search tournaments" placeholder="Tournament or team"><select aria-label="Age group" id="age"><option value="">All ages</option>'''+''.join('<option>'+x+'</option>' for x in sorted(ages,key=lambda x:int(x[1:])))+'</select><select aria-label="Region" id="region"><option value="">All BC regions</option>'+''.join('<option>'+esc(r)+'</option>' for r in sorted(set(regions.values())))+'</select><select id="month" aria-label="Month"><option value="">All months</option>'+month_options+'</select><select id="coverage" aria-label="Score coverage"><option value="">All coverage</option>'+coverage_options+'</select></nav><p id="empty"    hidden>No matching schedules. Try another age or tournament name.</p>'
+hub=hub.replace('</header>', '</header>'+tp.region_nav(),1)
+top=hub
 for i,group in enumerate(groups):
     if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
-hub+='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month'),coverage=document.querySelector('#coverage');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((coverage.value&&coverage.value!==c.dataset.coverage)||(month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=coverage.onchange=filter</script>'''
+filters='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month'),coverage=document.querySelector('#coverage');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((coverage.value&&coverage.value!==c.dataset.coverage)||(month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=coverage.onchange=filter</script>'''
+hub+=filters
 hub+='<h2>Official directories</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Score coverage depends on the organizer.</article>'
-page('/tournaments/','BC minor hockey tournaments, schedules and scores',hub+LIVE)
+page('/tournaments/','BC Minor Hockey Tournaments | 2026–27 Schedules & Scores',hub+LIVE,'Find BC minor hockey tournaments by date, age and region. Browse upcoming events, game schedules, standings and results across British Columbia.')
+for region in tp.REGIONS:
+    region_title=region+' Minor Hockey Tournaments'
+    intro=top.replace('BC Minor Hockey Tournaments',esc(region_title),1)
+    intro=re.sub('<select aria-label="Region".*?</select>', '<input type="hidden" id="region" value="">',intro)
+    intro=intro.replace('<header>', '<header><a href="/tournaments/">All BC tournaments</a>',1)
+    for i,group in enumerate(groups):
+        matches=[x for x in sections[i] if 'data-region="'+esc(region)+'"' in x[2]]
+        if matches:intro+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(matches,reverse=i==2))+'</div></section>'
+    page(tp.regional(region),region_title+' · 2026–27',intro+filters+LIVE,'Browse 2026–27 minor hockey tournaments in '+region+'. Find dates, age divisions, schedules, results and official organizer links.',region)
 for path,links in attached.items():
     p=root/path.strip('/')/'index.html'
     if p.exists():p.write_text(p.read_text().replace('</h1>','</h1><p>Tournaments · '+' · '.join(sorted(links))+'</p>',1))
 p=root/'sitemap.xml';p.write_text(p.read_text().replace('</urlset>',''.join('<url><loc>'+url+'</loc></url>' for url in urls)+'</urlset>'))
 p=root/'v2/index.html'
 link='<a href="/tournaments/">Tournaments</a>'
-p.write_text(p.read_text().replace('<a href="/weekly/">',link+' · <a href="/weekly/">').replace('</header>','</header><div style="text-align:center;padding:8px;background:#e2efff"><a style="font-weight:750;color:#124888" href="/tournaments/">🏆 Tournaments · Schedules &amp; results →</a></div>',1))
+home=p.read_text().replace('<a href="/weekly/">',link+' · <a href="/weekly/">')
+home=home.replace('</head>',tp.FEATURE_CSS+'</head>',1)
+home=home.replace('</header>','</header>'+tp.feature(len(sections[0]),len(sections[1])),1)
+p.write_text(home)
 print('Tournament schedules',len(events),'games',sum(map(len,games.values())),'linked teams',len(attached))
