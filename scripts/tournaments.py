@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from crests import badge
 from share import short
 import tournament_pages as tp
+from upcoming import digest
 
 # Public PCAHA schedule IDs, divisions, labels and inclusive dates, Dec 27 directory.
 events = {
@@ -758,7 +759,7 @@ ages={a for v in events.values() for a in v[0].split('/') if a.startswith('U') a
 css+='.coverage{display:block;width:fit-content;margin:0 0 9px;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:750;background:#edf1f8;color:#475b78}[data-coverage=results] .coverage{color:#066047;background:#d4f8ea}[data-coverage=schedule] .coverage{color:#1347a2;background:#e4edff}[data-coverage=external] .coverage{color:#644016;background:#fff1d9}.checktime{font-size:12px;color:#526888;margin-top:10px}'
 coverage={'results':'Scores available','schedule':'Schedule available','waiting':'Awaiting schedule','external':'Organizer results','listing':'Official website only'}
 def mark(card,sid,kind):
-    return card.replace('<article ',f'<article data-sid="{esc(sid)}" data-coverage="{kind}" ',1).replace('<small>',f'<span class="coverage">{coverage[kind]}</span><small>',1)
+    return card.replace('<article ',f'<article data-sid="{esc(sid)}" data-start="{a}" data-end="{b}" data-coverage="{kind}" ',1).replace('<small>',f'<span class="coverage">{coverage[kind]}</span><small>',1)
 groups=['Happening now','Coming up','Completed']
 sections=[[],[],[]];attached=defaultdict(set)
 def event_label(age,name,a,b):
@@ -766,6 +767,7 @@ def event_label(age,name,a,b):
     title=re.sub(r'(\d)(Th|Rd|St|Nd)\b',lambda m:m[0].lower(),title)
     return title+(' · '+age if age.lower() not in title.lower() and age!='Open' else '')+' · '+tp.period(a,b)
 by_age={a:set() for a in sorted(ages,key=lambda x:int(x[1:]))}
+calendar={}
 by_city=defaultdict(set)
 # Public rink cities from tournament-results, for events missing in the base calendar.
 rink_cities=json.loads(Path(__file__).with_name('tournament-cities.json').read_text())
@@ -785,6 +787,8 @@ for sid,(age,name,a,b) in events.items():
     summary=f'{title} · {age} hockey in {region}, {date}. '
     levels=[x for x in age.split('/') if x in by_age]
     places=tp.locations('',games[sid].values()) or rink_cities.get(sid) or tp.locations(name,[])
+    calendar[sid]=dict(name=title,age=age,start=a,end=b,place=places[0] if places else region,
+                       scheduled=bool(games[sid]),baseline=digest([games[sid],island.get(sid),hosts.get(sid)]))
     for x in levels:by_age[x].add(sid)
     for x in places:by_city[x].add(sid)
     more='<nav>'+tp.directory_links('city',places)+tp.directory_links('age',levels)+'</nav>'+tp.related(sid,events,regions)
@@ -847,7 +851,17 @@ hub=hub.replace('</header>', '</header>'+tp.region_nav()+tp.browse(by_age,by_cit
 top=hub
 for i,group in enumerate(groups):
     if sections[i]:hub+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(sections[i],reverse=i==2))+'</div></section>'
-filters='''<script>const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month'),coverage=document.querySelector('#coverage');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!(c.dataset.exclude||(coverage.value&&coverage.value!==c.dataset.coverage)||(month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=coverage.onchange=filter</script>'''
+filters='''<script>
+const weekendParam=new URLSearchParams(location.search).get('weekend')
+const weekendStart=/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(weekendParam)&&Number.isFinite(Date.parse(weekendParam))?weekendParam:null
+const weekendEnd=weekendStart?new Date(Date.parse(weekendStart)+172800000).toISOString().slice(0,10):null
+const q=document.querySelector('#query'),age=document.querySelector('#age'),region=document.querySelector('#region'),month=document.querySelector('#month'),coverage=document.querySelector('#coverage');function filter(){let total=0;for(const s of document.querySelectorAll('section')){let count=0;for(const c of s.querySelectorAll('article')){c.hidden=!!((weekendStart&&(c.dataset.start>weekendEnd||c.dataset.end<weekendStart))||c.dataset.exclude||(coverage.value&&coverage.value!==c.dataset.coverage)||(month.value&&!c.dataset.month.split(" ").includes(month.value))||(age.value&&!c.dataset.age.split('/').includes(age.value))||(region.value&&region.value!==c.dataset.region)||!(c.textContent+' '+c.dataset.search).toLowerCase().includes(q.value.trim().toLowerCase()));if(!c.hidden)count++}s.hidden=!count;total+=count}document.querySelector('#empty').hidden=!!total}q.oninput=age.onchange=region.onchange=month.onchange=coverage.onchange=filter
+if(weekendStart){
+ document.querySelector('h1').textContent='Weekend tournaments · '+weekendStart+' to '+weekendEnd
+ const reset=document.createElement('a');reset.href='/tournaments/';reset.textContent='Show all dates'
+ document.querySelector('#saved').append(reset);filter()
+}
+</script>'''
 hub+=filters
 hub+='<h2>Official directories</h2><article>Find sanctioned events in <a href="https://www.bchockey.net/member-info/tournaments">BC Hockey’s directory ↗</a> or check <a href="https://viaha.org/resources/tournaments">Vancouver Island tournament listings ↗</a>. Confirm dates with the host. Score coverage depends on the organizer.</article>'
 page('/tournaments/','BC Minor Hockey Tournaments | 2026–27 Schedules & Scores',hub+LIVE,'Find BC minor hockey tournaments by date, age and region. Browse upcoming events, game schedules, standings and results across British Columbia.')
@@ -871,10 +885,13 @@ robots=root/'robots.txt'
 if robots.exists() and 'tournament-sitemap.xml' not in robots.read_text():
     robots.write_text(robots.read_text().rstrip()+'\nSitemap: https://rinkrank.net/tournament-sitemap.xml\n')
 p=root/'sitemap.xml';p.write_text(p.read_text().replace('</urlset>',''.join('<url><loc>'+url+'</loc></url>' for url in urls)+'</urlset>'))
+(root/'tournament-calendar.json').write_text(json.dumps(calendar,sort_keys=True))
+if robots.exists() and 'upcoming-tournaments.xml' not in robots.read_text():
+    robots.write_text(robots.read_text().rstrip()+'\nSitemap: https://rinkrank.net/upcoming-tournaments.xml\n')
 p=root/'v2/index.html'
 link='<a href="/tournaments/">Tournaments</a>'
 home=p.read_text().replace('<a href="/weekly/">',link+' · <a href="/weekly/">')
-home=home.replace('</head>',tp.FEATURE_CSS+'</head>',1)
-home=home.replace('</header>','</header>'+tp.feature(len(sections[0]),len(sections[1])),1)
+home=home.replace('</head>',tp.FEATURE_CSS+tp.WEEK_CSS+'</head>',1)
+home=home.replace('</header>','</header>'+tp.feature(len(sections[0]),len(sections[1]))+tp.weekend(calendar,dt.date.fromisoformat(today)),1)
 p.write_text(home)
 print('Tournament schedules',len(events),'games',sum(map(len,games.values())),'linked teams',len(attached))

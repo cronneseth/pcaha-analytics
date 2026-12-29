@@ -152,3 +152,44 @@ def directories(page, top, sections, groups, filters, live, kind, lookup):
                 intro+=f'<section><h2>{group}</h2><div class="grid">'+''.join(x[2] for x in sorted(cards,reverse=i==2))+'</div></section>'
         page(directory_path(kind,label), heading+' · 2026–27 Schedules & Scores',intro+filters+live,
              f'Browse {len(ids)} tournament and pool listings for {heading}, 2026–27. Find dates, schedules, scores and organizer links.')
+
+
+def weekend(calendar, today):
+    # Friday through Sunday in Vancouver, including the current weekend.
+    friday = today + dt.timedelta(days=4-today.weekday())
+    sunday = friday + dt.timedelta(days=2)
+    picks = [(k,e) for k,e in calendar.items()
+             if e['start'] <= sunday.isoformat() and e['end'] >= friday.isoformat()]
+    if not picks:
+        return ''
+    picks.sort(key=lambda pair:(not pair[1]['scheduled'],pair[1]['start'],pair[1]['name']))
+    cards, seen = [], set()
+    for key,event in picks:
+        place = event['place']
+        if place in seen:
+            continue
+        seen.add(place)
+        title = escape(event['name'])
+        age = escape(event['age'])
+        dates = period(event['start'],event['end'])
+        cards.append(f'<a href="/tournaments/{key}/"><small>{escape(place)} · {age}</small><strong>{title}</strong><span>{dates} →</span></a>')
+        if len(cards)==3:
+            break
+    return f"""<section class="rr-week" aria-label="Weekend tournaments">
+<div><h2>This Weekend in BC Hockey</h2><a href="/tournaments/?weekend={friday.isoformat()}">View all {len(picks)} events &amp; pools →</a></div>
+<nav>{''.join(cards)}</nav></section>"""
+
+
+WEEK_CSS = """<style>
+.rr-week{max-width:1080px;padding:0 24px;margin:16px auto;color:#102951}
+.rr-week>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rr-week h2{font-size:clamp(18px,2vw,22px);line-height:1.2;margin:0}
+.rr-week a{color:#1552b0;font-size:14px;font-weight:750;text-decoration:none}
+.rr-week nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.rr-week nav a{display:flex;flex-direction:column;gap:5px;background:white;border:1px solid #d5e2f2;border-radius:15px;padding:13px 16px;white-space:normal}
+.rr-week nav a:hover{border-color:#2461ac}
+.rr-week small{color:#08705d;font-size:12px}
+.rr-week strong{font-size:15px;line-height:1.25;color:#0f2751}
+.rr-week span{margin-top:auto;font-size:12px}
+@media(max-width:660px){.rr-week{padding:0 14px}.rr-week nav{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.rr-week nav a{flex:0 0 82%;scroll-snap-align:start}}
+</style>"""

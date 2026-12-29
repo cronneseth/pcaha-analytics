@@ -1,0 +1,35 @@
+name: Upcoming tournament sitemap
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,34 * * * *'
+permissions:
+  contents: write
+concurrency: tournament-index
+jobs:
+  sitemap:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+      - name: Publish only changed sitemap data
+        run: |
+          set -eu
+          mkdir published
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/tournament-index >/dev/null; then
+            git fetch --depth=1 origin refs/heads/tournament-index
+            git show FETCH_HEAD:changes.json > published/changes.json
+            parent=(-p FETCH_HEAD)
+          fi
+          python3 scripts/upcoming.py
+          cd published
+          tree=$(for f in changes.json upcoming.xml; do printf '100644 blob %s\t%s\n' "$(git hash-object -w "$f")" "$f"; done | git mktree)
+          if [[ ${#parent[@]} -gt 0 && "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$tree" ]]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m 'Update upcoming BC events and changed results')
+          git push origin "$commit:refs/heads/tournament-index"
