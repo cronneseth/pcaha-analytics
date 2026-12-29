@@ -28,3 +28,20 @@ class TestHost(unittest.TestCase):
             "/results?private=1",
         ]:
             self.assertIsNone(results_link(url, bad, "Results"))
+
+
+class TestUpcoming(unittest.TestCase):
+    def test_january_draw(self):
+        table = [
+            ['Game #','Date','Time','Division','Away','Home','Away Score','Home Score','Status'],
+            ['S1','2027-01-01','1:45 PM','U13','Team A','Team B','','','Scheduled']
+        ]
+        events = {'one':['U13','Cup','2027-01-01','2027-01-03']}
+        rows=list(games(table,events,allow_schedule=True))
+        self.assertEqual(rows[0][2]['time'],'1:45 PM')
+        self.assertIsNone(rows[0][2]['score'])
+        table[1][3]='U15'
+        self.assertFalse(list(games(table,events,allow_schedule=True)))
+        table[1][3]='U13'
+        table[1][-3:]=['2','3','FINAL']
+        self.assertEqual(list(games(table,events))[0][2]['score'],[2,3])

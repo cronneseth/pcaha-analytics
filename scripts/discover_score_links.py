@@ -12,7 +12,7 @@ SOURCES = json.loads((ROOT / "score_sources.json").read_text())
 EVENTS = json.loads((ROOT / "island.json").read_text())
 TODAY = dt.datetime.now(ZoneInfo("America/Vancouver")).date().isoformat()
 SIGNAL = re.compile(
-    r"\b(results?|scores?|scoreboard|standings|brackets?|playoffs?|game centre|game schedule|live scoring|classement|résultats)\b",
+    r"\b(results?|scores?|scoreboard|standings|brackets?|playoffs?|game centre|game schedule|tournament schedule|schedule of games|tournament draw|game draw|live scoring|classement|résultats)\b",
     re.I,
 )
 EXCLUDE = re.compile(

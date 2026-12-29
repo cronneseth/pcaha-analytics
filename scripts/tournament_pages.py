@@ -167,3 +167,31 @@ def weekend(calendar, today):
     if not count:
         return ''
     return f'<a class="rr-week" href="/tournaments/?weekend={friday.isoformat()}">This weekend · {count} events &amp; pools →</a>'
+
+
+def official_board(url, embed):
+    """Keep the organizer's live view distinct from the static draw."""
+    note = '<article><strong>Schedule as of December 29</strong><p>Check the official draw for changes, confirmed playoff teams and scores. Results here are hosted by the organizer.</p>'
+    if not embed:
+        return note+f'<a href="{escape(url)}">Open the River City Showdown on Spordle ↗</a></article>'
+    return note+f"""
+    <details id="official-board"><summary style="cursor:pointer;color:#1554ba">View official games and scores</summary>
+    <p>Choose a date on the board. It reloads every 30 minutes while open and visible.</p>
+    <iframe title="Official tournament games" data-source="{escape(url)}" referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-popups" style="width:100%;height:65vh;border:0"></iframe>
+    <a href="{escape(url)}">Open full schedule ↗</a></details></article>
+    <script>
+    (()=>{{
+      const panel=document.querySelector('#official-board'),frame=panel.querySelector('iframe')
+      let last=0
+      function refresh(){{
+        if(panel.open && !document.hidden && Date.now()-last>=1800000){{
+          last=Date.now()
+          frame.src=frame.dataset.source
+        }}
+      }}
+      panel.addEventListener('toggle',refresh)
+      document.addEventListener('visibilitychange',refresh)
+      setInterval(refresh,30000)
+    }})()
+    </script>"""

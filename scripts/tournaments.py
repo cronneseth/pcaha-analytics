@@ -665,12 +665,12 @@ for(const [gid,g] of played){
 }
 const official=pack._tables?.[id];
 if(official?.groups?.length){
- const old=document.querySelector('details');if(old)old.hidden=true;
+ const old=document.querySelector('main > details');if(old)old.hidden=true;
  area.append(el('h2','Official standings'),el('small','Official order · Checked '+new Date(official.checked*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific · Scroll for all columns'));
  for(const group of official.groups){const wrap=el('div','');wrap.style.overflowX='auto';const table=el('table','');table.style.cssText='width:100%;text-align:center;background:white;border-spacing:0;font-size:14px;margin:12px 0';
  group.forEach((values,i)=>{const row=el('tr','');values.forEach((v,j)=>{const cell=el(i?'td':'th',v);cell.style.cssText='padding:9px;border-bottom:1px solid #d6e1f1;'+(j===1?'min-width:175px;text-align:left;':'')+(group[0][j]==='PTS'?'font-weight:800;color:#084fb2;background:#e8f2ff':'');row.append(cell)});table.append(row)});wrap.append(table);area.append(wrap)}
  if(official.groups.some(g=>g[0].includes('SP')))area.append(el('small','SP = sportsmanship points. Points and order follow the organizer.'))
-}else if(stats.size){const old=document.querySelector('details');if(old)old.hidden=true;
+}else if(stats.size){const old=document.querySelector('main > details');if(old)old.hidden=true;
  area.append(el('h2','Tournament standings'),el('small','Unofficial · Reported finals only. Sorted by wins, then team name. Pools, points and tiebreakers may differ.'));
  const wrap=el('div','');wrap.style.overflowX='auto';const table=el('table','');table.style.cssText='width:100%;text-align:left;background:white;border-spacing:8px;font-size:14px';
  const row=(list,tag)=>{const tr=el('tr','');list.forEach(v=>tr.append(el(tag,v)));table.append(tr)};
@@ -755,6 +755,13 @@ def records(rows):
 
 events.update({k:v[:4] for k,v in {**directory,**island}.items() if '-' in k})
 regions={k:(island[k][5] if k.startswith('bc-') else 'Vancouver Island' if k in island else directory[k][4] if k in directory else 'Lower Mainland') for k in events}
+# Public team-only schedules captured Dec 29. Prefer a newer scored record.
+snapshots=json.loads(Path(__file__).with_name('january-fixtures.json').read_text())
+for key,fixtures in snapshots.items():
+    if key not in events:continue
+    for gid,fixture in fixtures.items():
+        if events[key][2]<=fixture['date']<=events[key][3]:
+            games[key].setdefault(gid,fixture)
 ages={a for v in events.values() for a in v[0].split('/') if a.startswith('U') and a[1:].isdigit()}
 css+='.coverage{display:block;width:fit-content;margin:0 0 9px;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:750;background:#edf1f8;color:#475b78}[data-coverage=results] .coverage{color:#066047;background:#d4f8ea}[data-coverage=schedule] .coverage{color:#1347a2;background:#e4edff}[data-coverage=external] .coverage{color:#644016;background:#fff1d9}.checktime{font-size:12px;color:#526888;margin-top:10px}'
 coverage={'results':'Scores available','schedule':'Schedule available','waiting':'Awaiting schedule','external':'Organizer results','listing':'Official website only'}
@@ -792,8 +799,11 @@ for sid,(age,name,a,b) in events.items():
     for x in levels:by_age[x].add(sid)
     for x in places:by_city[x].add(sid)
     more='<nav>'+tp.directory_links('city',places)+tp.directory_links('age',levels)+'</nav>'+tp.related(sid,events,regions)
-    if sid in island:
-        official=esc(island[sid][4])
+    if sid in island and sid not in snapshots:
+        host_info={'vi-39a4484615c6':'https://www.lakecowichanminorhockey.com/content/tournaments',
+                   'vi-07628170df12':'https://www.crmha.ca/content/tournaments',
+                   'vi-212b0894c497':'https://www.jdfminorhockey.com/content/tournaments1'}
+        official=esc(host_info.get(sid,island[sid][4]))
         source='BC Hockey directory' if 'www.bchockey.net/member-info/tournaments' in official else 'Host information' if sid.startswith('bc-') else 'Event information'
         descriptor='BC Hockey listing' if sid.startswith('bc-') else 'Event listing'
         card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{esc(name)}</a></h3><p>{descriptor} · Check with the host for scores</p><a href="{official}">{source} ↗</a></article>'
@@ -807,21 +817,26 @@ for sid,(age,name,a,b) in events.items():
         sections[idx].append((a,n,mark(card,sid,"listing")))
         continue
     if sid.startswith('nc-'):official=SOURCES['nc']+'/'+sid[3:]
+    if sid=='bc-3916':
+        official='https://page.spordle.com/battle-of-the-biscuit/schedule-stats-standings/599ab4b2-6f05-48eb-99bd-9f6b80810e12?scheduleId=201462'
     rows=sorted(games[sid].items(),key=lambda pair:(pair[1]['date'],pair[0]))
     count=sum(r['score'] is not None for _,r in rows)
     names=sorted({r[k] for _,r in rows for k in ['away','home']})
     marks=''.join(badge(t,25) for t in [teams.get(norm(x)) for x in names][:5] if t)
     info=f'{count} finals · {len(rows)-count} other listings' if rows else 'View official schedule ↗'
+    if sid in snapshots:info=f'{len(rows)} scheduled games · Results via organizer'
     card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
-    if sid.startswith('nc-') and not NC_ENABLED:
+    if sid.startswith('nc-') and not NC_ENABLED and not rows:
         card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search=""><small>{esc(region)} · {age} · {date}</small><h3><a href="{official}">{n}</a></h3><p>Scores hosted by HiSports</p><a href="{official}">Official schedule &amp; results ↗</a></article>'
         card=card.replace('<h3><a href="'+official+'">','<h3><a href="'+path+'">')
     elif not rows:
         card=card.replace('</article>',f'<a href="{path}">Games &amp; results →</a></article>')
-    kind='external' if sid.startswith('nc-') and not NC_ENABLED else 'results' if count else 'schedule' if rows else 'waiting'
+    kind='external' if sid.startswith('nc-') and not NC_ENABLED and not rows else 'results' if count else 'schedule' if rows else 'waiting'
     sections[idx].append((a,n,mark(card,sid,kind)))
     share='https://api.whatsapp.com/send/?text='+quote(title+' · '+age+' · https://rinkrank.net'+path,safe='')
     detail=f'<header><div class="tag">{esc(region)} · {age} · {date}</div><h1>{n}</h1><a href="{official}">Official schedule ↗</a></header><nav><a class="button" href="{share}">Share on WhatsApp</a><a href="/tournaments/">All tournaments</a></nav>'
+    if sid in snapshots:
+        detail+=tp.official_board(official, sid.startswith('nc-'))
     detail+='<div id="daily"></div><script type="application/json" id="baseline">'+json.dumps(dict(rows)).replace('<',r'\u003c')+'</script>'
     if sid in hosts:
         detail+=f'<p><a href="{esc(hosts[sid])}">Tournament organizer ↗</a></p>'

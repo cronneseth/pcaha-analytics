@@ -25,6 +25,18 @@ SOURCES = {
     "https://mmhahockey.ca/tournaments": "Mission",
     "https://semiahmooravens.ca/tournaments": "Semiahmoo",
 }
+# Public organizer calendars verified for Jan 1–3. Require explicit division
+# matching on multi-event pages. Ignore unrelated registration and league links.
+JANUARY = {
+    "https://pmha.bc.ca/tournaments/": "bc-4247",
+    "https://www.crmha.ca/content/tournaments": "vi-07628170df12",
+    "https://www.jdfminorhockey.com/content/tournaments1": "vi-212b0894c497",
+    "https://www.lakecowichanminorhockey.com/content/tournaments": "vi-39a4484615c6",
+    "https://comoxvalleyminorhockey.teamsnapsites.com/tournaments/": "vi-901bd606aa33",
+    "https://www.avmha.com/tournaments/": "vi-a99cdd92faf9",
+    "https://victoriaminorhockey.ca/tournaments/": "vi-whiteout",
+}
+SOURCES.update(JANUARY)
 FILE = Path(__file__).with_name("island.json")
 
 
@@ -108,7 +120,7 @@ def results_link(url, href, label):
         return target
 
 
-def games(table, events):
+def games(table, events, *, allow_schedule=False, require_age=False):
     if not table:
         return
     aliases = {
@@ -131,8 +143,6 @@ def games(table, events):
         "home",
         "away",
         "status",
-        "home score",
-        "away score",
     } <= set(header):
         return
     if any(re.search("player|roster|goalie|penalty|scorer", c) for c in header):
@@ -143,10 +153,16 @@ def games(table, events):
         r = dict(zip(header, row))
         if not re.fullmatch("[A-Za-z0-9_.-]{1,36}", r["game"]):
             continue
-        if not re.fullmatch(r"FINAL(?: OT| SO)?", r["status"], re.I):
-            continue
-        if not all(
-            re.fullmatch("[0-9]{1,2}", r[k + " score"]) for k in ("home", "away")
+        final = re.fullmatch(r"FINAL(?: OT| SO)?", r["status"], re.I)
+        if not final:
+            if not allow_schedule or r["status"].lower() != "scheduled":
+                continue
+            try:
+                start = datetime.strptime(r.get("time", ""), "%I:%M %p").strftime("%-I:%M %p")
+            except ValueError:
+                continue
+        if final and not all(
+            re.fullmatch("[0-9]{1,2}", r.get(k + " score","")) for k in ("home", "away")
         ):
             continue
         if not all(
@@ -165,6 +181,8 @@ def games(table, events):
         else:
             continue
         ages = set(re.findall(r"U\d+", r.get("age", "").upper()))
+        if require_age and not ages:
+            continue
         match = [
             k
             for k, e in events.items()
@@ -177,8 +195,8 @@ def games(table, events):
             date=day,
             home=r["home"],
             away=r["away"],
-            score=[int(r["away score"]), int(r["home score"])],
-            time="FINAL",
+            score=[int(r["away score"]), int(r["home score"])] if final else None,
+            time="FINAL" if final else start,
             arena="",
         )
 
@@ -219,7 +237,7 @@ def collect(results, day, discovery=False):
                 if not link:
                     continue
                 # A general association scoreboard is never assigned to a tournament.
-                if SOURCES[url] in events and re.search("2027", label + href):
+                if url not in JANUARY and SOURCES[url] in events and re.search("2027", label + href):
                     results.setdefault("_hostLinks", {})[SOURCES[url]] = link
                 else:
                     print("Review potential scoreboard for", urlsplit(url).hostname)
@@ -227,18 +245,20 @@ def collect(results, day, discovery=False):
             for table in page.tables:
                 if not table:
                     continue
-                if SOURCES[url] not in events and not any(
+                if (url in JANUARY or SOURCES[url] not in events) and not any(
                     c.lower() in ("division", "age", "age group") for c in table[0]
                 ):
                     continue
-                for key, gid, g in games(table, events):
-                    if g["date"] > day:
+                for key, gid, g in games(table, events, allow_schedule=True, require_age=url in JANUARY):
+                    if g["score"] is not None and g["date"] > day:
+                        continue
+                    if g["score"] is None and results.get(key, {}).get(gid, {}).get("score") is not None:
                         continue
                     results.setdefault(key, {})[gid] = g
                     results.setdefault("_scoreChecks", {})[key] = now
                     count += 1
             print(
-                "Host", urlsplit(url).hostname, len(events), "listings", count, "finals"
+                "Host", urlsplit(url).hostname, len(events), "listings", count, "games"
             )
         except HTTPError as exc:
             if exc.code in (401, 403, 429):
