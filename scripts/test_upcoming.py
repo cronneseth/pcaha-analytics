@@ -20,5 +20,5 @@ class CalendarTests(unittest.TestCase):
         new,xml=generate(events,scores,state,now)
         self.assertEqual(xml.count(b'<lastmod>'),1)
         self.assertEqual(generate(events,scores,new,now+dt.timedelta(minutes=30))[1],xml)
-        self.assertIn('/tournaments/2/',weekend(events,now.date()))
-        self.assertIn('/tournaments/2/',weekend(events,dt.date(2027,1,3)))
+        self.assertIn('/tournaments/?weekend=2027-01-01',weekend(events,now.date()))
+        self.assertIn('/tournaments/?weekend=2027-01-01',weekend(events,dt.date(2027,1,3)))

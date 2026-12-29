@@ -81,7 +81,7 @@ def related(sid, events, regions):
     )
 
 
-def feature(active, upcoming):
+def feature(active, upcoming, weekend_link=""):
     stats = []
     if active:
         stats.append(f"{active} events &amp; pools underway")
@@ -89,21 +89,25 @@ def feature(active, upcoming):
         stats.append(f"{upcoming} coming up")
     line = " · ".join(stats) or "Season results and standings"
     return f"""<aside aria-label="BC hockey tournaments" class="rr-tourney">
-<a href="/tournaments/">
+<div class="rr-strip">
 <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h24v9c0 9-5 15-12 15S12 24 12 15zM12 10H5c0 9 3 13 11 14M36 10h7c0 9-3 13-11 14M24 30v8m-9 4h18m-14-4h10"/><path fill="currentColor" stroke="none" d="m24 10 2 5 5 .3-4 3.4 1.3 5-4.3-3-4.3 3 1.3-5-4-3.4 5-.3z"/></svg>
-<span><strong>BC Hockey Tournaments</strong><small>{line}</small></span>
-<b><span>Schedules &amp; scores </span>→</b></a></aside>"""
+<div><strong>BC Hockey Tournaments</strong>{weekend_link or f"<small>{line}</small>"}</div>
+<a class="rr-all" href="/tournaments/" aria-label="All tournament schedules and scores"><span>Schedules &amp; scores </span>→</a></div></aside>"""
 
 
 FEATURE_CSS = """<style>
 .rr-tourney{max-width:1080px;padding:0 24px;margin:17px auto 0}
-.rr-tourney a{background:radial-gradient(circle at 85% 170%,transparent 0 105px,#ffffff1c 106px 108px,transparent 109px),linear-gradient(110deg,#112f64,#1453c3);color:#fff;display:flex;align-items:center;gap:15px;border-radius:16px;padding:16px 22px;box-shadow:0 4px 12px #112f641b}
+.rr-strip{position:relative;background:radial-gradient(circle at 85% 170%,transparent 0 105px,#ffffff1c 106px 108px,transparent 109px),linear-gradient(110deg,#112f64,#1453c3);color:#fff;display:flex;align-items:center;gap:15px;border-radius:16px;padding:16px 22px;box-shadow:0 4px 12px #112f641b}
 .rr-tourney svg{width:42px;height:42px;color:#ffda75}
 .rr-tourney strong{display:block;font-size:22px;letter-spacing:-.5px;line-height:1.2}
 .rr-tourney small{display:block;margin-top:4px;color:#daeaff;font-size:14px;font-weight:550}
-.rr-tourney b{margin-left:auto;white-space:nowrap;background:#fff;color:#113f90;border-radius:10px;padding:10px 15px}
+.rr-strip a{text-decoration:none;font-weight:750}
+.rr-strip .rr-week{display:inline-block;position:relative;z-index:1;color:#ffdf85;font-size:14px;padding:6px 0;margin-bottom:-6px}
+.rr-strip .rr-week:hover{text-decoration:underline}
+.rr-strip .rr-all:after{content:"";position:absolute;inset:0;border-radius:16px}
+.rr-strip .rr-all{margin-left:auto;white-space:nowrap;background:#fff;color:#113f90;border-radius:10px;padding:10px 15px}
 .rr-tourney+main{margin-top:16px}
-@media(max-width:660px){.rr-tourney{padding:0 14px;margin-top:12px}.rr-tourney a{padding:13px;gap:10px}.rr-tourney b span{display:none}.rr-tourney b{padding:4px 8px;font-size:18px}.rr-tourney strong{font-size:17px}.rr-tourney svg{width:31px;height:31px}.rr-tourney small{font-size:12px}}
+@media(max-width:660px){.rr-tourney{padding:0 14px;margin-top:12px}.rr-strip{padding:13px;gap:10px}.rr-strip .rr-week{font-size:12px}.rr-strip svg{flex:none}.rr-strip .rr-all span{display:none}.rr-strip .rr-all{padding:4px 8px;font-size:18px}.rr-tourney strong{font-size:17px}.rr-tourney svg{width:31px;height:31px}.rr-tourney small{font-size:12px}}
 </style>"""
 
 # Host names are a fallback only when the schedule has no rink city.
@@ -158,38 +162,8 @@ def weekend(calendar, today):
     # Friday through Sunday in Vancouver, including the current weekend.
     friday = today + dt.timedelta(days=4-today.weekday())
     sunday = friday + dt.timedelta(days=2)
-    picks = [(k,e) for k,e in calendar.items()
-             if e['start'] <= sunday.isoformat() and e['end'] >= friday.isoformat()]
-    if not picks:
+    count = sum(e['start'] <= sunday.isoformat() and e['end'] >= friday.isoformat()
+                for e in calendar.values())
+    if not count:
         return ''
-    picks.sort(key=lambda pair:(not pair[1]['scheduled'],pair[1]['start'],pair[1]['name']))
-    cards, seen = [], set()
-    for key,event in picks:
-        place = event['place']
-        if place in seen:
-            continue
-        seen.add(place)
-        title = escape(event['name'])
-        age = escape(event['age'])
-        dates = period(event['start'],event['end'])
-        cards.append(f'<a href="/tournaments/{key}/"><small>{escape(place)} · {age}</small><strong>{title}</strong><span>{dates} →</span></a>')
-        if len(cards)==3:
-            break
-    return f"""<section class="rr-week" aria-label="Weekend tournaments">
-<div><h2>This Weekend in BC Hockey</h2><a href="/tournaments/?weekend={friday.isoformat()}">View all {len(picks)} events &amp; pools →</a></div>
-<nav>{''.join(cards)}</nav></section>"""
-
-
-WEEK_CSS = """<style>
-.rr-week{max-width:1080px;padding:0 24px;margin:16px auto;color:#102951}
-.rr-week>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.rr-week h2{font-size:clamp(18px,2vw,22px);line-height:1.2;margin:0}
-.rr-week a{color:#1552b0;font-size:14px;font-weight:750;text-decoration:none}
-.rr-week nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
-.rr-week nav a{display:flex;flex-direction:column;gap:5px;background:white;border:1px solid #d5e2f2;border-radius:15px;padding:13px 16px;white-space:normal}
-.rr-week nav a:hover{border-color:#2461ac}
-.rr-week small{color:#08705d;font-size:12px}
-.rr-week strong{font-size:15px;line-height:1.25;color:#0f2751}
-.rr-week span{margin-top:auto;font-size:12px}
-@media(max-width:660px){.rr-week{padding:0 14px}.rr-week nav{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.rr-week nav a{flex:0 0 82%;scroll-snap-align:start}}
-</style>"""
+    return f'<a class="rr-week" href="/tournaments/?weekend={friday.isoformat()}">This weekend · {count} events &amp; pools →</a>'

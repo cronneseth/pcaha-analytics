@@ -891,7 +891,7 @@ if robots.exists() and 'upcoming-tournaments.xml' not in robots.read_text():
 p=root/'v2/index.html'
 link='<a href="/tournaments/">Tournaments</a>'
 home=p.read_text().replace('<a href="/weekly/">',link+' · <a href="/weekly/">')
-home=home.replace('</head>',tp.FEATURE_CSS+tp.WEEK_CSS+'</head>',1)
-home=home.replace('</header>','</header>'+tp.feature(len(sections[0]),len(sections[1]))+tp.weekend(calendar,dt.date.fromisoformat(today)),1)
+home=home.replace('</head>',tp.FEATURE_CSS+'</head>',1)
+home=home.replace('</header>','</header>'+tp.feature(len(sections[0]),len(sections[1]),tp.weekend(calendar,dt.date.fromisoformat(today))),1)
 p.write_text(home)
 print('Tournament schedules',len(events),'games',sum(map(len,games.values())),'linked teams',len(attached))
