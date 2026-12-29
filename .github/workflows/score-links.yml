@@ -1,0 +1,37 @@
+name: BC tournament score links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 6,18 * * *'
+      timezone: America/Vancouver
+permissions:
+  contents: read
+  actions: read
+concurrency: bc-tournament-link-check
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Read previous link inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow score-links.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$previous" ]; then
+            gh run download "$previous" -n tournament-link-report -D previous || echo '::warning::No prior report available'
+          fi
+      - run: pip install playwright==1.56.0 && python -m playwright install --only-shell chromium
+      - run: python scripts/discover_score_links.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tournament-link-report
+          path: report/
+          retention-days: 14
+          if-no-files-found: error
