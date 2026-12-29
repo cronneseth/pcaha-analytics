@@ -16,7 +16,7 @@ SIGNAL = re.compile(
     re.I,
 )
 EXCLUDE = re.compile(
-    r"\b(register|registration|login|apply|contact|payments?|rosters?|player[s]?|stats|discipline|staff|officials|practice|rules|ice schedule|scorekeeper|scorekeeping|coach|clinics?|tickets?|tryouts?|standings archive)\b",
+    r"\b(resources?|scoreclocks?|score clocks?|timekeepers?|scorekeeping|register|registration|login|apply|contact|payments?|rosters?|player[s]?|stats|discipline|staff|officials|practice|rules|ice schedule|scorekeeper|scorekeeping|coach|clinics?|tickets?|tryouts?|standings archive)\b",
     re.I,
 )
 
@@ -173,7 +173,17 @@ async def scan(browser, seed):
                 return "partial - unavailable", found, seed
         return status, found, seed
     except Exception as exc:
-        return type(exc).__name__, {}, seed
+        msg = str(exc).lower()
+        for needle, reason in (
+            ("cert", "TLS unavailable"),
+            ("name_not_resolved", "DNS unavailable"),
+            ("enotfound", "DNS unavailable"),
+            ("aborted", "redirect or navigation failed"),
+            ("timeout", "timeout"),
+        ):
+            if needle in msg:
+                return reason, {}, seed
+        return "page unavailable", {}, seed
     finally:
         await context.close()
 
@@ -200,6 +210,17 @@ async def run():
                 for key in keys:
                     event = EVENTS[key]
                     urls = match(event, links, len(keys) > 1)
+                    # Also check the latest approved event URL when the host website
+                    # changes. Never fetch a new destination without review.
+                    latest = event[4]
+                    if (
+                        latest != seed
+                        and latest not in urls
+                        and SIGNAL.search(urlsplit(latest).path.replace("-", " "))
+                        and safe(seed, latest)
+                        and not EXCLUDE.search(latest)
+                    ):
+                        urls.append(latest)
                     for url in urls:
                         if url not in seen.get(key, []):
                             new.append((key, url))
