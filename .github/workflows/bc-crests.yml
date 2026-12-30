@@ -1,0 +1,176 @@
+name: Review BC association crests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0 requests beautifulsoup4
+      - name: Collect public club artwork for manual review
+        shell: python
+        run: |
+          SITES='''Kelowna kelownaminorhockey.com
+          Kamloops kamloopsminorhockey.com
+          Nanaimo hockeynanaimo.com
+          Greater_Vernon vernonminorhockey.com
+          Comox_Valley comoxvalleyminorhockey.teamsnapsites.com
+          Victoria victoriaminorhockey.ca
+          Penticton www.pentictonminorhockey.com
+          Juan_de_Fuca www.jdfminorhockey.com
+          Peninsula pmha.bc.ca
+          Salmon_Arm www.salmonarmminorhockey.com
+          Lumby lumbyminorhockey.com
+          Victoria_Racquet_Club racquetclubkings.com
+          Summerland summerlandminorhockey.org
+          West_Kelowna westkelownaminorhockey.com
+          Campbell_River www.crmha.ca
+          Kerry_Park www.islanderhockey.ca
+          Greater_Trail www.gtmha.com
+          Williams_Lake wlmha.ca
+          Powell_River powellriverminorhockey.com
+          Sooke www.sookeminorhockey.ca
+          North_Okanagan nomha.com
+          Creston_Valley www.crestonvalleyminorhockey.com
+          Quesnel qdmha.com
+          Alberni_Valley www.avmha.com
+          South_Okanagan www.somha.com
+          Sicamous www.sicamousminorhockey.net
+          Castlegar www.castlegarminorhockey.com
+          Winfield www.winfieldminorhockey.com
+          100_Mile_House 100mileminorhockey.com
+          Clearwater www.cdmha.info
+          Cowichan_Valley www.cvmha.ca
+          Lake_Cowichan www.lakecowichanminorhockey.com
+          Lillooet lillooetminorhockey.com
+          Prince_George pgmha.com
+          Prince_Rupert princerupertminorhockey.teamsnapsites.com
+          Princeton www.princetonminorhockey.ca
+          Burns_Lake burnslakemha.teamsnapsites.com
+          Dawson_Creek dcmha.ca
+          Elk_Valley elkvalleyminorhockeyassociation.teamsnapsites.com
+          Kitimat kitimatminorhockey.teamsnapsites.com
+          Mackenzie mackenzieminorhockey.ca
+          Merritt merrittminorhockey.teamsnapsites.com
+          Terrace terraceminorhockey.teamsnapsites.com
+          Tumbler_Ridge tumblerridgeraptors.com
+          Chetwynd www.cdmha.com
+          Chase www.chaseminorha.com
+          Clearview www.clearviewminorhockey.ca
+          Cranbrook www.cranbrookminorhockey.com
+          Fernie www.fernieminorhockey.net
+          Golden www.goldenminorhockey.com
+          Grand_Forks www.grandforksmha.ca
+          Kimberley www.kimberleyminorhockey.com
+          Logan_Lake www.llmha.ca
+          Revelstoke www.revmha.com
+          Triport www.triporthockey.ca
+          Windermere_Valley www.windermerevalleyminorhockey.com
+          Smithers www.smithersminorhockey.com
+          Fort_St_John fsjminorhockey.ca
+          Vanderhoof vanderhoof.teamsnapsites.com
+          Boundary boundaryminorhockeyassociation.teamsnapsites.com
+          Nakusp nakuspminorhockey.com
+          Nelson nelsonmha.ca
+          Fort_Nelson www.grizzlieshockey.ca
+          Tri_Cities_Female www.tricitiesfemaleicehockey.ca
+          '''
+          import requests,io,os,concurrent.futures,re,json,hashlib
+          from urllib.parse import urljoin,urlsplit
+          from urllib.robotparser import RobotFileParser
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageOps
+          from bs4 import BeautifulSoup
+          out=Path('gallery')
+          out.mkdir(exist_ok=True)
+          Image.MAX_IMAGE_PIXELS=18000000
+          agent='RinkRank/1.0 (+https://rinkrank.net/)'
+          def collect(item):
+           i,s=item
+           club,domain=s.split()
+           origin='https://'+domain+'/'
+           club=club.replace('_',' ')
+           ses=requests.Session()
+           ses.headers.update({'User-Agent':agent})
+           def get(url,limit):
+            for _ in range(4):
+             host=urlsplit(url).hostname or ''
+             if not url.startswith('https://') or not (host.removeprefix('www.')==domain.removeprefix('www.') or any(host.endswith('.'+d) for d in ['teamsnapsites.com','teamsnap.com','rampinteractive.com','wp.com','squarespace.com','teamlinkt.com','wixstatic.com','spordle.com','sportsengine.com','b-cdn.net','squarespace-cdn.com'])):raise ValueError('origin')
+             with ses.get(url,timeout=10,allow_redirects=False,stream=True) as r:
+              if r.is_redirect:
+               url=urljoin(url,r.headers['Location']);continue
+              r.raise_for_status()
+              buf=bytearray()
+              for b in r.iter_content(32768):
+               buf.extend(b)
+               if len(buf)>limit:raise ValueError('size')
+              return url,bytes(buf)
+            raise ValueError('redirect')
+           rows=[]
+           try:
+            rp=RobotFileParser()
+            try:
+             _,rules=get(origin+'robots.txt',512000)
+             rp.parse(rules.decode(errors='ignore').splitlines())
+            except requests.HTTPError as err:
+             if err.response.status_code!=404:raise
+             rp.parse([])
+            if not rp.can_fetch(agent,origin):raise ValueError('robots')
+            home,html=get(origin,3500000)
+            soup=BeautifulSoup(html,'html.parser')
+            options={}
+            for idx,tag in enumerate(soup.select('img,link[rel*=icon],meta[property="og:image"]')):
+             src=tag.get('data-src') or tag.get('src') or tag.get('href') or tag.get('content') or ''
+             url=urljoin(home,src).replace('http://','https://',1)
+             lab=(src+' '+str(tag.get('alt',''))+' '+str(tag.get('class',''))).lower()
+             if re.search('sponsor|facebook|instagram|twitter|hockeycanada|bchockey|google|tracking|ramp-logo|teamsnap-logo|banner-ad|registration|headshot|team-photo',lab):continue
+             score=10*bool(re.search('logo|crest|emblem',lab))+6*bool(tag.find_parent('header'))+5*bool(tag.find_parent('a',href=home))+3*bool(re.search('mha|minor.hockey',lab))+3*(tag.name=='link')+3*(idx<3)
+             if score and url.startswith('https://') and not re.search('token=|signature=|password=',url,re.I):options[url]=max(options.get(url,0),score)
+            for url in sorted(options,key=options.get,reverse=True)[:6]:
+             if not rp.can_fetch(agent,url):continue
+             try:
+              link,raw=get(url,5500000)
+              im=Image.open(io.BytesIO(raw))
+              if min(im.size)<48 or not .42<=im.width/im.height<=2.3:continue
+              im=im.convert('RGBA')
+              if not im.getbbox():continue
+              im=ImageOps.contain(im.crop(im.getbbox()),(160,160),Image.Resampling.LANCZOS)
+              tile=Image.new('RGBA',(160,160));tile.alpha_composite(im,((160-im.width)//2,(160-im.height)//2))
+              data=tile.tobytes()
+              digest=hashlib.sha256(data).hexdigest()
+              if any(x['sha']==digest for x in rows):continue
+              key=str(i)+chr(97+len(rows))
+              tile.save(out/(key+'.png'))
+              rows.append(dict(key=key,name=club,source=home,asset=link.split('?')[0],sha=digest))
+              if len(rows)==3:break
+             except requests.HTTPError as exc:
+              if exc.response.status_code in (401,403,429):break
+             except Exception:pass
+            print(i,club,len(rows))
+           except Exception as e:print(i,club,str(e)[:60])
+           return rows
+          with concurrent.futures.ThreadPoolExecutor(6) as pool:
+           groups=list(pool.map(collect,enumerate(SITES.splitlines(),1)))
+          rows=[v for group in groups for v in group]
+          (out/'sources.json').write_text(json.dumps(rows,indent=2))
+          for j in range(0,len(rows),40):
+           sheet=Image.new('RGB',(880,8*122),'#e4ebf4')
+           pen=ImageDraw.Draw(sheet)
+           for z,v in enumerate(rows[j:j+40]):
+            im=Image.open(out/(v['key']+'.png')).resize((94,94))
+            x=z%5*176;y=z//5*122
+            sheet.paste(im,(x+35,y),im)
+            pen.text((x+4,y+96),v['key']+' '+v['name'],fill='black')
+           sheet.save(out/('review'+str(j//40)+'.png'))
+          print('Review candidates',len(rows))
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: club-review
+          path: gallery/
+          retention-days: 3
