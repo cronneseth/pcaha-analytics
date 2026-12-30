@@ -1,0 +1,130 @@
+name: January team schedules
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Preview or send January schedules
+        type: choice
+        options: [preview, send]
+        default: preview
+permissions:
+  contents: read
+concurrency: january-schedules-2027
+jobs:
+  schedules:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install pillow
+          mkdir live
+          for p in index u11 u13 u15 u17 u18; do
+            curl -fsS --retry 2 --max-time 40 "https://rinkrank.net/data/$p.json" -o "live/$p.json"
+          done
+      - name: Check subscriptions and process schedules
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          RR_SECRET: ${{ secrets.RR_SECRET }}
+          MODE: ${{ inputs.action }}
+        run: |
+          cd scripts
+          python - <<'PY'
+          from weekly_email import *
+          from monday_guard import accepted,ZONE,DIVS
+          from pathlib import Path
+          from collections import defaultdict,Counter
+          from time import sleep
+          test=os.getenv('MODE')=='local'
+          send=os.getenv('MODE')=='send'
+          now=dt.datetime.now(ZONE)
+          data=Path('../live' if not test else '../public/data')
+          stamp=json.loads((data/'index.json').read_text())['dataUpdated']
+          print('Snapshot',stamp,flush=True)
+          if not test:
+              assert os.environ['RR_SECRET'] and now.date()==dt.date(2026,12,30)
+              assert stamp[:10]>='2026-12-29'
+          teams={}
+          for div in DIVS:
+              D=json.loads((data/(div+'.json')).read_text())
+              assert D['div'].lower()==div
+              games=defaultdict(dict)
+              for g in D['upcoming']:
+                  if '2027-01-01'<=g['d']<'2027-05-01' and league(D,g):
+                      for side in ('h','a'):
+                          games[str(g[side])][g['g']]=g
+              for tid,t in D['teams'].items():
+                  if not t.get('publicPath','') or not t['publicPath'].startswith('/team/'):continue
+                  url=SITE+t['publicPath']
+                  name=t['n']
+                  rows=[]
+                  for g in sorted(games[tid].values(),key=lambda g:(g['d'],g.get('st') or '')):
+                      home=str(g['h'])==tid
+                      opp=D['teams'].get(str(g['a' if home else 'h']))
+                      time=when(g['d'],g.get('st')) if g.get('st') else when(g['d'],None)+' · Time TBD'
+                      rows.append(f'<div style="padding:10px 0;border-bottom:1px solid #dde5ef"><b>{e(time)}</b> · {"Home" if home else "Away"}<br>{"vs." if home else "at"} {e(short(opp) if opp else "Opponent TBD")}<br><span style="font-size:14px;color:#536681">{e(g.get("ar") or "Rink TBD")}</span></div>')
+                  if not rows:
+                      rows=['<p>We don’t have any January or later league games listed for this team yet. Check the team page for updates.</p>']
+                  share=url+'#rrsignup'
+                  message=f'Follow {name} on RinkRank for our schedule, scores and a free Monday email. Sign up here {share}'
+                  block=f"""<h2 style="color:#113668;font-size:21px">{e(name)}</h2>
+                  <p><a href="{url}">View the latest team schedule</a></p>{''.join(rows)}
+                  <div style="margin:16px 0;background:#edf5ff;padding:15px;border-radius:10px"><b>Share this with your team</b>
+                  <p>Know a family who’d like the schedule? Share the link below in your team chat so they can sign up for their own free Monday email with scores, upcoming games and a scouting report.</p>
+                  <a href="{share}">Team sign-up link</a> · <a href="https://api.whatsapp.com/send/?text={urllib.parse.quote_plus(message)}">Share on WhatsApp</a></div>"""
+                  teams[div+':'+tid]=(name,block,len(games[tid]))
+          subs={'u13:178148':['demo@example.com']} if test else subscribers()
+          by=defaultdict(set)
+          for key,emails in subs.items():
+              for em in emails:by[em.strip().lower()].add(key)
+          tag='january-schedules-2027'
+          seen=set() if test else accepted(brevo,now.date(),now)
+          jobs=[]
+          counts=Counter()
+          for em,keys in sorted(by.items()):
+              if not keys<=teams.keys():
+                  counts['unmatched']+=1
+                  continue
+              keys=sorted(keys)
+              subject='January schedules are posted for '+(teams[keys[0]][0] if len(keys)==1 else 'your RinkRank teams')
+              if not any(teams[k][2] for k in keys):
+                  subject='January league schedule update for '+(teams[keys[0]][0] if len(keys)==1 else 'your teams')
+              if (em,tag) in seen or (em,subject) in seen:
+                  counts['already accepted']+=1
+                  continue
+              body='<h1 style="font-size:24px;margin:0">Your schedule for January and beyond</h1><p>Happy New Year, hockey families! PCAHA has posted new league schedules. Here are the games currently listed on RinkRank from January 1 onward. All times are Pacific.</p>'
+              body+=''.join(teams[k][1] for k in keys)
+              body+='<p>Game times and rinks can change. Please confirm with your team before heading out.</p><p>See you at the rink!<br>The RinkRank team</p>'
+              doc,_=wrap(body,em,keys[0])
+              if len(keys)>1:
+                  doc=doc.replace('signed up for this team','signed up for these teams').replace('Unsubscribe from this team','Unsubscribe from '+e(teams[keys[0]][0]))
+              assert len(doc.encode())<98000 and 'unsubscribe?' in doc
+              counts['no dates']+=sum(not teams[k][2] for k in keys)
+              counts['team subscriptions']+=len(keys)
+              counts['fixtures']+=sum(teams[k][2] for k in keys)
+              jobs.append((em,subject,doc))
+              if test:print(subject,html.unescape(__import__('re').sub('<[^>]*>',' ',doc))[:550])
+          def report(msg):
+              print(msg,flush=True)
+              if os.getenv('GITHUB_STEP_SUMMARY'):
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:print(msg+'\n',file=out)
+          report(f'{stamp} | {len(by)} active contacts | {len(jobs)} messages | {dict(counts)}')
+          report('U13 A2 sample game count '+str(teams['u13:178148'][2]))
+          if send:
+              assert counts['fixtures'] and teams['u13:178148'][2]
+              assert not counts['unmatched']
+              for i,(em,subject,doc) in enumerate(jobs,1):
+                  try:
+                      res=brevo('/smtp/email','POST',{'sender':FROM,'subject':subject,'to':[{'email':em}],'htmlContent':doc,'tags':[tag]})
+                      assert res.get('messageId')
+                  except BaseException:
+                      report(f'Stopped after {i-1} acknowledgements')
+                      raise SystemExit(1)
+                  sleep(.15)
+              report(f'Brevo acknowledged {len(jobs)} messages')
+          PY
