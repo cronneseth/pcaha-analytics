@@ -5,7 +5,7 @@ from html import escape as esc
 from urllib.parse import quote
 from collections import defaultdict,Counter
 from zoneinfo import ZoneInfo
-from crests import badge
+import tournament_crests as tc
 from share import short
 import tournament_pages as tp
 from upcoming import digest
@@ -590,6 +590,7 @@ for key,entry in directory.items():
     if not key.startswith('nc-'):
         events[key]=[events.get(key,entry)[0], *entry[1:4]]
 root=Path('public')
+club_paths=tc.export(root)
 zone=ZoneInfo('America/Vancouver')
 today=dt.datetime.now(zone).date().isoformat()
 cal=json.loads(Path('scores/PCAHA-schedule.json').read_text())
@@ -734,7 +735,7 @@ def page(path,title,content,description,region=None):
 def nice(d):return dt.date.fromisoformat(d).strftime('%b %-d')
 def label(n):return re.sub(r'\bU(\d+)([ac]?)\b',lambda m:m[0].upper(),n.title())
 def display(n):
-    t=teams.get(norm(n));return badge(t,28)+'<a href="'+esc(t['publicPath'])+'">'+esc(short(t))+'</a>' if t else esc(label(n))
+    t=teams.get(norm(n));return tc.mark(club_paths,n,t,28)+'<a href="'+esc(t['publicPath'])+'">'+esc(short(t))+'</a>' if t else tc.mark(club_paths,n,None,28)+esc(label(n))
 
 from model import flatten_for,TIE_FACTOR
 ratings={}
@@ -745,7 +746,7 @@ for key,items in candidates.items():
     ratings[key]={k:t[k] for k in ('off','def','average','c','id')}
     ratings[key]['power']=flatten_for(t['lgp'])
 (root/'tournament-ratings.json').write_text(json.dumps(dict(ratings=ratings,tie=TIE_FACTOR)))
-(root/'tournament-tools.js').write_text(Path(__file__).with_name('tournament-tools.js').read_text())
+(root/'tournament-tools.js').write_text(Path(__file__).with_name('tournament-tools.js').read_text() + '\n' + Path(__file__).with_name('tournament-crests.js').read_text())
 
 def records(rows):
     totals=defaultdict(Counter)
@@ -829,7 +830,7 @@ for sid,(age,name,a,b) in events.items():
     rows=sorted(games[sid].items(),key=lambda pair:(pair[1]['date'],pair[0]))
     count=sum(r['score'] is not None for _,r in rows)
     names=sorted({r[k] for _,r in rows for k in ['away','home']})
-    marks=''.join(badge(t,25) for t in [teams.get(norm(x)) for x in names][:5] if t)
+    marks=''.join(dict.fromkeys(tc.mark(club_paths,x,teams.get(norm(x)),25) for x in names[:5]))
     info=f'{count} finals · {len(rows)-count} other listings' if rows else 'View official schedule ↗'
     if sid in snapshots:info=f'{len(rows)} scheduled games · Results via organizer'
     card=f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p><a href="{official}">{info}</a></p></article>' if not rows else f'<article data-month="{months}" data-region="{esc(region)}" data-age="{age}" data-search="{esc(" ".join(names))}"><small>{esc(region)} · {age} · {date}</small><h3><a href="{path}">{n}</a></h3>{marks}<p>{info}</p><a href="{path}">Games &amp; results →</a></article>'
