@@ -61,6 +61,12 @@ for div in build.DIVS:
     schedules={int(k):v for k,v in D['schedules'].items()}
     for sid,s in schedules.items():
         meta[sid]=dict(id=sid,name=s['n'],scheduleType=s['t'])
+    # Official league guests may also have a home profile in another division.
+    # Keep their games in this league without duplicating the ranked profile.
+    for sid in schedules:
+        for t in official.get(str(sid),{}).get('teams',{}).values():
+            if t.get('teamName'):
+                teams.setdefault(int(t['teamId']),dict(n=t['teamName'],log=[],fut=[]))
     for i,t in teams.items():names[norm(t['n'])].add(i)
     if div=='u18' and teams[178646]['n']=='North Shore Winter Club MHA U18 A1 Tier 1':
         names[norm('North Shore Winter Club MHA U18 A1 Tier 2')].add(178646)
@@ -171,10 +177,24 @@ marker='    # ---- ratings'
 assert source.count(marker)==1
 source=source.replace(marker,"""    for tid,info in team.items():
         old=archives[div]['teams'].get(str(tid))
-        if not old:continue  # Keep the official name for new and cross-division entrants.
+        if not old:
+            info['rg']='visitor'
+            info['guest']=True
+            continue
         info.update(name=old['n'],assoc=old['a'],cat=old['c'],group=info.get('group') or old['grp'],league=old['lg'],rg=old['rg'],tier=old['tier'])
 """+marker)
-scope={'__file__':str(Path('scripts/build.py').resolve()),'__name__':'review_model','archives':archives}
+# Retain an unranked fixture opponent with no finals. Use the model's existing
+# unknown-team baseline, never transplant ratings from the other division.
+needle = "        if not t or not rt:\n            continue"
+assert source.count(needle)==1
+source=source.replace(needle,"""        if not t or not rt:
+            if not info.get('guest') or not team_scheds[tid]:
+                continue
+            t=T[tid]
+            avg=math.exp(model.base)
+            rt=(avg,avg,0.0)""")
+source=source.replace("for v in model.team_uncertainty(tid)]","for v in model.team_uncertainty(tid)] if model.has(tid) else None")
+scope={'__file__' :str(Path('scripts/build.py').resolve()),'__name__':'review_model','archives':archives}
 exec(compile(source,'scripts/build.py','exec'),scope)
 sys.argv=['build.py',str(src),'public']
 scope['main']()
