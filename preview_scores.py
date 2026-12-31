@@ -170,7 +170,8 @@ source=Path('scripts/build.py').read_text()
 marker='    # ---- ratings'
 assert source.count(marker)==1
 source=source.replace(marker,"""    for tid,info in team.items():
-        old=archives[div]['teams'][str(tid)]
+        old=archives[div]['teams'].get(str(tid))
+        if not old:continue  # Keep the official name for new and cross-division entrants.
         info.update(name=old['n'],assoc=old['a'],cat=old['c'],group=info.get('group') or old['grp'],league=old['lg'],rg=old['rg'],tier=old['tier'])
 """+marker)
 scope={'__file__':str(Path('scripts/build.py').resolve()),'__name__':'review_model','archives':archives}
