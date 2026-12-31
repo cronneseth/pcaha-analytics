@@ -1,0 +1,195 @@
+name: Pending January schedules
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Initialize once or check for newly posted games
+        type: choice
+        options: [check, initialize]
+        default: check
+  schedule:
+    - cron: '17,47 * * 12,1-4 *'
+permissions:
+  contents: write
+concurrency: pending-january-2027
+jobs:
+  follow:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check season
+        id: season
+        run: |
+          if [[ $(TZ=America/Vancouver date +%Y%m%d) -le 20270401 ]]; then echo "open=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v6
+        if: steps.season.outputs.open == 'yes'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        if: steps.season.outputs.open == 'yes'
+        with:
+          python-version: '3.11'
+      - if: steps.season.outputs.open == 'yes'
+        run: |
+          pip install pillow
+          mkdir live
+          for p in index u11 u13 u15 u17 u18; do
+            curl -fsS --retry 2 --max-time 40 "https://rinkrank.net/data/$p.json" -o "live/$p.json"
+          done
+      - name: Check pending team schedules
+        if: steps.season.outputs.open == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          RR_SECRET: ${{ secrets.RR_SECRET }}
+          MODE: ${{ inputs.mode || 'check' }}
+        run: |
+          cd scripts
+          python - <<'PY'
+          from weekly_email import *
+          from monday_guard import ZONE,DIVS,accepted
+          from pathlib import Path
+          from collections import defaultdict
+          from time import sleep
+          
+          # IDs and game counts from the Dec 30 08:51 Pacific source used by the first mailing.
+          original = {'u11:177670': 3, 'u11:177672': 3, 'u11:177673': 3, 'u11:177675': 4, 'u11:177677': 3, 'u11:177679': 2, 'u11:177680': 3, 'u11:177681': 4, 'u11:177682': 3, 'u11:177683': 3, 'u11:177684': 2, 'u11:177686': 3, 'u11:177689': 3, 'u11:177690': 3, 'u11:177691': 3, 'u11:177692': 3, 'u11:177693': 2, 'u11:177694': 4, 'u11:177695': 2, 'u11:177696': 3, 'u11:177697': 4, 'u11:177698': 4, 'u11:177699': 3, 'u11:177703': 3, 'u11:177704': 4, 'u11:177706': 3, 'u11:177719': 4, 'u11:177723': 4, 'u11:177724': 3, 'u11:177725': 3, 'u11:177726': 2, 'u11:177727': 3, 'u11:177728': 3, 'u11:177729': 3, 'u11:177730': 4, 'u11:177731': 3, 'u11:177732': 3, 'u11:177733': 3, 'u11:177734': 3, 'u11:177735': 3, 'u11:177736': 3, 'u11:177737': 3, 'u11:177738': 3, 'u11:177739': 3, 'u11:177740': 3, 'u11:177741': 4, 'u11:177742': 4, 'u11:177743': 3, 'u11:177744': 3, 'u11:177745': 3, 'u11:177746': 3, 'u11:177747': 3, 'u11:177748': 4, 'u11:177749': 2, 'u11:177753': 3, 'u11:177754': 3, 'u11:177755': 3, 'u11:177756': 2, 'u11:177757': 3, 'u11:177758': 3, 'u11:177759': 2, 'u11:177760': 1, 'u11:177761': 2, 'u11:177762': 2, 'u11:177763': 3, 'u11:177764': 3, 'u11:177765': 1, 'u11:177766': 1, 'u11:177767': 4, 'u11:177771': 2, 'u11:177772': 2, 'u11:177773': 1, 'u11:177775': 2, 'u11:177776': 2, 'u11:177785': 2, 'u11:178229': 10, 'u11:178230': 8, 'u11:178231': 9, 'u11:178232': 7, 'u11:178233': 9, 'u11:178234': 7, 'u11:178235': 8, 'u11:178236': 6, 'u11:178237': 6, 'u11:178238': 6, 'u11:178239': 10, 'u11:178240': 9, 'u11:178241': 8, 'u11:178242': 8, 'u11:178243': 6, 'u11:178244': 9, 'u11:178245': 8, 'u11:178246': 8, 'u11:178247': 6, 'u11:178248': 6, 'u11:178249': 10, 'u11:178250': 8, 'u11:178251': 8, 'u11:178252': 6, 'u11:178253': 10, 'u11:178254': 10, 'u11:178256': 9, 'u11:178257': 7, 'u11:178258': 6, 'u11:178259': 10, 'u11:178260': 9, 'u11:178261': 8, 'u11:178262': 8, 'u11:178263': 10, 'u11:178264': 9, 'u11:178265': 7, 'u11:178266': 7, 'u11:178267': 9, 'u11:178268': 10, 'u11:178269': 10, 'u11:178270': 9, 'u11:178271': 9, 'u11:178272': 8, 'u11:178273': 9, 'u11:178274': 10, 'u11:178275': 9, 'u11:178276': 8, 'u11:178277': 9, 'u11:178278': 7, 'u11:178279': 10, 'u11:178280': 9, 'u11:178281': 8, 'u11:178282': 7, 'u11:178283': 9, 'u11:178284': 7, 'u11:178285': 7, 'u11:178286': 8, 'u11:178287': 10, 'u11:178288': 8, 'u11:178289': 9, 'u11:178290': 9, 'u11:178291': 6, 'u11:178292': 10, 'u11:178294': 8, 'u11:178295': 9, 'u11:178296': 7, 'u11:178297': 9, 'u11:178298': 7, 'u11:178300': 8, 'u11:178301': 10, 'u11:178303': 7, 'u11:178305': 10, 'u11:178306': 9, 'u11:178307': 7, 'u11:216437': 8, 'u11:220893': 6, 'u11:220932': 7, 'u11:221093': 9, 'u11:221100': 8, 'u11:221127': 8, 'u11:221136': 2, 'u11:221473': 4, 'u11:221805': 4, 'u11:221807': 7, 'u11:223539': 4, 'u11:223547': 3, 'u11:223548': 5, 'u11:223557': 3, 'u13:177517': 1, 'u13:178121': 5, 'u13:178124': 7, 'u13:178129': 5, 'u13:178130': 6, 'u13:178131': 6, 'u13:178132': 8, 'u13:178133': 7, 'u13:178134': 8, 'u13:178135': 6, 'u13:178137': 8, 'u13:178138': 7, 'u13:178140': 7, 'u13:178142': 7, 'u13:178143': 8, 'u13:178145': 5, 'u13:178146': 6, 'u13:178147': 7, 'u13:178148': 6, 'u13:178149': 8, 'u13:178150': 7, 'u13:178151': 7, 'u13:178152': 7, 'u13:178153': 8, 'u13:178154': 5, 'u13:178155': 7, 'u13:178156': 8, 'u13:178157': 6, 'u13:178158': 6, 'u13:178159': 7, 'u13:178160': 7, 'u13:178161': 8, 'u13:178162': 6, 'u13:178163': 7, 'u13:178164': 5, 'u13:178165': 8, 'u13:178167': 7, 'u13:178168': 6, 'u13:178169': 6, 'u13:178170': 7, 'u13:178171': 7, 'u13:178172': 8, 'u13:178174': 6, 'u13:178175': 7, 'u13:178176': 7, 'u13:178177': 8, 'u13:178178': 7, 'u13:178179': 7, 'u13:178180': 7, 'u13:178181': 7, 'u13:178182': 8, 'u13:178183': 7, 'u13:178184': 6, 'u13:178185': 6, 'u13:178186': 6, 'u13:178187': 5, 'u13:178188': 6, 'u13:178190': 7, 'u13:178191': 6, 'u13:178192': 7, 'u13:178193': 7, 'u13:178194': 7, 'u13:178195': 8, 'u13:178196': 7, 'u13:178197': 8, 'u13:178304': 2, 'u13:178308': 3, 'u13:178309': 5, 'u13:178310': 3, 'u13:178311': 3, 'u13:178313': 2, 'u13:178314': 4, 'u13:178317': 3, 'u13:178318': 3, 'u13:178320': 5, 'u13:178321': 4, 'u13:178322': 3, 'u13:178323': 4, 'u13:178324': 3, 'u13:178326': 5, 'u13:178327': 3, 'u13:178331': 5, 'u13:178336': 3, 'u13:178339': 2, 'u13:178341': 3, 'u13:178347': 5, 'u13:178348': 3, 'u13:178349': 3, 'u13:178350': 2, 'u13:178351': 3, 'u13:178352': 3, 'u13:178353': 2, 'u13:178354': 3, 'u13:178355': 3, 'u13:178356': 2, 'u13:178357': 3, 'u13:178358': 4, 'u13:178359': 4, 'u13:178360': 4, 'u13:178361': 3, 'u13:178362': 4, 'u13:178363': 2, 'u13:178364': 2, 'u13:178365': 5, 'u13:178366': 4, 'u13:178367': 2, 'u13:178368': 4, 'u13:178369': 4, 'u13:178370': 4, 'u13:178371': 5, 'u13:178373': 2, 'u13:178376': 2, 'u13:178378': 3, 'u13:178381': 4, 'u13:178382': 5, 'u13:178383': 3, 'u13:178385': 4, 'u13:186601': 8, 'u13:186602': 10, 'u13:187467': 10, 'u13:187468': 7, 'u13:187943': 9, 'u13:187963': 9, 'u13:187964': 10, 'u13:187966': 9, 'u13:188069': 9, 'u13:188077': 9, 'u13:215094': 5, 'u13:216438': 7, 'u13:220155': 7, 'u13:220335': 1, 'u13:221101': 7, 'u13:221102': 8, 'u13:222462': 6, 'u13:223556': 4, 'u13:223571': 4, 'u13:223655': 4, 'u15:176441': 6, 'u15:176818': 7, 'u15:177477': 12, 'u15:177478': 11, 'u15:177479': 8, 'u15:177488': 5, 'u15:177493': 5, 'u15:177495': 5, 'u15:177496': 5, 'u15:178538': 4, 'u15:178541': 6, 'u15:178542': 4, 'u15:178543': 3, 'u15:178544': 3, 'u15:178545': 6, 'u15:178546': 3, 'u15:178547': 4, 'u15:178549': 3, 'u15:178550': 3, 'u15:178551': 3, 'u15:178552': 2, 'u15:178554': 5, 'u15:178561': 6, 'u15:178568': 4, 'u15:178570': 2, 'u15:178571': 4, 'u15:178572': 6, 'u15:178573': 3, 'u15:178574': 4, 'u15:178575': 1, 'u15:178576': 6, 'u15:178577': 3, 'u15:178578': 3, 'u15:178579': 4, 'u15:178580': 3, 'u15:178581': 3, 'u15:178582': 6, 'u15:178583': 3, 'u15:178584': 7, 'u15:178585': 5, 'u15:178586': 4, 'u15:178587': 4, 'u15:178588': 5, 'u15:178589': 4, 'u15:178591': 3, 'u15:178592': 2, 'u15:178593': 2, 'u15:178595': 7, 'u15:178598': 3, 'u15:178604': 3, 'u15:178605': 4, 'u15:178606': 3, 'u15:178607': 4, 'u15:211587': 6, 'u15:215301': 10, 'u15:219549': 6, 'u15:220336': 5, 'u15:221472': 4, 'u15:222412': 5, 'u15:222943': 5, 'u15:223555': 3, 'u15:223564': 3, 'u15:223847': 5, 'u17:177460': 7, 'u17:178621': 8, 'u17:178626': 8, 'u17:178627': 8, 'u17:178633': 8, 'u17:178642': 7, 'u17:222001': 6, 'u17:222002': 8, 'u17:225619': 8, 'u18:177458': 6, 'u18:177459': 6, 'u18:177461': 7, 'u18:177462': 7, 'u18:177463': 7, 'u18:177464': 5, 'u18:177465': 5, 'u18:177466': 7, 'u18:177467': 8, 'u18:177490': 5, 'u18:177492': 5, 'u18:177498': 5, 'u18:177499': 5, 'u18:177500': 5, 'u18:177502': 5, 'u18:177504': 5, 'u18:177505': 5, 'u18:177506': 5, 'u18:177581': 6, 'u18:177584': 6, 'u18:177590': 6, 'u18:177592': 5, 'u18:177593': 6, 'u18:177594': 6, 'u18:177834': 3, 'u18:177836': 3, 'u18:177838': 2, 'u18:177839': 3, 'u18:177840': 4, 'u18:177842': 3, 'u18:177843': 4, 'u18:177844': 4, 'u18:177846': 2, 'u18:177847': 3, 'u18:177848': 2, 'u18:177849': 5, 'u18:177850': 5, 'u18:177853': 2, 'u18:177854': 3, 'u18:177856': 4, 'u18:177858': 7, 'u18:177866': 7, 'u18:177877': 3, 'u18:177878': 3, 'u18:177879': 3, 'u18:177880': 6, 'u18:177881': 7, 'u18:177882': 5, 'u18:177883': 8, 'u18:177884': 3, 'u18:177885': 4, 'u18:177886': 2, 'u18:177887': 3, 'u18:177888': 2, 'u18:177889': 2, 'u18:177890': 2, 'u18:177891': 2, 'u18:177892': 3, 'u18:177893': 1, 'u18:177894': 2, 'u18:177895': 3, 'u18:177896': 2, 'u18:177897': 2, 'u18:177898': 7, 'u18:177899': 6, 'u18:177900': 7, 'u18:177901': 8, 'u18:177902': 6, 'u18:177904': 6, 'u18:177905': 3, 'u18:177906': 4, 'u18:177907': 3, 'u18:177908': 1, 'u18:177910': 2, 'u18:177911': 1, 'u18:177912': 2, 'u18:177913': 2, 'u18:177914': 3, 'u18:177915': 3, 'u18:177917': 4, 'u18:178616': 5, 'u18:178618': 5, 'u18:178620': 7, 'u18:178623': 7, 'u18:178624': 5, 'u18:178625': 8, 'u18:178628': 6, 'u18:178629': 6, 'u18:178630': 7, 'u18:178631': 8, 'u18:178632': 7, 'u18:178634': 6, 'u18:178635': 8, 'u18:178636': 7, 'u18:178637': 6, 'u18:178638': 7, 'u18:178639': 6, 'u18:178640': 7, 'u18:178641': 6, 'u18:178643': 7, 'u18:178644': 4, 'u18:178645': 8, 'u18:178646': 5, 'u18:178647': 4, 'u18:178648': 6, 'u18:178649': 7, 'u18:178650': 7, 'u18:178651': 8, 'u18:215419': 1, 'u18:221104': 8, 'u18:221108': 2, 'u18:221459': 4, 'u18:222474': 4, 'u18:222942': 5, 'u18:223546': 2, 'u18:223565': 5, 'u18:223572': 2, 'u18:223651': 1, 'u18:223844': 5, 'u18:224232': 5, 'u18:224945': 5, 'u18:227580': 3}
+          now=dt.datetime.now(ZONE)
+          mode=os.environ['MODE']
+          assert os.environ['RR_SECRET'] and mode in ('initialize','check','test')
+          def report(message):
+              print(message,flush=True)
+              if os.getenv('GITHUB_STEP_SUMMARY'):
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print(message+'\n',file=f)
+          
+          def github(path, payload=None, missing=False):
+              req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+path,
+                  headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},
+                  data=json.dumps(payload).encode() if payload else None,
+                  method=('PUT' if path.startswith('/contents/') else 'POST') if payload else 'GET')
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as resp:return json.load(resp)
+              except urllib.error.HTTPError as ex:
+                  if missing and ex.code==404:return None
+                  raise
+          
+          branch='schedule-notice-state-2027'
+          path='/contents/.schedule-notice-state'
+          def token(em,key):
+              return sign(em,key,'schedule-followup-2027')
+          def save():
+              global sha
+              # Opaque subscription identifiers only. No addresses or team names in repository state.
+              data=json.dumps(state,sort_keys=True).encode()
+              sha=github(path,dict(message='Record schedule notification progress [skip ci]',branch=branch,
+                  content=base64.b64encode(data).decode(),**({'sha':sha} if sha else {})))['content']['sha']
+          
+          def active():
+              try:
+                  return {token(em,k):(em,k) for k,emails in subscribers().items() for em in emails}
+              except BaseException:
+                  raise SystemExit('Could not refresh active subscriptions')
+          
+          def initialize(pairs):
+              assert len(pairs)==37 and len({em for em,k in pairs.values()})==33
+              assert sum(original.get(k,0) for em,k in pairs.values())==100
+              pending={ident:'waiting' for ident,(em,k) in pairs.items() if k not in original}
+              assert len(pending)==20
+              return pending
+          
+          def select(state,pairs,teams):
+              return [(i,em,k) for i,(em,k) in pairs.items() if state.get(i)=='waiting' and k in teams and teams[k][2]]
+          
+          def load_teams():
+              data=Path('../live')
+              stamp=json.loads((data/'index.json').read_text())['dataUpdated']
+              assert stamp>='2026-12-30T08:51:24'
+              teams={}
+              for div in DIVS:
+                  D=json.loads((data/(div+'.json')).read_text())
+                  assert D['div'].lower()==div
+                  games=defaultdict(dict)
+                  for g in D['upcoming']:
+                      if max('2027-01-01',now.date().isoformat())<=g['d']<'2027-05-01' and league(D,g):
+                          for side in ('h','a'):
+                              games[str(g[side])][g['g']]=g
+                  for tid,t in D['teams'].items():
+                      if not t.get('publicPath','') or not t['publicPath'].startswith('/team/'):continue
+                      url=SITE+t['publicPath']
+                      name=t['n']
+                      rows=[]
+                      for g in sorted(games[tid].values(),key=lambda g:(g['d'],g.get('st') or '')):
+                          home=str(g['h'])==tid
+                          opp=D['teams'].get(str(g['a' if home else 'h']))
+                          time=when(g['d'],g.get('st')) if g.get('st') else when(g['d'],None)+' · Time TBD'
+                          rows.append(f'<div style="padding:10px 0;border-bottom:1px solid #dde5ef"><b>{e(time)}</b> · {"Home" if home else "Away"}<br>{"vs." if home else "at"} {e(short(opp) if opp else "Opponent TBD")}<br><span style="font-size:14px;color:#536681">{e(g.get("ar") or "Rink TBD")}</span></div>')
+                      if not rows:continue
+                      share=url+'#rrsignup'
+                      message=f'Follow {name} on RinkRank for our schedule, scores and a free Monday email. Sign up here {share}'
+                      block=f"""<h2 style="color:#113668;font-size:21px">{e(name)}</h2>
+                      <p><a href="{url}">View the latest team schedule</a></p>{''.join(rows)}
+                      <div style="margin:16px 0;background:#edf5ff;padding:15px;border-radius:10px"><b>Share this with your team</b>
+                      <p>Know a family who’d like the schedule? Share the link below in your team chat so they can sign up for their own free Monday email with scores, upcoming games and a scouting report.</p>
+                      <a href="{share}">Team sign-up link</a> · <a href="https://api.whatsapp.com/send/?text={urllib.parse.quote_plus(message)}">Share on WhatsApp</a></div>"""
+                      teams[div+':'+tid]=(name,block,len(games[tid]))
+              return teams,stamp
+          
+          def main():
+              global state,sha
+              if now.date()>dt.date(2027,4,1):return report('January follow-up window closed')
+              saved=github(path+'?ref='+branch,missing=True)
+              if mode=='initialize':
+                  assert not saved and now.date()==dt.date(2026,12,30)
+                  pairs=active()
+                  state=initialize(pairs)
+                  sha=None
+                  if not github('/git/ref/heads/'+branch,missing=True):
+                      github('/git/refs',dict(ref='refs/heads/'+branch,sha=os.environ['GITHUB_SHA']))
+                  save()
+                  return report('Verified 33 recipients, 37 subscriptions and 100 game listings. Saved 20 pending subscriptions. No mail sent.')
+              assert saved,'Initialize the pending list before checking'
+              sha=saved['sha']
+              state=json.loads(base64.b64decode(saved['content']))
+              assert len(state)==20
+              if 'waiting' not in state.values() and 'sending' not in state.values():return report('All notices resolved')
+              teams,stamp=load_teams()
+              pairs=active()
+              for i in state:
+                  if state[i]=='waiting' and i not in pairs:
+                      state[i]='inactive'
+                      save()
+              if 'sending' in state.values():
+                  seen=accepted(brevo,now.date()-dt.timedelta(days=2),now)
+                  for i in state:
+                      if state[i]=='sending' and i in pairs and (pairs[i][0],'schedule27-'+i) in seen:
+                          state[i]='sent'
+                          save()
+              ready=select(state,pairs,teams)
+              report(f'Snapshot {stamp}. Ready to notify {len(ready)}.')
+              for ident,em,k in ready:
+                  if ident not in active():
+                      state[ident]='inactive'
+                      save()
+                      continue
+                  name,block,count=teams[k]
+                  body=('<h1 style="font-size:24px">Your league schedule is here</h1>'
+                        '<p>When we sent the January update, your team’s dates were still pending. Here are the upcoming league games now listed on RinkRank. All times are Pacific.</p>'
+                        +block+'<p>Times and rinks can change. Check with your team before heading out.</p><p>See you at the rink!<br>The RinkRank team</p>')
+                  doc,_=wrap(body,em,k)
+                  assert 0<count and len(doc.encode())<98000 and 'unsubscribe?' in doc
+                  state[ident]='sending'
+                  save()
+                  try:
+                      result=brevo('/smtp/email','POST',{'sender':FROM,'subject':name+' — your league schedule is now posted','to':[{'email':em}],'htmlContent':doc,'tags':['schedule27-'+ident]})
+                      assert result.get('messageId')
+                  except BaseException:
+                      report('Unconfirmed send held for reconciliation')
+                      continue
+                  state[ident]='sent'
+                  save()
+                  sleep(.35)
+              report(' · '.join(f'{s} {list(state.values()).count(s)}' for s in ('waiting','sent','inactive','sending')))
+              if 'sending' in state.values():raise SystemExit('Inspect unconfirmed requests before retrying')
+          if mode!='test':main()
+          PY
