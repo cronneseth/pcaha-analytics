@@ -1,0 +1,119 @@
+name: Revised January league schedules
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Preview or send January schedules
+        type: choice
+        options: [preview, send]
+        default: preview
+permissions:
+  contents: read
+concurrency: january-schedules-2027
+jobs:
+  schedules:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install pillow
+          mkdir live prior
+          for p in index u11 u13 u15 u17 u18; do
+            curl -fsS --retry 2 --max-time 45 "https://6b37c5ab7306bbda33268f76--rinkrank.netlify.app/data/$p.json" -o "prior/$p.json"
+            curl -fsS --retry 2 --max-time 40 "https://rinkrank.net/data/$p.json?revision=20270101" -o "live/$p.json"
+          done
+      - name: Check subscriptions and process schedules
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          RR_SECRET: ${{ secrets.RR_SECRET }}
+          MODE: ${{ inputs.action }}
+        run: |
+          cd scripts
+          python - <<'PY'
+          from weekly_email import *
+          from monday_guard import accepted,ZONE,DIVS
+          from pathlib import Path
+          from collections import defaultdict,Counter
+          from time import sleep
+          now=dt.datetime.now(ZONE)
+          send=os.environ['MODE']=='send'
+          assert now.date()==dt.date(2027,1,1) and os.environ['RR_SECRET']
+          def load(folder,d):return json.loads(Path('..',folder,d+'.json').read_text())
+          old=load('prior','index'); new=load('live','index')
+          assert old['dataUpdated'].startswith('2026-12-31') and new['dataUpdated'].startswith('2027-01-01')
+          assert old['season']==new['season']=='2026-27'
+          def schedule(D):
+              by=defaultdict(dict)
+              for g in D['upcoming']:
+                  if not ('2027-01-01'<=g['d']<'2027-05-01' and league(D,g)):continue
+                  key=(g['d'],g.get('st') or '',g['h'],g['a'],' '.join((g.get('ar') or '').lower().split()))
+                  for side in 'ha':by[str(g[side])][key]=g
+              return by
+          teams={}; changed=set()
+          for div in DIVS:
+              before=load('prior',div); D=load('live',div)
+              assert D['div'].lower()==before['div'].lower()==div
+              a,b=schedule(before),schedule(D)
+              assert len(before['upcoming'])==dict(u11=513,u13=468,u15=378,u17=34,u18=305)[div]
+              assert len(D['upcoming'])>0
+              if div=='u13':assert sorted(x[0] for x in b['178148'])==['2027-01-'+n for n in ['10','14','17','23','24','27','31']]
+              for tid,t in D['teams'].items():
+                  key=div+':'+tid
+                  if not t.get('publicPath','').startswith('/team/'):continue
+                  if a[tid].keys()!=b[tid].keys():changed.add(key)
+                  name=t['n']; url=SITE+t['publicPath']; rows=[]
+                  for row,g in sorted(b[tid].items()):
+                      home=str(g['h'])==tid
+                      opp=D['teams'].get(str(g['a' if home else 'h']))
+                      time=when(g['d'],g.get('st')) if g.get('st') else when(g['d'],None)+' · Time TBD'
+                      label='<b style="color:#09674d">New or changed</b><br>' if row not in a[tid] else ''
+                      rows.append(f'<div style="padding:10px 0;border-bottom:1px solid #dde5ef">{label}<b>{e(time)}</b> · {"Home" if home else "Away"}<br>{"vs." if home else "at"} {e(short(opp) if opp else "Opponent TBD")}<br>{e(g.get("ar") or "Rink TBD")}</div>')
+                  if not rows:rows=['<p>No upcoming league games are currently listed. Please check with your team before travelling.</p>']
+                  block=f'<h2>{e(name)}</h2><p><a href="{url}">View the latest team schedule</a></p>'+''.join(rows)
+                  teams[key]=(name,block,len(b[tid]))
+              print(div,len(D['upcoming']),'fixtures',sum(k.startswith(div+':') for k in changed),'changed teams')
+          tag='rr-revised-20270101'
+          seen=accepted(brevo,now.date(),now)
+          by=defaultdict(set)
+          for key,emails in subscribers().items():
+              if key not in teams and emails:raise SystemExit('Unmatched subscription. Review before sending.')
+              if key in changed:
+                  for em in emails:by[em.strip().lower()].add(key)
+          jobs=[];counts=Counter()
+          for em,keys in sorted(by.items()):
+              keys=sorted(keys)
+              subject='Revised league schedule for '+(teams[keys[0]][0] if len(keys)==1 else 'your RinkRank teams')
+              if (em,tag) in seen or (em,subject) in seen:continue
+              body='<h1 style="font-size:24px">Your updated league schedule</h1><p>PCAHA has revised the schedule. Please use the dates below in place of the previous list. Games marked <b>New or changed</b> have a new opponent, date, time, venue or home/away assignment. Games no longer listed may have been moved or postponed.</p><p>All times are Pacific. Please confirm with your team before heading to the rink.</p>'
+              body+=''.join(teams[k][1] for k in keys)+'<p>See you at the rink!<br>The RinkRank team</p>'
+              doc,_=wrap(body,em,keys[0])
+              if len(keys)>1:doc=doc.replace('signed up for this team','signed up for these teams').replace('Unsubscribe from this team','Unsubscribe from '+e(teams[keys[0]][0]))
+              assert len(doc.encode())<98000 and 'unsubscribe?' in doc
+              counts['team subscriptions']+=len(keys)
+              counts['fixtures']+=sum(teams[k][2] for k in keys)
+              jobs.append((em,subject,doc))
+          def report(msg):
+              print(msg,flush=True)
+              if os.getenv('GITHUB_STEP_SUMMARY'):
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:print(msg+'\n',file=out)
+          report(f'{new.get("dataUpdated")} | {len(by)} affected contacts | {len(jobs)} messages | {dict(counts)}')
+          report('U13 A2 sample game count '+str(teams['u13:178148'][2]))
+          if send:
+              assert counts['fixtures'] and teams['u13:178148'][2]
+              assert not counts['unmatched']
+              for i,(em,subject,doc) in enumerate(jobs,1):
+                  try:
+                      res=brevo('/smtp/email','POST',{'sender':FROM,'subject':subject,'to':[{'email':em}],'htmlContent':doc,'tags':[tag]})
+                      assert res.get('messageId')
+                  except BaseException:
+                      report(f'Stopped after {i-1} acknowledgements')
+                      raise SystemExit(1)
+                  sleep(.15)
+              report(f'Brevo acknowledged {len(jobs)} messages')
+          PY
