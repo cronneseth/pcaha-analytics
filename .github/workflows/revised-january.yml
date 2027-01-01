@@ -23,10 +23,9 @@ jobs:
           python-version: '3.11'
       - run: |
           pip install pillow
-          mkdir live prior
+          mkdir live
           for p in index u11 u13 u15 u17 u18; do
-            curl -fsS --retry 2 --max-time 45 "https://6b37c5ab7306bbda33268f76--rinkrank.netlify.app/data/$p.json" -o "prior/$p.json"
-            curl -fsS --retry 2 --max-time 40 "https://rinkrank.net/data/$p.json?revision=20270101" -o "live/$p.json"
+            curl -fsS --retry 2 --max-time 40 "https://rinkrank.net/data/$p.json?revision=20270101b" -o "live/$p.json"
           done
       - name: Check subscriptions and process schedules
         env:
@@ -45,9 +44,9 @@ jobs:
           send=os.environ['MODE']=='send'
           assert now.date()==dt.date(2027,1,1) and os.environ['RR_SECRET']
           def load(folder,d):return json.loads(Path('..',folder,d+'.json').read_text())
-          old=load('prior','index'); new=load('live','index')
-          assert old['dataUpdated'].startswith('2026-12-31') and new['dataUpdated'].startswith('2027-01-01')
-          assert old['season']==new['season']=='2026-27'
+          new=load('live','index')
+          assert new['dataUpdated']=='2027-01-01T08:16:21.914996-07:00'
+          assert new['season']=='2026-27'
           def schedule(D):
               by=defaultdict(dict)
               for g in D['upcoming']:
@@ -55,25 +54,27 @@ jobs:
                   key=(g['d'],g.get('st') or '',g['h'],g['a'],' '.join((g.get('ar') or '').lower().split()))
                   for side in 'ha':by[str(g[side])][key]=g
               return by
+          # Public team IDs whose league date, time, rink, home or away changed from Dec 31.
+          affected={"u11":["177674","177676","177678","177685","177688","177700","177701","177702","177705","177707","177708","177709","177710","177711","177712","177713","177714","177715","177716","177717","177718","177721","177722","177751","177752","177768","177769","177774","177777","178230","178237","178240","178242","178252","178253","178260","178280","178295","178297","178298","178303","215421","220893","225802","226974"],"u13":["177503","177511","177516","177630","177639","177641","178121","178124","178129","178130","178131","178132","178133","178134","178135","178137","178138","178140","178142","178143","178145","178146","178147","178148","178149","178150","178151","178152","178153","178154","178155","178156","178157","178158","178159","178160","178161","178162","178163","178164","178165","178167","178168","178169","178170","178171","178172","178174","178175","178176","178177","178178","178179","178180","178181","178182","178183","178184","178185","178186","178187","178188","178190","178191","178192","178193","178194","178195","178196","178197","178299","178302","178315","178316","178328","178329","178330","178333","178334","178335","178337","178338","178340","178342","178343","178344","178345","178346","178374","178375","178388","178394","178395","178396","178397","215094","216438","220155","221101","221102","222462","222944","224933","226455","226457","226975"],"u15":["177496","177645","177650","177660","177662","177664","177668","177778","177779","177780","177781","177782","177783","177784","177786","177787","177788","177789","177790","177791","177792","177793","177794","177795","177796","177797","177798","177799","177800","177801","177802","177803","177804","177805","177806","177807","177808","177809","177810","177811","177812","177813","177815","177816","177817","177818","177819","177821","177822","177823","177824","177825","177826","177827","177828","177829","177833","177835","178540","178553","178556","178557","178558","178559","178560","178562","178563","178564","178565","178566","178567","178569","178584","178594","178595","178596","178603","178608","178609","178614","178617","186644","215080","215116","215420","216439","216440","219669","219689","220336","221103","221439","222412","222450","223846","223852","223854"],"u17":[],"u18":["177458","177459","177461","177462","177463","177464","177465","177466","177467","177499","177576","177579","177581","177583","177589","177590","177591","177841","177851","177857","177859","177860","177861","177862","177863","177864","177865","177867","177868","177869","177870","177871","177872","177873","177874","177875","177876","177892","177903","177909","177910","177921","177922","177924","177925","177926","177927","177928","178616","178618","178620","178623","178624","178625","178628","178629","178630","178631","178632","178634","178635","178636","178637","178638","178639","178640","178641","178643","178644","178645","178646","178647","178648","178650","178651","186647","215419","221104","221459","223850","224945"]}
           teams={}; changed=set()
           for div in DIVS:
-              before=load('prior',div); D=load('live',div)
-              assert D['div'].lower()==before['div'].lower()==div
-              a,b=schedule(before),schedule(D)
-              assert len(before['upcoming'])==dict(u11=513,u13=468,u15=378,u17=34,u18=305)[div]
+              D=load('live',div)
+              assert D['div'].lower()==div
+              b=schedule(D)
+              assert len(D['upcoming'])==dict(u11=609,u13=537,u15=451,u17=34,u18=407)[div]
               assert len(D['upcoming'])>0
               if div=='u13':assert sorted(x[0] for x in b['178148'])==['2027-01-'+n for n in ['10','14','17','23','24','27','31']]
               for tid,t in D['teams'].items():
                   key=div+':'+tid
                   if not t.get('publicPath','').startswith('/team/'):continue
-                  if a[tid].keys()!=b[tid].keys():changed.add(key)
+                  if tid in affected[div]:changed.add(key)
                   name=t['n']; url=SITE+t['publicPath']; rows=[]
                   for row,g in sorted(b[tid].items()):
                       home=str(g['h'])==tid
                       opp=D['teams'].get(str(g['a' if home else 'h']))
                       time=when(g['d'],g.get('st')) if g.get('st') else when(g['d'],None)+' · Time TBD'
-                      label='<b style="color:#09674d">New or changed</b><br>' if row not in a[tid] else ''
-                      rows.append(f'<div style="padding:10px 0;border-bottom:1px solid #dde5ef">{label}<b>{e(time)}</b> · {"Home" if home else "Away"}<br>{"vs." if home else "at"} {e(short(opp) if opp else "Opponent TBD")}<br>{e(g.get("ar") or "Rink TBD")}</div>')
+
+                      rows.append(f'<div style="padding:10px 0;border-bottom:1px solid #dde5ef"><b>{e(time)}</b> · {"Home" if home else "Away"}<br>{"vs." if home else "at"} {e(short(opp) if opp else "Opponent TBD")}<br>{e(g.get("ar") or "Rink TBD")}</div>')
                   if not rows:rows=['<p>No upcoming league games are currently listed. Please check with your team before travelling.</p>']
                   block=f'<h2>{e(name)}</h2><p><a href="{url}">View the latest team schedule</a></p>'+''.join(rows)
                   teams[key]=(name,block,len(b[tid]))
@@ -90,7 +91,7 @@ jobs:
               keys=sorted(keys)
               subject='Revised league schedule for '+(teams[keys[0]][0] if len(keys)==1 else 'your RinkRank teams')
               if (em,tag) in seen or (em,subject) in seen:continue
-              body='<h1 style="font-size:24px">Your updated league schedule</h1><p>PCAHA has revised the schedule. Please use the dates below in place of the previous list. Games marked <b>New or changed</b> have a new opponent, date, time, venue or home/away assignment. Games no longer listed may have been moved or postponed.</p><p>All times are Pacific. Please confirm with your team before heading to the rink.</p>'
+              body='<h1 style="font-size:24px">Your updated league schedule</h1><p>PCAHA has revised the schedule. Please use the dates below in place of the previous list. Please double-check opponents, dates, times and rinks before updating your calendar. Games no longer listed may have been moved or postponed.</p><p>All times are Pacific. Please confirm with your team before heading to the rink.</p>'
               body+=''.join(teams[k][1] for k in keys)+'<p>See you at the rink!<br>The RinkRank team</p>'
               doc,_=wrap(body,em,keys[0])
               if len(keys)>1:doc=doc.replace('signed up for this team','signed up for these teams').replace('Unsubscribe from this team','Unsubscribe from '+e(teams[keys[0]][0]))
