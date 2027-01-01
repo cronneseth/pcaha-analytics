@@ -144,12 +144,18 @@ for div in build.DIVS:
             counts[i]['W' if m>0 else 'L' if m<0 else 'T']+=1
             members[sid].setdefault(i,r['flight'])
     unknown=0
+    # A renumbered PCAHA fixture can appear under two IDs in the same draw.
+    # Keep doubleheaders with different starts and distinct league schedules.
+    fixture_slots=set()
     for r in calendar['games']+calendar.get('awaiting',[]):
         if r['age_group']!=div.upper() or r['season']!='2026-27':continue
         h,a,sid,d=r['home_id'],r['away_id'],r['schedule_id'],r['date']
         if (r['season'],r['game_id']) in ids:continue
         if h not in teams or a not in teams or sid not in schedules:
             unknown+=1;continue
+        slot=(sid,d,h,a,r['start'],r['arena'].strip().casefold())
+        if r['start'] and slot in fixture_slots:continue
+        fixture_slots.add(slot)
         for i in (h,a):members[sid].setdefault(i,r['flight'])
         gid=fixture_id(r,d,h,a)
         if gid not in used:put(gid,sid,d,h,a,st=r['start'],arena=r['arena'])
