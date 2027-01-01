@@ -1,0 +1,247 @@
+name: League schedule changes
+on:
+  push:
+    branches: [main]
+    paths: [scores]
+  schedule:
+    - cron: '37 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview, initialize once without mail, or process published changes
+        type: choice
+        options: [preview, initialize, process]
+        default: preview
+permissions:
+  contents: write
+concurrency: pending-january-2027
+jobs:
+  changes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - name: Check published league schedules and notify affected subscribers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          RR_SECRET: ${{ secrets.RR_SECRET }}
+          MODE: ${{ inputs.mode || 'process' }}
+        run: |
+          cd scripts
+          python - <<'PY'
+          from weekly_email import *
+          from monday_guard import ZONE,DIVS,accepted
+          from collections import defaultdict
+          import time,base64,urllib.request,urllib.error,json,os,datetime as dt
+          mode=os.environ['MODE']
+          assert mode in ('preview','initialize','process') and os.environ['RR_SECRET']
+          now=dt.datetime.now(ZONE)
+          def report(line):
+              print(line,flush=True)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print(line+'\n',file=f)
+          def github(path, payload=None, missing=False):
+              req=urllib.request.Request('https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+path,
+                  headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},
+                  data=json.dumps(payload).encode() if payload else None,
+                  method=('PUT' if path.startswith('/contents/') else 'POST') if payload else 'GET')
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as resp:return json.load(resp)
+              except urllib.error.HTTPError as ex:
+                  if missing and ex.code==404:return None
+                  raise
+
+          branch='schedule-notice-state-2027'
+          path='/contents/.league-fixtures-v1'
+          def token(em,key):
+              return sign(em,key,'schedule-followup-2027')
+          def save():
+              global sha
+              # Opaque subscription identifiers only. No addresses or team names in repository state.
+              data=json.dumps(state,sort_keys=True).encode()
+              sha=github(path,dict(message='Checkpoint public league calendar and opaque delivery receipts [skip ci]',branch=branch,
+                  content=base64.b64encode(data).decode(),**({'sha':sha} if sha else {})))['content']['sha']
+
+
+          def checkpoint(p):
+              item=github(p+'?ref='+branch,missing=True)
+              if not item:return None,None
+              return json.loads(base64.b64decode(item['content'])),item['sha']
+          def future(row,at):
+              return dt.datetime.fromisoformat(row[2])>at if row[2] else row[1]>=at.date().isoformat()
+          def group(rows,at):
+              result=defaultdict(set)
+              for r in rows:
+                  if future(r,at):
+                      for team in r[3:5]:result[r[0]+':'+str(team)].add(tuple(r))
+              return result
+          def diff(old,new,at):
+              a=group(old,at); b=group(new,at)
+              return {k for k in set(a)|set(b) if a[k]!=b[k]}
+          def normalize(d,g):
+              stamp=dt.datetime.fromisoformat(g['st']).astimezone(dt.timezone.utc).isoformat() if g.get('st') else ''
+              return (d,g['d'],stamp,int(g['h']),int(g['a']),' '.join((g.get('ar') or '').casefold().split()))
+          def test():
+              at=dt.datetime.fromisoformat('2027-01-02T00:00:00+00:00')
+              g=dict(h=1,a=2,d='2027-01-03',st='2027-01-03T18:00:00Z',ar='Rink A',g=1)
+              row=lambda **x:normalize('u13',{**g,**x})
+              assert not diff([row()],[row(g=99,ar='  rink A ',ph=40),row()],at)
+              for x in [dict(st='2027-01-03T18:30:00Z'),dict(d='2027-01-04'),dict(ar='Rink B'),dict(h=2,a=1)]:
+                  assert diff([row()],[row(**x)],at)=={'u13:1','u13:2'}
+              assert diff([row()],[row(a=3)],at)=={'u13:1','u13:2','u13:3'}
+              assert len(diff([], [row()],at))==len(diff([row()],[],at))==2
+              assert not diff([row()],[],at+dt.timedelta(days=3))
+              assert not diff([row(a=3)],[row(a=3)],at)
+              print('Passed additions, removals, date, time, rink, opponent, home/away, expiry, duplicate and repeat checks')
+          test()
+          def fetch(d):
+              url='https://rinkrank.net/data/'+d+'.json?leaguecheck='+str(time.time_ns())
+              with urllib.request.urlopen(url,timeout=35) as res:
+                  assert res.url.startswith('https://rinkrank.net/data/')
+                  return json.load(res)
+          def read_live(index):
+              assert index['season']=='2026-27'
+              stamp=dt.datetime.fromisoformat(index['dataUpdated'])
+              assert -dt.timedelta(minutes=10)<dt.datetime.now(ZONE)-stamp<dt.timedelta(hours=48),'Stale schedule'
+              games={}; teams={}
+              for d in DIVS:
+                  D=fetch(d)
+                  assert D['div'].lower()==d and D['teams'] and isinstance(D['upcoming'],list)
+                  for i,t in D['teams'].items():
+                      if t.get('publicPath','').startswith('/team/'):
+                          teams[d+':'+i]=(t['n'],SITE+t['publicPath'])
+                  for g in D['upcoming']:
+                      if not league(D,g):continue
+                      r=normalize(d,g)
+                      assert all(str(i) in D['teams'] for i in r[3:5]) and r[3]!=r[4]
+                      games[r]=g.get('ar') or 'Rink TBD'
+              assert fetch('index')['built']==index['built'],'Publication changed during check'
+              return games,teams
+          state,sha=checkpoint(path)
+          if not state and mode!='initialize':raise SystemExit('Missing baseline. No mail sent.')
+          if state and mode=='initialize':raise SystemExit('Baseline already exists. No changes made.')
+          idx=fetch('index')
+          if state and os.environ['GITHUB_EVENT_NAME']=='push':
+              for _ in range(20):
+                  if idx['dataUpdated']>state['stamp']:break
+                  time.sleep(20);idx=fetch('index')
+          if idx['season']!='2026-27':
+              report('Season changed. Baseline review required before new season notices.')
+              raise SystemExit
+          stamp=idx['dataUpdated']
+          if mode=='process' and state and stamp==state['stamp'] and idx['built']==state['built'] and not state.get('pending'):
+              report('Same publication. No notices needed.');raise SystemExit
+          if state:assert dt.datetime.fromisoformat(stamp)>=dt.datetime.fromisoformat(state['stamp']),'Refusing older snapshot'
+          games,teams=read_live(idx)
+          rows=sorted(games)
+          if mode=='initialize':
+              assert stamp=='2027-01-01T08:16:21.914996-07:00' and len(rows)==2038
+              state=dict(stamp=stamp,built=idx['built'],rows=rows,seq=0)
+              save();report('Baseline saved for 2038 league fixtures. No email sent.');raise SystemExit
+          old=state['rows']; now=dt.datetime.now(ZONE)
+          prior=group(old,now); current=group(rows,now)
+          changed=diff(old,rows,now)
+          for d in DIVS:
+              previous=sum(r[0]==d and future(r,now) for r in old)
+              total=sum(r[0]==d and future(r,now) for r in rows)
+              if previous>=10 and total<previous*0.60:raise SystemExit('Large calendar drop in '+d+'. Review the published feed before sending.')
+          report(f'{stamp} · {len(rows)} published league games · {len(changed)} teams changed')
+          if changed:
+              time.sleep(20)
+              assert read_live(idx)[0]==games,'Inconsistent publication. Holding notices.'
+          legacy,_=checkpoint('/contents/.schedule-notice-state')
+          assert legacy is not None,'Missing pending notice history'
+          seq=state['seq']+1
+          pending=state.get('pending',{})
+          sent=set(pending.get('sent',[]))
+          if pending.get('attempt'):
+              tag=pending['attempt']
+              recent=accepted(brevo,now.date()-dt.timedelta(days=3),now)
+              if not any(t==tag for _,t in recent):raise SystemExit('Unconfirmed Brevo acknowledgement. Review before retrying. No duplicate sent.')
+              sent.add(tag)
+          def select(subs):
+              todo=defaultdict(set)
+              for k,addresses in subs.items():
+                  if k not in changed:continue
+                  if k not in teams:raise SystemExit('Changed subscription has no public team page. Review needed.')
+                  for address in addresses:
+                      em=address.strip().lower()
+                      if not prior[k] and legacy.get(token(em,k)) in ('waiting','sending','sent'):continue
+                      todo[em].add(k)
+              return todo
+          def tag_for(em,keys):
+              # Opaque idempotency key for this recipient and the precise fixture revision.
+              data=json.dumps([(k,sorted(current[k])) for k in sorted(keys)],separators=(',',':'))
+              return 'rrchange-'+sign(em,data,'league-2027-'+str(seq))
+          def describe(k,r):
+              home=k==r[0]+':'+str(r[3]); other=r[4] if home else r[3]
+              name=teams.get(r[0]+':'+str(other),('Opponent TBD',))[0]
+              day=when(r[1],r[2] or None)+('' if r[2] else ' · Time TBD')
+              return f'<b>{e(day)}</b> · {"Home vs." if home else "Away at"} {e(name)}'
+          def render(em,ks):
+              keys=sorted(ks)
+              subject='League schedule change for '+(teams[keys[0]][0] if len(keys)==1 else 'your RinkRank teams')
+              body='<h1 style="font-size:24px">Your league schedule has changed</h1><p>PCAHA updated the schedule. All times are Pacific. Please confirm changes with your team before travelling.</p>'
+              for k in keys:
+                  name,url=teams[k]
+                  body+=f'<h2>{e(name)}</h2><p><a href="{url}">Open the latest team schedule</a></p>'
+                  removed=sorted(prior[k]-current[k])
+                  if removed:
+                      body+='<h3>Previous listings replaced or removed</h3><p>These listings are no longer current. A game may have moved or been postponed.</p>'
+                      for r in removed:body+='<p>'+describe(k,r)+' · '+e(r[5] or 'Rink TBD')+'</p>'
+                  body+='<h3>Current league schedule</h3>'
+                  if not current[k]:body+='<p>No upcoming league games are currently posted.</p>'
+                  for r in sorted(current[k]):
+                      badge='<b style="color:#09674d">New or changed</b><br>' if r not in prior[k] else ''
+                      body+='<div style="padding:10px 0;border-bottom:1px solid #dde5ef">'+badge+describe(k,r)+'<br>'+e(games[r])+'</div>'
+              doc,_=wrap(body,em,keys[0])
+              if len(keys)>1:doc=doc.replace('signed up for this team','signed up for these teams').replace('Unsubscribe from this team','Unsubscribe from '+e(teams[keys[0]][0]))
+              assert 'unsubscribe?' in doc and len(doc.encode())<98000
+              return subject,doc
+          if mode=='preview' and not changed:
+              # Exercise grouping and the real email renderer without contacting any subscriber.
+              sample=next(r for r in rows if future(r,now) and all(r[0]+':'+str(i) in teams for i in r[3:5]))
+              keys=[sample[0]+':'+str(i) for i in sample[3:5]]
+              candidate='test@example.invalid'
+              changed.update(keys)
+              for k in keys:
+                  prior[k].discard(sample);prior[k].add((*sample[:5],'previous rink'))
+              mock=select({k:[candidate,candidate] for k in keys})
+              assert len(mock)==1 and mock[candidate]==set(keys)
+              subject,htmlDoc=render(candidate,keys)
+              receipt=tag_for(candidate,keys)
+              assert 'New or changed' in htmlDoc and 'previous rink' in htmlDoc and 'unsubscribe?' in htmlDoc
+              assert tag_for(candidate,keys[::-1])==receipt and tag_for(candidate,keys) in {receipt}
+              report('Preview passed: synthetic rink change, two teams, one email, stable retry key. No email sent.')
+              raise SystemExit
+          jobs=select(subscribers()) if changed else {}
+          queue=[]
+          for em,ks in jobs.items():
+              tag=tag_for(em,ks)
+              if tag not in sent:queue.append((em,ks,tag,*render(em,ks)))
+          report(f'{len(queue)} grouped messages pending')
+          if mode=='preview':raise SystemExit
+          if queue:
+              assert fetch('index')['built']==idx['built']
+              for em,ks,tag,subject,doc in queue:
+                  active=select(subscribers())
+                  if active.get(em)!=ks:continue
+                  state['pending']={'sent':sorted(sent),'attempt':tag}
+                  save()
+                  try:
+                      res=brevo('/smtp/email','POST',{'sender':FROM,'subject':subject,'to':[{'email':em}],'htmlContent':doc,'tags':[tag]})
+                      assert res.get('messageId')
+                  except BaseException:raise SystemExit('Provider acknowledgement missing. Next check will reconcile before retrying.')
+                  sent.add(tag)
+                  state['pending']={'sent':sorted(sent)}
+                  save();time.sleep(.25)
+          state=dict(rows=rows,stamp=stamp,built=idx['built'],seq=seq)
+          save();report(f'{len(sent)} acknowledged messages. Calendar checkpoint complete.')
+          PY
