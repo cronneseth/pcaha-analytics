@@ -629,7 +629,27 @@ LIVE='''<script>
 const el=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x};
 const area=document.querySelector('#daily'),id=area?location.pathname.split('/')[2]:'';
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const pack=await fetch('/tournament-results.json?period='+Math.floor(Date.now()/900000),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{if(area)area.append(el('small','Live updates unavailable. Check the official schedule.'));return {}});
+const readScores=async url=>{
+ const response=await fetch(url+'?period='+Math.floor(Date.now()/300000),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error('Score feed unavailable');
+ const data=await response.json();
+ if(!Number.isFinite(data._checkedAt))throw Error('Missing check time');
+ return data;
+};
+let pack=await readScores('/tournament-results.json').catch(()=>null);
+if(!pack||Date.now()-pack._checkedAt*1000>1800000){
+ const fresh=await readScores('https://raw.githubusercontent.com/cronneseth/pcaha-analytics/tournament-results/results.json').catch(()=>null);
+ if(fresh&&(!pack||fresh._checkedAt>pack._checkedAt))pack=fresh;
+}
+if(!pack){if(area)area.append(el('small','Live updates unavailable. Check the official schedule.'));pack={}}
+if(area){
+ const refreshAt=Date.now()+1800000;
+ const refreshWhenVisible=()=>{
+  if(document.visibilityState==='visible'&&Date.now()>=refreshAt&&!document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable=true]:focus'))location.reload();
+ };
+ setInterval(refreshWhenVisible,30000);
+ document.addEventListener('visibilitychange',refreshWhenVisible);
+}
 const checkedText=sid=>{const ts=pack._scoreChecks?.[sid];return ts?'Checked '+new Date(ts*1000).toLocaleString('en-CA',{timeZone:'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Pacific':''};
 if(!id){for(const card of document.querySelectorAll('article[data-age]')){
  const link=card.querySelector('h3 a'),sid=card.dataset.sid;
