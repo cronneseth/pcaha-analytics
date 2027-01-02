@@ -272,6 +272,87 @@ jobs:
                   results['_cupUpdated']=updated
                   results.setdefault('_scoreChecks',{})[key]=updated
               except Exception as err:print('::warning::Eagle Cup feed unavailable',type(err).__name__)
+          # VIAHA public tournament draws. Keep source identifiers separate from directory keys.
+          from bc_scores import ROWS,add_games
+          via_draws=[["vi-212b0894c497","204430","JUAN DE FUCA U21"],["vi-39a4484615c6","204211","LCDMHA U11"],["bc-4247","204702","PENINSULA U13"],["vi-whiteout","204544","VICTORIA MHA U18"],["vi-d5dd50a69338","204695","VRC RICK LAPOINTE"]]
+          # Jan 1 official finals verified on the published draws. Never override corrections.
+          seed_rows=[
+              ["vi-212b0894c497","S21-500","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","VICTORIA MHA (1) U21 C1 ADMIRALS","PENINSULA MHA (2) U21 C2 EAGLES",[4,6]],
+              ["vi-212b0894c497","S21-501","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","COWICHAN VALLEY MHA (3) U21 C1 CAPITALS","NANAIMO MHA (1) U21 'C'2 CLIPPERS",[8,11]],
+              ["vi-212b0894c497","S21-502","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","JUAN DE FUCA MHA (2) U21 C1 GRIZZLIES","COMOX VALLEY MHA (2) U21 C1 FLYERS",[5,1]],
+              ["vi-212b0894c497","S21-503","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","OCEANSIDE MHA (3) U21 C1 GENERALS","PENINSULA MHA (2) U21 C2 EAGLES",[3,7]],
+              ["vi-212b0894c497","S21-504","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","ALBERNI VALLEY MHA (3) U21 C BULLDOGS","JUAN DE FUCA MHA (2) U21 C2 GRIZZLIES",[2,0]],
+              ["vi-212b0894c497","S21-505","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","MISSION MHA U21 C1","COMOX VALLEY MHA (2) U21 C1 FLYERS",[5,0]],
+              ["vi-212b0894c497","S21-506","Eagle Ridge Arena City Centre Park - Westhills Arena · Langford, BC","VICTORIA MHA (1) U21 C1 ADMIRALS","NANAIMO MHA (1) U21 'C'2 CLIPPERS",[6,7]],
+              ["vi-39a4484615c6","M11-548","Cowichan Lake Sports Arena · Lake Cowichan, BC","KERRY PARK MHA (3) U11 C1 ISLANDERS","COWICHAN VALLEY MHA (3) U11 C2 CAPITALS",[8,2]],
+              ["vi-39a4484615c6","M11-549","Cowichan Lake Sports Arena · Lake Cowichan, BC","ALBERNI VALLEY MHA (3) U11 'C'2 BULLDOGS","SOOKE MHA (3) U11 C2 THUNDERBIRDS",[7,5]],
+              ["vi-39a4484615c6","M11-550","Cowichan Lake Sports Arena · Lake Cowichan, BC","VICTORIA MHA (1) U11 C1 ADMIRALS","LAKE COWICHAN MHA (4) U11 C2 LAKERS",[0,13]],
+              ["vi-39a4484615c6","M11-551","Cowichan Lake Sports Arena · Lake Cowichan, BC","NANAIMO MHA (1) U11 'C'6 CLIPPERS","LAKE COWICHAN MHA (4) U11 C1 LAKERS",[1,4]],
+              ["vi-whiteout","S18-555","G.R. Pearkes Recreation Centre - Pearkes Gold · Saanich, BC","NANAIMO MHA (1) U18 'C'1 CLIPPERS","VICTORIA MHA (1) U18 C3 ADMIRALS",[5,1]],
+              ["vi-whiteout","S18-556","G.R. Pearkes Recreation Centre - Pearkes Green · Saanich, BC","ALBERNI VALLEY MHA (3) U18 'C'1 BULLDOGS","VICTORIA MHA (1) U18 C2 ADMIRALS",[3,4]],
+              ["vi-whiteout","S18-557","G.R. Pearkes Recreation Centre - Pearkes Gold · Saanich, BC","SURREY MHA U18 C1 SY1","VICTORIA MHA (1) U18 C4 ADMIRALS",[5,1]],
+              ["vi-whiteout","S18-558","G.R. Pearkes Recreation Centre - Pearkes Green · Saanich, BC","RIDGE MEADOWS MHA U18 C1","VICTORIA MHA (1) U18 C7 ADMIRALS",[8,0]],
+              ["vi-whiteout","S18-559","G.R. Pearkes Recreation Centre - Pearkes Gold · Saanich, BC","RIDGE MEADOWS MHA U18 C4","TRI-PORT MHA (3) U18 C1 PORT MCNIELL WHALERS",[0,8]],
+              ["vi-whiteout","S18-560","G.R. Pearkes Recreation Centre - Pearkes Green · Saanich, BC","VANCOUVER THUNDERBIRD MHA U18 C3","VICTORIA MHA (1) U18 C2 ADMIRALS",[5,2]],
+              ["vi-whiteout","S18-561","G.R. Pearkes Recreation Centre - Pearkes Gold · Saanich, BC","NANAIMO MHA (1) U18 'C'1 CLIPPERS","VICTORIA MHA (1) U18 C4 ADMIRALS",[5,2]],
+              ["vi-whiteout","S18-562","G.R. Pearkes Recreation Centre - Pearkes Green · Saanich, BC","VICTORIA MHA (1) U18 C3 ADMIRALS","SURREY MHA U18 C1 SY1",[1,8]],
+          ]
+          for k,gid,arena,a,h,pair in seed_rows:
+              if k in current and day>='2027-01-01':
+                  results.setdefault(k,{}).setdefault(gid,dict(date='2027-01-01',away=a,home=h,arena=arena,time='FINAL',score=pair))
+          if any(k in current for k,_,_ in via_draws) and stampnow>=results.get('_viaRetry',0):
+              try:
+                  with sync_playwright() as pw:
+                      browser=pw.chromium.launch()
+                      page=browser.new_page(timezone_id='America/Vancouver',locale='en-CA')
+                      page.set_default_timeout(7000)
+                      def via_guard(r):
+                          if r.status in (401,403,429) and r.request.resource_type in ('document','xhr','fetch'):
+                              retry=r.headers.get('retry-after','')
+                              results['_viaRetry']=max(results.get('_viaRetry',0),stampnow+max(86400,int(retry) if retry.isdigit() else 0))
+                      page.on('response',via_guard)
+                      for k,sid,title in via_draws:
+                          if results.get('_viaRetry',0)>stampnow:
+                              print('::warning::VIAHA access paused');break
+                          if k not in current or (sid=='204695' and day<'2027-01-02'):continue
+                          try:
+                              url='https://viaha.hisports.site/schedules/'+sid
+                              page.goto(url,wait_until='domcontentloaded',timeout=17000)
+                              page.wait_for_selector('.week-date.current')
+                              if title not in page.locator('body').inner_text().upper():continue
+                              verified={}
+                              dates=page.locator('.week-date').evaluate_all('els=>els.map(e=>e.title)')
+                              for label in sorted(dates,key=lambda s:datetime.datetime.strptime(s,'%A %b %d, %Y').date().isoformat()!=day):
+                                  d=datetime.datetime.strptime(label,'%A %b %d, %Y').date().isoformat()
+                                  if not catalog[k][2]<=d<=day or results.get('_viaRetry',0)>stampnow:continue
+                                  if page.locator('.week-date.current').first.get_attribute('title')!=label:
+                                      page.locator(f'.week-date[title="{label}"]').first.click()
+                                  for ix in range(15):
+                                      if results.get('_viaRetry',0)>stampnow:break
+                                      page.wait_for_selector('.gamelist-row .team-name')
+                                      page.wait_for_timeout(800)
+                                      if page.locator('.week-date.current').first.get_attribute('title')!=label:break
+                                      rows=page.locator('.gamelist-row').evaluate_all(ROWS)
+                                      batch={}
+                                      add_games(rows,sid,d,batch)
+                                      if not batch or set(batch)&set(verified):break
+                                      verified.update(batch)
+                                      nxt=page.locator('li.page-item:not(.disabled) a[aria-label="Go to next page"]')
+                                      if not nxt.count():break
+                                      nxt.first.click()
+                              if not verified or results.get('_viaRetry',0)>stampnow:continue
+                              saved=results.setdefault(k,{})
+                              for gid,g in verified.items():
+                                  old=saved.get(gid,{})
+                                  if k=='bc-4247':
+                                      if old.get('date')==g['date'] and g['score'] and not old.get('score'):old['score']=g['score']
+                                  elif g['score'] or not old.get('score'):saved[gid]=g
+                              results.setdefault('_scoreChecks',{})[k]=stampnow
+                              results.setdefault('_hostLinks',{})[k]=url
+                              print('VIAHA',k,len(verified),'games',sum(bool(v['score']) for v in verified.values()),'finals')
+                          except Exception as err:print('VIAHA unavailable',k,type(err).__name__)
+                      browser.close()
+              except Exception as err:print('::warning::VIAHA browser',type(err).__name__)
           snapshots=json.load(open('scripts/january-fixtures.json'))
           key='bc-3916'
           if key in current and key in snapshots:
