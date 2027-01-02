@@ -206,7 +206,10 @@ jobs:
                   results=json.load(open('results.json'))
                   found.clear()
           try:
-              if not restricted:found.update(refresh(results,today,found))
+              if not restricted:
+                  skip=set(found)
+                  if active and datetime.datetime.now().hour not in (7,19):skip.update(k for k in json.load(open('scripts/bc_schedules.json')) if k not in active)
+                  found.update(refresh(results,today,skip))
           except Exception as exc:
               print('::warning::Regional update failed',type(exc).__name__)
           from host_scores import collect
@@ -270,6 +273,43 @@ jobs:
                   results.setdefault('_scoreChecks',{})[key]=updated
               except Exception as err:print('::warning::Eagle Cup feed unavailable',type(err).__name__)
           snapshots=json.load(open('scripts/january-fixtures.json'))
+          key='bc-3916'
+          if key in current and key in snapshots:
+              fixtures=snapshots[key]
+              target=results.setdefault(key,{})
+              for gid,g in fixtures.items():target.setdefault(gid,dict(g))
+              first=target.get('RCSU13T3T001',{})
+              if first.get('away')=='100 MILE HOUSE U13 T4' and first.get('home')=='KAMLOOPS MHA (1) U13 TIER 3' and first.get('score') is None:
+                  first['score']=[1,8]  # official final verified Jan 1, before the first hosted check
+              # Respect the existing Peninsula cloud cooldown on the same origin.
+              if not restricted and stampnow>=results.get('_kamRetry',int(datetime.datetime.fromisoformat('2027-01-02T03:41:17+00:00').timestamp())):
+                  try:
+                      with sync_playwright() as pw:
+                          browser=pw.chromium.launch()
+                          page=browser.new_page(timezone_id='America/Vancouver',locale='en-CA')
+                          def guard(r):
+                              if r.status in (401,403,429) and r.request.resource_type in ('document','fetch','xhr'):
+                                  retry=r.headers.get('retry-after','')
+                                  results['_kamRetry']=max(results.get('_kamRetry',0),stampnow+max(86400,int(retry) if retry.isdigit() else 0))
+                          page.on('response',guard)
+                          page.goto('https://page.spordle.com/battle-of-the-biscuit/schedule-stats-standings/599ab4b2-6f05-48eb-99bd-9f6b80810e12?scheduleId=201462',wait_until='domcontentloaded',timeout=18000)
+                          page.locator('article').filter(has_text='RCSU13T3T').first.wait_for(timeout=12000)
+                          cards=page.locator('article').all_inner_texts()
+                          browser.close()
+                      if results.get('_kamRetry',0)>stampnow:raise PermissionError()
+                      verified=0
+                      for card in cards:
+                          lines=[x.strip() for x in card.splitlines() if x.strip()]
+                          ids=re.findall(r'RCSU13T3T[0-9]+',card)
+                          if len(ids)!=1 or ids[0] not in fixtures or 'FINAL' not in lines:continue
+                          g=target[ids[0]];i=lines.index('FINAL')
+                          if i<3 or len(lines)<=i+2 or g['date']>day:continue
+                          if g['away']!=lines[i-3] or g['home']!=lines[i+2] or 'TBD' in (g['home'],g['away']):continue
+                          pair=[lines[i-1],lines[i+1]]
+                          if all(re.fullmatch('[0-9]{1,2}',v) for v in pair):
+                              g['score']=list(map(int,pair));verified+=1
+                      if verified:results.setdefault('_scoreChecks',{})[key]=stampnow
+                  except Exception as err:print('::warning::River City unavailable',type(err).__name__)
           counts={k:sum(bool(g.get('score')) for g in results.get(k,{}).values()) for k in current}
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as report:
               print(f'### {day} BC coverage | {sum(bool(v) for v in counts.values())}/{len(current)} listings with finals | {sum(counts.values())} finals',file=report)
