@@ -46,7 +46,7 @@ jobs:
           sys.path.insert(0,'scripts')
           from bc_directory import NC_ENABLED
           directory=json.load(open('scripts/bc_schedules.json'))
-          if not NC_ENABLED:directory={k:v for k,v in directory.items() if not k.startswith('nc-')}
+          # Regional checks are isolated from PCAHA below.
           events.update({k:v for k,v in directory.items() if not k.startswith('nc-')})
           active={k:v[3] for k,v in events.items() if v[2]<=today<=v[3]}
           print(today,len(active),'scheduled pools')
@@ -54,7 +54,7 @@ jobs:
           from host_scores import targets
           from organizer_feeds import inventory,EVENTS
           connected=inventory(today)
-          live=bool(any(EVENTS[k][2]<=today for k in connected) or active or targets(today,True) or any(v[2]<=today<=v[3] for v in directory.values()))
+          live=bool(any(v[2]<=today<=v[3] for v in EVENTS.values()) or any(EVENTS[k][2]<=today for k in connected) or active or targets(today,True) or any(v[2]<=today<=v[3] for v in directory.values()))
           morning=datetime.datetime.now(zoneinfo.ZoneInfo('America/Vancouver')).hour in (7,19)
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
               if live or morning or os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch':print('active=yes',file=out)
@@ -219,11 +219,69 @@ jobs:
               collect_verified(results,today)
           except Exception as exc:
               print('::warning::Verified organizer feeds unavailable',type(exc).__name__)
+          day=today
+          import os,urllib.request,copy
+          from bc_scores import scan
+          catalog={**json.load(open('scripts/bc_schedules.json')),**json.load(open('scripts/island.json'))}
+          current={k for k,v in catalog.items() if v[2]<=day<=v[3]} | set(active)
+          regional=sorted(k for k in current if k.startswith('nc-'))
+          if regional and not restricted and stampnow>=results.get('_ncRetry',0):
+              try:
+                  with sync_playwright() as pw:
+                      browser=pw.chromium.launch()
+                      page=browser.new_page(timezone_id='America/Vancouver',locale='en-CA')
+                      denied=[]
+                      def on_response(r):
+                          if r.status in (401,403,429) and r.request.resource_type in ('document','fetch','xhr'):
+                              denied.append(r.status)
+                              retry=r.headers.get('retry-after','')
+                              results['_ncRetry']=max(results.get('_ncRetry',0),stampnow+max(86400,int(retry) if retry.isdigit() else 0))
+                      page.on('response',on_response)
+                      for key in regional:
+                          if denied:break
+                          try:
+                              trial={key:copy.deepcopy(results.get(key,{}))}
+                              if scan(page,key,catalog[key],trial,day) and not denied:
+                                  results[key]=trial[key]
+                                  results.setdefault('_tables',{}).update(trial.get('_tables',{}))
+                                  results.setdefault('_scoreChecks',{})[key]=stampnow
+                          except Exception as err:print('Regional check',key,type(err).__name__)
+                      if denied:print('::warning::Regional access unavailable, pausing regional requests',denied[0])
+                      browser.close()
+              except Exception as err:print('::warning::Regional browser unavailable',type(err).__name__)
+          key='bc-4247'
+          if key in current and '2027-01-01'<=day<='2027-01-03':
+              try:
+                  with urllib.request.urlopen('https://thunderbirdsu13a2.netlify.app/eagle-results.json',timeout=12) as response:
+                      cup=json.loads(response.read(100000))
+                  assert set(cup['games'])==set(map(str,range(554,587)))
+                  updated=int(datetime.datetime.fromisoformat(cup['updated'].replace('Z','+00:00')).timestamp())
+                  assert results.get('_cupUpdated',0)<=updated<=stampnow+600
+                  rows={}
+                  for n,(d,t,r,a,h,s) in cup['games'].items():
+                      assert d in (1,2,3) and r in ('A','B') and all(isinstance(v,str) and 0<len(v)<100 for v in (a,h,t))
+                      date=f'2027-01-0{d}'
+                      assert s is None or (date<=day and len(s)==2 and all(type(x)==int and 0<=x<100 for x in s))
+                      gid='13-'+n
+                      old=results.get(key,{}).get(gid,{})
+                      rows[gid]=dict(date=date,time=t,arena='Rink '+r,away=a,home=h,score=s if s is not None else old.get('score'))
+                  results[key]=rows
+                  results['_cupUpdated']=updated
+                  results.setdefault('_scoreChecks',{})[key]=updated
+              except Exception as err:print('::warning::Eagle Cup feed unavailable',type(err).__name__)
+          snapshots=json.load(open('scripts/january-fixtures.json'))
+          counts={k:sum(bool(g.get('score')) for g in results.get(k,{}).values()) for k in current}
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as report:
+              print(f'### {day} BC coverage | {sum(bool(v) for v in counts.values())}/{len(current)} listings with finals | {sum(counts.values())} finals',file=report)
+              for k in sorted(current):
+                  status='checked' if results.get('_scoreChecks',{}).get(k,0)>=stampnow else 'saved' if counts[k] else 'schedule only' if results.get(k) or snapshots.get(k) else 'no verified feed'
+                  print('-',k,catalog.get(k,['',k])[1],counts[k],'finals',status,file=report)
+                  print('Coverage',k,counts[k],status)
           if active and not found:
               print('::warning::PCAHA unavailable, retaining previous scores')
               if not any(t>=stampnow for t in results.get('_scoreChecks',{}).values()):
-                  raise RuntimeError('No verified active schedules')
-          results['_checkedAt']=stampnow
+                  print('::warning::No fresh PCAHA scores. Saving independent sources.')
+          if any(t>=stampnow for t in results.get('_scoreChecks',{}).values()):results['_checkedAt']=stampnow
           json.dump(results,open('results.json','w'),sort_keys=True,ensure_ascii=False)
           PY
           git config user.name 'github-actions[bot]'
